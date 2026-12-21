@@ -462,6 +462,7 @@ $('li_new').onclick=async()=>{if(!$('lform2').reportValidity())return;$('lmsg').
   const {data,error}=await sb.auth.signUp({email:$('li_mail').value.trim(),password:$('li_pw').value,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('lmsg').textContent='Konto anlegen ging nicht: '+error.message;return}
   if(data.session){$('li_pw').value='';startData(data.user)}else $('lmsg').textContent='Fast geschafft: Bestätige den Link in der E-Mail von Supabase und melde dich dann hier an.'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ledset]');if(!b)return;if(b.dataset.ledset)openEd(b.dataset.ledset);else{openEd(null,'technik','licht');$('e_name').value='Oase LED (StyleLine 85)';$('e_status').value='2';$('e_status').dispatchEvent(new Event('change'))}setTimeout(()=>{$('e_led').scrollIntoView({block:'center'});$('e_on').focus()},80)});
 $('logout').onclick=async()=>{await sb.auth.signOut();me=null;COLL.forEach(c=>S[c]={});S.meta={};refresh();$('logout').hidden=true};
 
 /* Fotos (privat in Supabase Storage) */
@@ -612,7 +613,7 @@ function renderUebPfl(){
   const low=items().filter(i=>isLiq(i)||isReag(i)).filter(i=>{const r=restOf(i);return r!=null&&r/+i.vol<.2});
   const exp=items().filter(i=>+i.status>=1&&['ab','bald'].includes(expState(i))).sort((a,b)=>expDays(a)-expDays(b));
   const leds=items().filter(i=>i.cat==='technik'&&i.form==='licht'&&+i.status===2);
-  $('uebpfl').innerHTML=leds.map(i=>`<p style="margin:0 0 8px"><b>Licht:</b> ${esc(ledTxt(i))}</p>`).join('')+(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
+  $('uebpfl').innerHTML=(leds.length?leds.map(i=>`<div class="due"><span><b>Licht</b><span class="mut">${esc(ledTxt(i))}</span></span><button type="button" data-ledset="${esc(i.id)}">Zeiten einstellen</button></div>`).join(''):'<div class="due"><span><b>Licht</b><span class="mut">Noch keine LED im Inventar</span></span><button type="button" data-ledset="">LED anlegen</button></div>')+(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
    low.map(i=>`<p style="margin:8px 0 0;color:#d33;font-weight:700">Bald leer: ${esc(i.name)} (${num(restOf(i))} ${unitOf(i)})</p>`).join('')+
    exp.map(i=>`<p style="margin:8px 0 0"><b>${esc(i.name)}:</b> ${expHtml(i)}</p>`).join('');
 }
