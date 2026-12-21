@@ -876,6 +876,7 @@ function sync3D(){
   const licht=on('licht'),filt=on('filter');
   ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.95:.22;if(hemi)hemi.intensity=licht?.45:.2;sunL.color.set(licht?0xfff6e8:0x9fb8d8);if(waterM)waterM.material.opacity=licht?.14:.22;$('stage').dataset.licht=licht?'an':'aus';
   if(tankG.userData.filter)tankG.userData.filter.visible=filt||(plan&&tech.some(i=>i.form==='filter'));
+  if(tankG.userData.filter){const gh=!filt;tankG.userData.filter.traverse(o=>{if(o.material){o.material.transparent=gh;o.material.opacity=gh?.28:1;o.material.depthWrite=!gh;o.material.needsUpdate=true}})}
   const wet=!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
   bubbles.forEach(b=>b.visible=filt&&wet);
   // Objekte
