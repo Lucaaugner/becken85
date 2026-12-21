@@ -137,7 +137,13 @@ button,label,input,select{-webkit-tap-highlight-color:transparent;touch-action:m
 .btn.del{background:none;color:#c33;border:1px solid #e3b4b4}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600}
 input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);margin-top:4px}
-input[type=color]{padding:2px;height:42px}input[type=range]{padding:0;border:0;background:none}
+input,select{min-height:44px;line-height:1.25}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{opacity:.6}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237d9093' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=file]{min-height:0;font-size:14px}
+input[type=color]{padding:2px;height:44px}input[type=range]{padding:0;border:0;background:none}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 </style>
@@ -227,6 +233,7 @@ input[type=color]{padding:2px;height:42px}input[type=range]{padding:0;border:0;b
 .fill{height:9px;border-radius:5px;background:var(--bg);overflow:hidden;margin:6px 0}.fill i{display:block;height:100%;border-radius:5px}
 .stk button{border:0;background:none;color:var(--fire);font-weight:700;padding:4px 0;min-height:32px}
 #pform .grid2{margin:10px 0}
+#pform>.grid2:first-of-type,#lform>.grid2:first-of-type{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:4px 0}
 .ivr input{margin:0}
 </style>
@@ -364,7 +371,7 @@ const CATS={
   zubehoer:{l:'Zubehör & Pflege',col:'#9aa7ab',forms:{fluessig:'Flüssigkeit',test:'Wassertest',sonst:'Sonstiges'}}
 };
 const STL=['geplant','besorgt','im Becken'];
-const stLabel=(cat,s)=>s===2&&(cat==='zubehoer'||cat==='technik')?'in Benutzung':STL[s];
+const stLabel=(cat,s)=>s===2&&cat==='zubehoer'?'in Benutzung':STL[s];
 const PARAMS={
   no2:{l:'Nitrit',u:'mg/l',ok:[0,0.05],wa:[0,0.2]},
   no3:{l:'Nitrat',u:'mg/l',ok:[0,25],wa:[0,50]},
