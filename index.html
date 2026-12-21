@@ -177,6 +177,9 @@ input[type=color]{padding:2px;height:44px}input[type=range]{padding:0;border:0;b
   <section class="pane on" id="p-ueb">
     <div class="card" id="stepcard"><h3>Fortschritt</h3><ol class="steps" id="steps"></ol></div>
     <div class="card"><h3>Pflege</h3><div id="uebpfl"></div></div>
+    <div class="card" id="pushcard"><h3>Benachrichtigungen</h3><p class="mut" id="pu_txt" style="margin-top:0">Lädt …</p>
+      <div class="row" style="flex-wrap:wrap;align-items:end"><button class="btn fire" id="pu_on" type="button" hidden>Aktivieren</button><label id="pu_hl" hidden style="flex:1;min-width:140px">Täglich um<select id="pu_hour"></select></label><button class="btn ghost" id="pu_test" type="button" hidden>Test senden</button><button class="btn ghost" id="pu_off" type="button" hidden>Ausschalten</button></div>
+      <p class="mut" id="pu_msg" aria-live="polite" style="margin-bottom:0"></p></div>
     <div class="card" id="einfcard"><h3>Einfahrphase</h3>
       <div class="row"><div class="big" id="dayc">–</div><div class="mut" id="daytxt">Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.</div></div>
       <div class="row" style="margin-top:12px;align-items:end"><label style="flex:1">Wasser eingefüllt am<input type="date" id="einfahr"></label><button class="btn ghost" id="einfahrClr">Zurücksetzen</button></div>
@@ -451,7 +454,7 @@ async function loadAll(){
 }
 async function startData(user){
   me=user;$('login').classList.remove('on');$('logout').hidden=false;flash('Lädt …');
-  try{await loadAll();setMode('cloud');refresh()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
+  try{await loadAll();setMode('cloud');refresh();pushInit()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('becken85');
   COLL.forEach(c=>chan.on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete S[c][p.old.id]}else if(p.new&&p.new.id)S[c][p.new.id]=p.new.data||{};refresh()}));
@@ -469,6 +472,44 @@ $('li_new').onclick=async()=>{if(!$('lform2').reportValidity())return;$('lmsg').
   if(data.session){$('li_pw').value='';startData(data.user)}else $('lmsg').textContent='Fast geschafft: Bestätige den Link in der E-Mail von Supabase und melde dich dann hier an.'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ledset]');if(!b)return;if(b.dataset.ledset)openEd(b.dataset.ledset);else{openEd(null,'technik','licht');$('e_name').value='Oase LED (StyleLine 85)';$('e_status').value='2';$('e_status').dispatchEvent(new Event('change'))}setTimeout(()=>{$('e_led').scrollIntoView({block:'center'});$('e_on').focus()},80)});
 $('logout').onclick=async()=>{await sb.auth.signOut();me=null;COLL.forEach(c=>S[c]={});S.meta={};refresh();$('logout').hidden=true};
+
+/* Push-Benachrichtigungen */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const notifPerm=()=>'Notification' in window?Notification.permission:'default';
+const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let swReg=null,pushSub=null,pushBusy=false;
+$('pu_hour').innerHTML=Array.from({length:17},(_,k)=>k+6).map(h=>`<option value="${h}">${String(h).padStart(2,'0')}:00 Uhr</option>`).join('');
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushInit(){
+  if(pushOK&&window.isSecureContext){try{swReg=await navigator.serviceWorker.register('sw.js');pushSub=await swReg.pushManager.getSubscription()}catch(e){console.warn(e)}}
+  renderPush();
+}
+function renderPush(){
+  const on=!!pushSub&&notifPerm()==='granted';let t;
+  if(!(sb&&me))t='Melde dich an, um Benachrichtigungen zu bekommen.';
+  else if(isIOS&&!standalone)t='Auf iPhone und iPad gehen Benachrichtigungen nur, wenn AquaPlug auf dem Home-Bildschirm liegt: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Danach AquaPlug von dort öffnen und hier aktivieren.';
+  else if(!pushOK||!window.isSecureContext)t='Dieser Browser kann keine Benachrichtigungen empfangen.';
+  else if(notifPerm()==='denied')t='Benachrichtigungen sind für AquaPlug blockiert. Du kannst sie in den Einstellungen des Geräts wieder erlauben.';
+  else t=on?'An auf diesem Gerät. Du bekommst einmal am Tag eine Nachricht, wenn etwas fällig oder fast leer ist.':'Lass dich erinnern, wenn Wasserwechsel, Düngen und Co. fällig sind.';
+  $('pu_txt').textContent=t;
+  const can=!!(sb&&me)&&pushOK&&window.isSecureContext&&!(isIOS&&!standalone)&&notifPerm()!=='denied';
+  $('pu_on').hidden=!can||on;$('pu_off').hidden=!on;$('pu_test').hidden=!on;$('pu_hl').hidden=!on;
+  if(document.activeElement!==$('pu_hour'))$('pu_hour').value=String(S.meta.pushHour??18);
+}
+$('pu_on').onclick=async()=>{if(pushBusy)return;pushBusy=true;$('pu_msg').textContent='Wird eingerichtet …';
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){$('pu_msg').textContent='Ohne deine Erlaubnis geht es nicht.';return}
+    swReg=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const {data,error}=await sb.functions.invoke('push-faellig',{body:{action:'key'}});if(error||!data||!data.publicKey)throw error||new Error('Kein Schlüssel');
+    pushSub=await swReg.pushManager.getSubscription()||await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.publicKey)});
+    const j=pushSub.toJSON();ok(await sb.from('push_subs').upsert({owner:me.id,endpoint:j.endpoint,sub:j},{onConflict:'owner,endpoint'}));
+    if(S.meta.pushHour==null)putMeta({pushHour:18});
+    $('pu_msg').textContent='Fertig. Tipp auf „Test senden“, um es auszuprobieren.'}
+  catch(e){$('pu_msg').textContent='Hat nicht geklappt: '+(e&&e.message||e)}
+  finally{pushBusy=false;renderPush()}};
+$('pu_off').onclick=async()=>{try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe().catch(()=>{});await sb.from('push_subs').delete().eq('endpoint',ep)}pushSub=null;$('pu_msg').textContent='Auf diesem Gerät ausgeschaltet.'}catch(e){$('pu_msg').textContent='Ausschalten ging nicht: '+(e.message||e)}renderPush()};
+$('pu_test').onclick=async()=>{$('pu_msg').textContent='Sende …';try{const {data,error}=await sb.functions.invoke('push-faellig',{body:{action:'test'}});if(error)throw error;$('pu_msg').textContent=data&&data.sent?'Gesendet. Die Nachricht sollte gleich kommen.':'Es wurde nichts gesendet. Schalte aus und wieder an.'}catch(e){$('pu_msg').textContent='Test ging nicht: '+(e.message||e)}};
+$('pu_hour').addEventListener('change',e=>{putMeta({pushHour:+e.target.value});$('pu_msg').textContent='Gespeichert: täglich um '+e.target.value+':00 Uhr.'});
 
 /* Fotos (privat in Supabase Storage) */
 const urlCache={};
@@ -635,7 +676,7 @@ function renderTag(){
     return `<div class="ent"><div class="d">${fmtD(l.date)}${d!=null&&d>=0?`<small>Tag ${d}</small>`:''}</div><div><span class="kind">${esc(l.kind)}</span> <button class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">×</button><p>${esc(l.text)}</p>${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div></div>`}).join(''):'<p class="mut">Noch keine Einträge. Halte hier fest, was du am Becken machst.</p>');
 }
 let rq=0;
-function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;$('bar').firstElementChild.style.width=progress()+'%';$('pct').textContent=progress()+' %';renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
+function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();$('bar').firstElementChild.style.width=progress()+'%';$('pct').textContent=progress()+' %';renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
 
 /* ---------- Ereignisse rechts ---------- */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));if(b.dataset.t==='wer')drawChart()});
