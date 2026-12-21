@@ -2,367 +2,388 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AquaPlug</title>
 <meta name="application-name" content="AquaPlug">
 <meta name="apple-mobile-web-app-title" content="AquaPlug">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0b1d24">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0f1719);--card:light-dark(#fff,#162125);--ink:light-dark(#12201f,#e6efed);--mut:light-dark(#5b6c6a,#93a6a3);--line:light-dark(#dde5e3,#253438);--deep:#0b1d24;--fire:#ff5a2a;--leaf:#3f9a4a;--sand:#e8dcc0;--warn:#e0a21b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Grundlagen ---------- */
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--fill:#ececf1;--ink:#1c1c1e;--mut:#6a6a70;--line:#e3e3e8;
+--acc:#e8541f;--ok:#248a3d;--warn:#a85100;--bad:#d70015;--gok:#34c759;--gwarn:#ff9f0a;--gbad:#ff3b30;
+--r:20px;--sab:env(safe-area-inset-bottom,0px);--sh:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(20,40,60,.05)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh;height:100dvh}
-h1,h2,h3{margin:0;line-height:1.1}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+label,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2.5px solid #0a84ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.mut{color:var(--mut);font-size:13.5px}
+.t-ok{color:var(--ok)!important}.t-wa{color:var(--warn)!important}.t-ba{color:var(--bad)!important}
+.row{display:flex;gap:10px;align-items:center}
+
+/* ---------- Aufteilung ---------- */
+#app{display:grid;grid-template:"rail stage top" auto "rail stage side" minmax(0,1fr) / 88px minmax(0,1fr) 420px;height:100vh;height:100dvh}
+#rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:18px}
+#rail .logo{width:46px;height:46px;border-radius:12px}
+#tabs{display:flex;flex-direction:column;gap:6px;width:100%;padding:0 8px}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mut);min-height:60px;border-radius:16px;position:relative}
+#tabs .ic{width:24px;height:24px}
+#tabs button[aria-selected=true]{color:var(--acc);background:var(--card);box-shadow:var(--sh)}
+#tabs .dotn{position:absolute;top:6px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center}
+#top{grid-area:top;display:flex;align-items:center;gap:8px;padding:18px 18px 8px 8px}
+#top h1{font-size:30px;font-weight:700;letter-spacing:-.022em;line-height:1.1}
+#ttl_s{font-size:13.5px;color:var(--mut);margin-top:2px}
+#top>div{flex:1}
+.rbtn{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh);flex:none}
+.rbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+#actbtn{background:var(--acc);color:#fff}
+#side{grid-area:side;overflow-y:auto;padding:4px 18px 28px 8px;container-type:inline-size;scrollbar-width:thin}
+.pane{display:none}.pane.on{display:block}
+@media (max-width:1240px){#app{grid-template-columns:80px minmax(0,1fr) 388px}}
+
+/* ---------- 3D ---------- */
+#stage{grid-area:stage;position:relative;margin:14px 8px 14px 0;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#f7fafb 0%,#dfe8ed 62%,#d3dee4 100%);transition:background .6s}
+#stage[data-licht=aus]{background:linear-gradient(180deg,#dfe5ea 0%,#c4ced6 62%,#b7c3cc 100%)}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#loadmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.glass{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(20,40,60,.1)}
+#views{position:absolute;top:14px;left:14px;border-radius:24px;padding:4px;display:flex}
+#views button{min-height:38px;padding:0 15px;border-radius:19px;font-size:14px;font-weight:600;color:#48484d}
+#views button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.16)}
+#tools{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+#tools .rbtn{box-shadow:none}
+#hint,#legend{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;border-radius:18px;padding:8px 14px;font-size:13px;color:#48484d;text-align:center;pointer-events:none;width:max-content;max-width:calc(100% - 28px)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:6px 11px;border-radius:10px;font-size:13px;font-weight:500;display:none;white-space:nowrap;z-index:2}
+#shelf{position:absolute;left:14px;bottom:14px;width:min(300px,calc(100% - 28px));max-height:46%;overflow-y:auto;border-radius:22px;padding:14px 16px}
+#shelf b{font-size:16px}
+#shelfl button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border-top:1px solid rgba(0,0,0,.07);padding:8px 0;min-height:44px;font-size:14.5px}
+#shelfl small{color:var(--mut);margin-left:auto;text-align:right;flex:none;max-width:45%;font-size:12.5px}
+.sw{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+#tt{position:absolute;left:14px;right:14px;bottom:14px;border-radius:22px;padding:12px 16px}
+#tt .row{justify-content:space-between;flex-wrap:wrap}#tti{color:var(--mut);font-size:13px;flex:1;min-width:180px}
+#ttr{width:100%;margin:6px 0 0;height:34px;accent-color:var(--acc)}
+.ttends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+#stage.tton #legend,#stage.cabon #legend,#stage.tton #hint,#stage.cabon #hint,#stage.tton #addbtn,#stage.cabon #addbtn{display:none}
+
+/* ---------- Bausteine ---------- */
+.sec{display:flex;align-items:center;gap:8px;margin:24px 4px 10px}
+.sec h2{font-size:20px;font-weight:700;letter-spacing:-.015em;flex:1}
+.pane>.sec:first-child{margin-top:8px}
+.lnk{color:var(--acc);font-weight:600;font-size:15px;min-height:36px;padding:0 4px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.card>h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.btn{background:var(--fill);color:var(--ink);border-radius:14px;padding:0 16px;font-weight:600;font-size:15px;min-height:44px}
+.btn.fire{background:var(--acc);color:#fff}
+.btn.del{color:var(--bad)}
+.btn.ghost{background:var(--fill)}
+/* Status oben, wie bei Apple Home */
+#chips{display:flex;gap:8px;overflow-x:auto;margin:2px -18px 0 -8px;padding:4px 18px 14px 8px;margin-bottom:-6px;scrollbar-width:none}
+#chips::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
+.sc{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:26px;padding:6px 16px 6px 6px;box-shadow:var(--sh);flex:none;text-align:left;min-height:50px}
+.sc b{display:block;font-size:14px;font-weight:600;line-height:1.2}.sc small{display:block;font-size:13px;color:var(--mut);line-height:1.25;white-space:nowrap}
+.tic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--c,#6a6a70);background:color-mix(in srgb,var(--c,#8e8e93) 15%,#fff)}
+.on>.tic{background:var(--c);color:#fff}
+/* Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@container (min-width:620px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.vals{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border-radius:var(--r);padding:12px;box-shadow:var(--sh);min-height:68px;width:100%;transition:transform .12s}
+.tile:active,.sc:active,.val:active{transform:scale(.97)}
+.tile .tx{flex:1}.tile b{display:block;font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.tile .tx span{display:block;font-size:13px;color:var(--mut);line-height:1.25;margin-top:2px}
+.tile .tx .t-ba{color:var(--bad)}.tile .tx .t-wa{color:var(--warn)}
+.tile.off{opacity:.62}
+.tile.wide{grid-column:1/-1}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid #c7c7cc;flex:none;display:grid;place-items:center;color:transparent}
+.tick .ic{width:15px;height:15px;stroke-width:3}
+.li:hover .tick{border-color:var(--gok);color:var(--ok)}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.val{background:var(--card);border-radius:18px;padding:11px 12px;box-shadow:var(--sh);text-align:left}
+.val span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.val span::before{content:'';width:8px;height:8px;border-radius:50%;background:#c7c7cc;flex:none}
+.val.ok span::before{background:var(--gok)}.val.wa span::before{background:var(--gwarn)}.val.ba span::before{background:var(--gbad)}
+.val b{font-size:21px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.val small{font-size:12.5px;color:var(--mut);font-weight:400;letter-spacing:0}
+/* Listen */
+.list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;min-height:60px;position:relative}
+.li+.li::before,.sub+.li::before{content:'';position:absolute;top:0;left:64px;right:0;height:1px;background:var(--line)}
+.li .tx{flex:1}.li b{font-weight:600;font-size:15.5px;line-height:1.25;overflow-wrap:break-word}
+.li small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:1px}
+.li .end{flex:none;display:flex;align-items:center;gap:8px}
+.chev{color:#b5b5bb;width:18px;height:18px}
+/* Einrichtung */
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:8px 0;align-items:start}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid #c7c7cc;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.dot .ic{width:14px;height:14px;stroke-width:3.2}
+.steps b{font-weight:500;display:block;line-height:1.5}.steps .mut{display:block}.steps .lnk{padding:0;margin-right:18px}
+.done .dot{background:var(--gok);border-color:var(--gok);color:#fff}.done b{color:var(--mut)}
+.now .dot{border-color:var(--acc);color:var(--acc)}.now b{font-weight:600}
+.pbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.pbar i{display:block;height:100%;border-radius:3px;background:var(--gok)}
+/* Inventar */
+.srch{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:14px;padding:0 12px;margin:4px 0 10px;color:var(--mut)}
+.srch input{border:0;background:none;outline:0;flex:1;min-height:44px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.srch:focus-within{box-shadow:0 0 0 2.5px #0a84ff}
+.pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 4px -8px;padding:2px 18px 8px 8px}
+.pills button{background:var(--card);border-radius:18px;padding:0 14px;font-weight:600;font-size:14px;min-height:38px;white-space:nowrap;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.pills button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gh{display:flex;align-items:center;gap:8px;margin:20px 4px 8px}
+.gt{flex:1;text-align:left;min-height:44px}
+.gt b{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;letter-spacing:-.015em}.gt b .ic{width:18px;height:18px;color:#a0a0a6;transition:transform .2s}
+.zu .gt b .ic{transform:rotate(-90deg)}.zu .gb{display:none}
+.gt small{color:var(--mut);font-size:13px}
+.gadd{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--acc);box-shadow:var(--sh);position:relative}.gadd::after{content:'';position:absolute;inset:-4px}
+.gsum{font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.it{cursor:pointer}.it small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.it.sel{background:#fff3ee}
+.sub{font-size:12.5px;font-weight:600;color:var(--mut);padding:10px 14px 0}
+.chip{border-radius:16px;padding:0 11px;font-size:13px;font-weight:600;min-height:32px;white-space:nowrap;position:relative}.chip::after{content:'';position:absolute;inset:-6px}
+.s0{background:var(--fill);color:#55555b}.s1{background:#ffefd0;color:#7d4a00}.s2{background:#dcf6e2;color:#1d6f31}
+.mfill,.fill{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:6px}.mfill i,.fill i{display:block;height:100%;border-radius:3px}
+.bud{display:flex;gap:4px;padding:12px 8px}.bud div{flex:1;text-align:center}.bud div+div{border-left:1px solid var(--line)}
+.bud b{display:block;font-size:17px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:26px 16px;text-align:center;color:var(--mut);font-size:14.5px}
+/* Vorräte */
+.stk{padding:13px 14px;position:relative}.stk+.stk{border-top:1px solid var(--line)}
+.stk .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.stk .hd b{font-weight:600;font-size:15.5px}
+.stk .acts{display:flex;gap:18px;margin-top:2px}.stk .refill{background:var(--bg);border-radius:14px;padding:12px;margin:10px 0 4px}
+.stk .refill label{font-size:13px;color:var(--mut);flex:1}.stk .refill input{display:block;width:100%;background:#fff;border:0;border-radius:10px;padding:0 10px;min-height:44px;margin-top:4px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
+/* Wasser */
+#nowv{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#nowv b{font-size:32px;font-weight:700;letter-spacing:-.025em}
+#chart{width:100%;height:210px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-weight:500;color:var(--mut);font-size:12.5px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border:0}
+th:first-child,td:first-child{text-align:left}
+td.ok{color:var(--ok);font-weight:600}td.wa{color:var(--warn);font-weight:600}td.ba{color:var(--bad);font-weight:600}
+.x{width:40px;height:40px;border-radius:50%;color:#8e8e93;display:inline-grid;place-items:center;flex:none}.x .ic{width:18px;height:18px}.x:hover{background:#ffe9e7;color:var(--bad)}
+#wtab th:last-child,#wtab td:last-child{position:sticky;right:0;background:var(--card);width:40px;padding:0}
+/* Verlauf */
+.day{font-size:13.5px;font-weight:600;color:var(--mut);margin:18px 4px 8px}
+.li img{max-width:100%;border-radius:14px;margin-top:8px;display:block}
+.li p{font-size:14.5px;color:#48484d;white-space:pre-wrap;overflow-wrap:break-word}
+
+/* ---------- Formulare ---------- */
+.fg{background:var(--card);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.sheet .fg,#ed .fg{box-shadow:none}
+.fgi{margin-top:-1px}
+.fg label,.fr{display:flex;align-items:center;gap:12px;min-height:50px;padding:3px 14px;border-top:1px solid var(--line);font-size:16px}
+.fg label>input,.fg label>select{flex:1;border:0;background:transparent;text-align:right;text-align-last:right;min-height:44px;font-size:16px;outline-offset:-2px;color:#48484d;padding:0;-webkit-appearance:none;appearance:none;min-width:0}
+.fg label>select{padding-right:20px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right center}
+.fg label>input[type=date],.fg label>input[type=time]{display:block;flex:0 1 auto;margin-left:auto;background:var(--fill);border-radius:10px;padding:0 12px;min-height:38px;line-height:38px;width:auto;min-width:112px;text-align:center}
+input::-webkit-date-and-time-value{text-align:center;margin:0;line-height:38px}
+.fg label>input[type=color]{flex:0 0 46px;height:34px;min-height:34px;margin-left:auto;padding:0;border-radius:10px}
+.fg label>input[type=color]::-webkit-color-swatch-wrapper{padding:0}.fg label>input[type=color]::-webkit-color-swatch{border:0;border-radius:10px}
+.fg label>input[type=range]{-webkit-appearance:auto;appearance:auto;accent-color:var(--acc);flex:1.4}
+.fg label>input[type=file]{font-size:14px;line-height:44px}
+.fg label.big{display:block;padding:11px 14px}
+.fg label.big>textarea,.fg label.big>input{display:block;width:100%;border:0;background:none;resize:vertical;text-align:left;text-align-last:left;padding:4px 0;outline:0;font-size:16px}
+.fg label .u{color:var(--mut);font-size:13.5px}
+.fg .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-top:1px solid var(--line);font-weight:600;color:var(--acc);gap:8px}.fg .fb.del{color:var(--bad)}
+.fh{font-size:13.5px;color:var(--mut);margin:-6px 14px 14px}
+.ft{font-size:14px;color:var(--mut);font-weight:600;margin:18px 14px 7px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}.seg button{flex:none;min-height:36px;padding:0 12px;border-radius:10px;font-weight:600;font-size:14px;color:#55555b}.seg button.fire{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sheet,#ed{position:fixed;inset:0;z-index:20;display:none;background:rgba(20,28,36,.28)}
+.sheet.on{display:grid;place-items:center;padding:20px}
+.sheet>form{background:var(--bg);border-radius:28px;width:min(480px,100%);max-height:min(760px,100%);overflow-y:auto;padding:0 16px 16px;box-shadow:0 24px 70px rgba(0,0,0,.25);animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.shh{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;background:rgba(242,242,247,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -16px 6px;padding:10px 12px}
+.shh h2{font-size:17px;font-weight:600;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
+.shh button{min-height:44px;padding:0 6px;font-size:16px;justify-self:start}.shh button[type=submit]{justify-self:end;font-weight:600;color:var(--acc)}
+#ed{background:rgba(20,28,36,.08)}
+#ed.on{display:grid;justify-content:end}
+#edc{background:var(--bg);width:min(434px,100vw);height:100vh;height:100dvh;overflow-y:auto;padding:0 16px calc(20px + var(--sab));box-shadow:-18px 0 50px rgba(20,40,60,.16);animation:sl .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes sl{from{transform:translateX(60px);opacity:0}}
+/* Menü */
+#menu{position:fixed;z-index:35;min-width:230px;max-width:290px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08)}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;text-align:left;font-size:16px}#menu button+button{border-top:1px solid rgba(0,0,0,.07)}
+#menu button:hover{background:rgba(0,0,0,.04)}#menu .ic:last-child{margin-left:auto;color:var(--acc)}#menu span+.ic{margin-left:auto}
+#mback{position:fixed;inset:0;z-index:34}
+/* Meldung */
+#mode{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:22px;background:rgba(28,28,30,.94);color:#fff;border-radius:24px;padding:12px 18px;font-size:14.5px;display:flex;gap:16px;align-items:center;width:max-content;max-width:min(520px,calc(100% - 28px));box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#mode:empty{display:none}#mode button{color:#ffb395;font-weight:600;min-height:28px;flex:none;position:relative}#mode button::after{content:'';position:absolute;inset:-9px}
+/* Anmeldung */
+#login{position:fixed;inset:0;z-index:30;background:linear-gradient(180deg,#f7fafb,#dfe8ed);display:none;place-items:center;padding:16px}
+#login.on{display:grid}
+#login form{width:min(380px,100%);text-align:center}
+#login .logo{width:84px;height:84px;border-radius:21px;margin:0 auto 14px;display:block;box-shadow:0 12px 30px rgba(11,29,36,.25)}
+#login h2{font-size:30px;font-weight:700;letter-spacing:-.02em}#login .fg{margin:20px 0 14px;text-align:left}
+#login .btn{width:100%;min-height:50px;font-size:17px;margin-bottom:8px}#lmsg{min-height:20px;margin-top:6px}
+
+/* ---------- iPhone und iPad hochkant ---------- */
+@media (max-width:900px),(orientation:portrait) and (max-width:1100px){
+#app{display:block;height:auto;padding-bottom:calc(86px + var(--sab))}
+#rail{display:contents}#rail .logo{display:none}
+#tabs{position:fixed;z-index:12;left:0;right:0;bottom:0;flex-direction:row;gap:0;padding:6px max(6px,calc(50vw - 300px)) calc(4px + var(--sab));background:rgba(250,250,252,.86);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border-top:1px solid rgba(0,0,0,.09)}
+#tabs button{flex:1;min-height:50px;border-radius:12px;font-size:11px;gap:2px}
+#tabs button[aria-selected=true]{background:none;box-shadow:none}
+#top{position:sticky;top:0;z-index:11;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:rgba(242,242,247,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#stage{margin:4px 16px 12px;height:46vh;height:46svh;min-height:330px;border-radius:26px}
+body:not([data-tab=ueb]) #stage{display:none}
+#side{overflow:visible;padding:0 16px 10px}
+#chips{margin:0 -16px -6px;padding:4px 16px 14px}.pills{margin:0 -16px 4px;padding:2px 16px 8px}
+#mode{bottom:calc(74px + var(--sab))}
+.sheet.on{place-items:end center;padding:0}
+.sheet>form{border-radius:26px 26px 0 0;width:min(620px,100%);max-height:92vh;max-height:92dvh;padding-bottom:calc(18px + var(--sab))}
+.shh{padding-top:12px}
+#ed.on{justify-content:stretch}#edc{width:100%;padding-left:max(16px,calc(50vw - 300px));padding-right:max(16px,calc(50vw - 300px));animation-name:up}
+#edc .shh{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:420px){#views button{padding:0 8px;font-size:13px;min-height:36px}#views{left:10px;top:10px}#tools{right:10px;top:10px;gap:6px}#top h1{font-size:28px}.tile{padding:11px 10px;gap:9px}.tick{width:24px;height:24px}}
 </style>
 </head>
-<body>
-<style>
-#top{display:flex;align-items:center;gap:24px;padding:14px 22px;background:var(--deep);color:#e9f4f2;flex-wrap:wrap}
-#top h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
-.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.logo{width:46px;height:46px;flex:none;border-radius:11px;box-shadow:0 0 0 1px #24434c}
-#top .sub{color:#8fb3b0;font-size:14px}
-#mode:empty{display:none}
-#mode{font-size:12px;color:#8fb3b0;margin-left:auto}
-</style>
-<header id="top">
-  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><div><h1>Aqua<span style="color:#ff6a3d">Plug</span></h1></div></div>
-  <div id="mode">Lädt …</div>
-  <button id="setbtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-</header>
+<body data-tab="ueb">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-care" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol><symbol id="i-water" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /> <path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol><symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol><symbol id="i-fan" viewBox="0 0 24 24"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618z" /> <path d="M12 12v.01" /></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></symbol><symbol id="i-shine" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-mulm" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-tank" viewBox="0 0 24 24"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /> <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /> <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></symbol><symbol id="i-therm" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-rock" viewBox="0 0 24 24"><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" /></symbol><symbol id="i-wood" viewBox="0 0 24 24"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z" /> <path d="M12 19v3" /></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-shrimp" viewBox="0 0 24 24"><path d="M10 2a3.28 3.28 0 0 0 3.227 1.798l6.17-.561A1 1 0 1 1 19.614 8H8.5a6.44 6.44 0 0 0-5.63 9.75A6.5 6.5 0 0 0 8.5 21c1.38 0 2-.5 2.5-1" /> <path d="M10 8a8.5 8.5 0 0 0 0 8" /> <path d="M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 0 1 0-5H12a7 7 0 0 0 7-7V8" /> <path d="M13 12h.01" /> <path d="M8 16c-2 0-4.5-4-4-6" /></symbol><symbol id="i-bottle" viewBox="0 0 24 24"><path d="M8 2h8" /> <path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2" /> <path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" /></symbol><symbol id="i-tube" viewBox="0 0 24 24"><path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2" /> <path d="M8.5 2h7" /> <path d="M14.5 16h-5" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-lid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="m15 14-3 3-3-3" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><line x1="15" x2="15" y1="12" y2="18" /> <line x1="12" x2="18" y1="15" y2="15" /> <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol></svg>
 
-<style>
-#app{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:minmax(0,1fr);flex:1;min-height:560px}
-#stage{position:relative;background:radial-gradient(ellipse at 50% 30%,#163843,#0b1d24 70%);overflow:hidden}
-#cv{display:block;width:100%;height:100%;touch-action:none}
-.ov{position:absolute;display:flex;gap:8px;flex-wrap:wrap}
-#views{top:14px;left:14px;right:14px}#adds{bottom:64px;right:14px}#legend{left:14px;bottom:14px;color:#b9d2cf;font-size:13px;gap:16px;align-items:center}
-.ov button,.pill{background:rgba(10,30,36,.75);border:1px solid #2f5560;color:#e6f2f0;border-radius:10px;padding:9px 14px;min-height:40px;backdrop-filter:blur(6px)}
-.ov button:hover{border-color:#6fa7ad}.ov button[aria-pressed=true]{background:#e6f2f0;color:#0b1d24}
-.ov .add{background:var(--fire);border-color:var(--fire);color:#fff;font-weight:700}
-#tip{position:absolute;pointer-events:none;background:#fff;color:#12201f;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;display:none;white-space:nowrap}
-#hint{position:absolute;right:14px;bottom:14px;color:#7fa3a0;font-size:12px;text-align:right}
-.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
-#shelf{position:absolute;left:14px;top:66px;width:250px;max-height:calc(100% - 140px);overflow-y:auto;background:rgba(10,30,36,.85);border:1px solid #2f5560;border-radius:12px;padding:12px;color:#e6f2f0;backdrop-filter:blur(6px)}
-#shelf b{display:block;margin-bottom:8px}
-#shelfl button{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #24464f;color:inherit;padding:8px 2px;min-height:40px;font-size:14px}
-#shelfl small{color:#8fb3b0;margin-left:auto;text-align:right;max-width:42%;flex:none}
-#tt{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(10,30,36,.9);border:1px solid #2f5560;border-radius:14px;padding:12px 16px;color:#e6f2f0;backdrop-filter:blur(6px)}
-#tt .row{flex-wrap:wrap;justify-content:space-between}#ttd{font-size:18px}#tti{color:#9cc4c0;font-size:13px;flex:1;min-width:200px}
-#tt button{background:#e6f2f0;color:#0b1d24;border:0;border-radius:10px;padding:9px 14px;font-weight:700;min-height:44px}
-#ttr{width:100%;margin:10px 0 2px;height:36px;accent-color:#ff5a2a}
-.ttends{display:flex;justify-content:space-between;font-size:12px;color:#8fb3b0}
-#stage.tton #legend,#stage.tton #hint,#stage.tton #adds{display:none}
-button,label,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.ov button{min-height:44px}
-#tabs button{flex:none}
-@media (max-width:1180px){#app{grid-template-columns:minmax(0,1fr) 390px}#adds{bottom:52px}#hint{display:none}#tabs button{padding:10px 8px;font-size:14px}}
-@media (max-width:900px),(orientation:portrait) and (max-width:1100px){body{display:block;height:auto}#app{display:block;min-height:0}#stage{height:58vh;height:58dvh;min-height:420px}#side{border-left:0;min-height:0}#tabs{position:sticky;top:0;z-index:5;background:var(--bg)}.pane{overflow:visible}#edc{width:100%}#shelf{max-height:45%}}
-.pm{display:none}
-#stage.cabon #adds{display:none}
-@media (max-width:600px){
-.logo{width:36px;height:36px;border-radius:9px}
-#top{gap:6px 12px;padding:10px 14px}#top h1{font-size:22px}#top .sub{font-size:12px}
-
-#mode{order:3;flex-basis:100%;margin-left:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-#setbtn{order:2;width:40px;height:40px}.brand{flex:1;min-width:0;order:1}.brand>div{min-width:0}#top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stage{height:54vh;height:54svh;min-height:340px}
-#views{flex-wrap:nowrap;overflow-x:auto;top:10px;left:0;right:0;padding:0 10px;scrollbar-width:none}#views::-webkit-scrollbar{display:none}
-.ov button{padding:8px 12px;font-size:14px;flex:none}
-#adds{bottom:10px;right:10px;left:10px;justify-content:flex-end;flex-wrap:nowrap}#adds button{padding:8px 11px}
-#legend,#hint{display:none}
-#shelf{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:44%}
-#tt{left:8px;right:8px;bottom:8px;padding:8px 12px}#tt .row{gap:6px}#ttd{font-size:14px}#tti{min-width:0;flex-basis:100%;order:3;font-size:12px;line-height:1.35}#tt button{min-height:36px;padding:5px 10px;font-size:13px}#ttr{margin:4px 0 0;height:30px}.ttends{display:none}
-.pane{padding:12px}.card{padding:14px;border-radius:12px}
-.it{grid-template-columns:10px minmax(0,1fr) auto;padding:10px}.it .price{display:none}.pm{display:inline}
-.gh{padding:8px 10px 8px 12px}.gbar{width:90px}.gb{padding:0 8px 8px}
-
-.amp{grid-template-columns:repeat(2,minmax(0,1fr))}
-#edc{padding:16px}#tabs{padding:6px 8px 0}
-}
-#loadmsg{position:absolute;inset:0;display:grid;place-items:center;color:#9cc4c0;font-size:15px}
-</style>
-<main id="app">
-<section id="stage">
+<div id="app">
+<nav id="rail" aria-label="Bereiche">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg>
+  <div id="tabs" role="tablist">
+    <button role="tab" data-t="ueb" aria-selected="true"><svg class="ic"><use href="#i-home"/></svg>Übersicht</button>
+    <button role="tab" data-t="pfl" aria-selected="false"><svg class="ic"><use href="#i-care"/></svg>Pflege<span class="dotn" id="duen" hidden></span></button>
+    <button role="tab" data-t="wer" aria-selected="false"><svg class="ic"><use href="#i-water"/></svg>Wasser</button>
+    <button role="tab" data-t="inv" aria-selected="false"><svg class="ic"><use href="#i-box"/></svg>Inventar</button>
+    <button role="tab" data-t="tag" aria-selected="false"><svg class="ic"><use href="#i-hist"/></svg>Verlauf</button>
+  </div>
+</nav>
+<header id="top"><div><h1 id="ttl">Übersicht</h1><div id="ttl_s"></div></div>
+  <button class="rbtn" id="setbtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-pressed="false"><svg class="ic"><use href="#i-gear"/></svg></button>
+  <button class="rbtn" id="actbtn" type="button" aria-label="Hinzufügen" title="Hinzufügen"><svg class="ic"><use href="#i-plus"/></svg></button></header>
+<section id="stage" aria-label="Aquarium">
   <canvas id="cv" aria-label="3D-Ansicht des Aquariums"></canvas>
-  <div id="loadmsg">3D-Becken wird geladen …</div>
-  <div class="ov" id="views">
-    <button data-v="front" aria-pressed="true">Front</button>
-    <button data-v="schraeg" aria-pressed="false">Schräg</button>
-    <button data-v="oben" aria-pressed="false">Von oben</button>
-    <button id="lidbtn" aria-pressed="false">Deckel aus</button>
-    <button id="cabbtn" aria-pressed="false">Schrank</button>
-    <button id="planbtn" aria-pressed="true">Geplantes</button>
-    <button id="ttbtn" aria-pressed="false">Zeitreise</button>
+  <div id="loadmsg">Becken wird geladen …</div>
+  <div class="glass" id="views">
+    <button data-v="front" aria-pressed="true">Front</button><button data-v="schraeg" aria-pressed="false">Schräg</button><button data-v="oben" aria-pressed="false">Oben</button><button id="cabbtn" aria-pressed="false">Schrank</button>
   </div>
-  <div class="ov" id="adds">
-    <button class="add" data-add="stein">+ Stein</button>
-    <button class="add" data-add="wurzel">+ Wurzel</button>
-    <button class="add" data-add="pflanze">+ Pflanze</button>
-  </div>
-  <div class="ov" id="legend"><span><i class="sw" style="background:#6fbf73"></i>Volle Farbe: im Becken</span><span><i class="sw" style="background:rgba(255,255,255,.3);border:1px dashed #fff"></i>Durchscheinend: geplant oder besorgt</span></div>
-  <div id="hint">Steine, Wurzeln und Pflanzen mit der Maus verschieben · Anklicken zum Bearbeiten<br>Ziehen auf freier Fläche dreht die Ansicht · Mausrad zoomt</div>
-  <div id="tt" hidden><div class="row"><b id="ttd"></b><span id="tti"></span><button id="ttx" type="button">Zurück zu heute</button></div><input type="range" id="ttr" min="0" max="1" step="1" aria-label="Datum für die Zeitreise"><div class="ttends"><span id="tt0"></span><span id="tt1"></span></div></div>
+  <div id="tools"><button class="rbtn glass" id="morebtn" type="button" aria-label="Ansicht anpassen" title="Ansicht anpassen"><svg class="ic"><use href="#i-more"/></svg></button><button class="rbtn glass" id="addbtn" type="button" aria-label="Ins Becken setzen" title="Ins Becken setzen"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+  <div class="glass" id="legend" hidden>Durchscheinend: noch nicht im Becken</div>
+  <div class="glass" id="hint" hidden></div>
+  <div class="glass" id="tt" hidden><div class="row"><b id="ttd"></b><span id="tti"></span><button id="ttx" class="btn" type="button">Fertig</button></div><input type="range" id="ttr" min="0" max="1" step="1" aria-label="Datum für die Zeitreise"><div class="ttends"><span id="tt0"></span><span id="tt1"></span></div></div>
   <div id="tip"></div>
-  <div id="shelf" hidden><b>Im Schrank</b><div id="shelfl"></div></div>
+  <div class="glass" id="shelf" hidden><b>Im Schrank</b><div id="shelfl"></div></div>
 </section>
-
-<style>
-#side{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto}
-#tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 7px;font-weight:700;color:var(--mut);min-height:44px;white-space:nowrap}
-#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--fire)}
-#setbtn{background:none;border:1px solid #2f5560;color:#e6f2f0;border-radius:10px;width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0}#setbtn[aria-pressed=true]{background:#e6f2f0;color:#0b1d24}
-#side{container-type:inline-size}.sw2{display:none}
-@container (max-width:480px){#tabs{gap:2px;padding:8px 8px 0}#tabs button{padding:10px 6px;font-size:14px}.lw{display:none}.sw2{display:inline}}
-.pane{padding:18px;overflow-y:auto;flex:1;display:none}.pane.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h3{font-size:16px;margin-bottom:10px}
-.mut{color:var(--mut);font-size:13px}
-.big{font-size:34px;font-weight:800;line-height:1}
-.row{display:flex;gap:10px;align-items:center}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-.btn.fire{background:var(--fire);color:#fff}
-.btn.del{background:none;color:#c33;border:1px solid #e3b4b4}
-label{display:block;font-size:13px;color:var(--mut);font-weight:600}
-input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);margin-top:4px}
-input,select{min-height:44px;line-height:1.25}
-input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
-input::-webkit-date-and-time-value{text-align:left;margin:0}
-input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{opacity:.6}
-select{-webkit-appearance:none;appearance:none;padding-right:32px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237d9093' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-input[type=file]{min-height:0;font-size:14px}
-input[type=color]{padding:2px;height:44px}input[type=range]{padding:0;border:0;background:none}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-</style>
-<aside id="side">
-  <nav id="tabs" role="tablist">
-    <button role="tab" data-t="ueb" aria-selected="true">Übersicht</button>
-    <button role="tab" data-t="inv" aria-selected="false">Inventar</button>
-    <button role="tab" data-t="pfl" aria-selected="false">Pflege</button>
-    <button role="tab" data-t="wer" aria-selected="false"><span class="lw">Wasserwerte</span><span class="sw2">Werte</span></button>
-    <button role="tab" data-t="tag" aria-selected="false">Tagebuch</button>
-  </nav>
-
-<style>
-.steps{list-style:none;margin:0;padding:0}
-.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.steps li:last-child{border:0}
-.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
-.done .dot{background:var(--leaf);border-color:var(--leaf)}.now .dot{border-color:var(--fire);color:var(--fire)}
-.steps b{display:block}
-.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kpi div{background:var(--bg);border-radius:10px;padding:10px;overflow:hidden}
-.kpi b{display:block;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
-@container (max-width:440px){.kpi{grid-template-columns:1fr;gap:0}.kpi div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-radius:0;background:none;padding:8px 2px;border-bottom:1px solid var(--line)}.kpi div:last-child{border:0}.kpi div:last-child b{font-weight:800}.kpi b{font-size:18px;font-weight:700}.kpi .mut{font-size:14px}}
-.amp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.amp div{border-radius:10px;padding:8px 10px;background:var(--bg);border-left:4px solid var(--line)}
-.amp .ok{border-color:var(--leaf)}.amp .wa{border-color:var(--warn)}.amp .ba{border-color:#d33}
-.amp b{display:block;font-size:18px}
-</style>
+<main id="side">
   <section class="pane on" id="p-ueb">
-    <div class="card" id="stepcard"><h3>Fortschritt</h3><ol class="steps" id="steps"></ol></div>
-    <div class="card"><h3>Pflege</h3><div id="uebpfl"></div></div>
-    <div class="card" id="einfcard"><h3>Einfahrphase</h3>
-      <div class="row"><div class="big" id="dayc">–</div><div class="mut" id="daytxt">Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.</div></div>
-      <div class="row" style="margin-top:12px;align-items:end"><label style="flex:1">Wasser eingefüllt am<input type="date" id="einfahr"></label><button class="btn ghost" id="einfahrClr">Zurücksetzen</button></div>
-    </div>
-    <div class="card"><h3>Letzte Messung</h3><div class="amp" id="lastv"></div></div>
-    <div class="card" style="container-type:inline-size"><h3>Budget</h3><div class="kpi" id="budget"></div></div>
+    <div id="chips" aria-label="Status"></div>
+    <div id="stepcard" hidden><div class="sec"><h2>Einrichtung</h2><span class="mut" id="stepn"></span></div><div class="card"><div class="pbar"><i id="stepb"></i></div><ol class="steps" id="steps"></ol></div></div>
+    <div id="uebpfl"></div>
+    <div id="uebdev"></div>
+    <div id="uebwer"></div>
   </section>
-
-<style>
-.grp{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.gh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px 10px 14px}
-.gt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;padding:4px 0;text-align:left;min-height:44px}
-.gt b{font-size:16px;display:flex;align-items:center;gap:8px}.gt b::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0;transition:transform .2s}
-.grp.zu .gt b::before{transform:rotate(-45deg);margin-top:2px}
-.gt small{color:var(--mut);font-size:12px;font-weight:600}
-.gbar{width:120px;height:6px;border-radius:4px;background:var(--bg);overflow:hidden}.gbar i{display:block;height:100%;background:var(--leaf)}
-.gadd{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:44px;min-height:40px;font-weight:800;font-size:18px}
-.gb{padding:0 10px 10px}.grp.zu .gb{display:none}
-.gsum{font-size:12px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
-.sub{font-size:11px;font-weight:800;color:var(--mut);margin:8px 4px 4px;letter-spacing:.02em}
-#invtools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
-#invtools input{margin:0}
-#invf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-#invf button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
-#invf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.badge{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:800;font-size:12px;margin-right:6px}
-.mfill{height:6px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:5px;max-width:220px}.mfill i{display:block;height:100%}
-.it{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
-.gb .it{background:var(--bg);border-color:transparent}
-.it:hover{border-color:var(--mut)}.it.sel{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire)}
-.it .c{width:12px;height:12px;border-radius:3px}
-.it small{display:block;color:var(--mut);font-size:12px}
-.chip{border:0;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;min-height:30px;white-space:nowrap}
-.s0{background:light-dark(#ebeff0,#26343a);color:var(--mut)}.s1{background:#fbe7b5;color:#6b4c00}.s2{background:#cdeccf;color:#1f5a26}
-.price{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}
-#empty{padding:30px 10px;text-align:center}
-</style>
   <section class="pane" id="p-inv">
-    <div id="invtools"><input id="invq" type="search" placeholder="Suchen, z. B. Lava oder Dünger" aria-label="Inventar durchsuchen"><button class="btn fire" id="newItem" style="white-space:nowrap">+ Neu</button></div>
-    <div id="invf" role="group" aria-label="Filter"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="offen" aria-pressed="false">Noch zu besorgen</button><button type="button" data-f="da" aria-pressed="false">Schon da</button><button type="button" data-f="knapp" aria-pressed="false">Geht zur Neige</button><button type="button" data-f="ablauf" aria-pressed="false">Läuft ab</button></div>
+    <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="invq" type="search" placeholder="Suchen" aria-label="Inventar durchsuchen"></div>
+    <div class="pills" id="invf" role="group" aria-label="Filter"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="offen" aria-pressed="false">Noch zu kaufen</button><button type="button" data-f="da" aria-pressed="false">Schon da</button><button type="button" data-f="knapp" aria-pressed="false">Fast leer</button><button type="button" data-f="ablauf" aria-pressed="false">Läuft ab</button></div>
+    <div class="list bud" id="budget"></div>
     <div id="invlist"></div>
-    <p class="mut" style="font-size:12px">Ein Klick auf den Status schaltet weiter: geplant → besorgt → im Becken bzw. in Benutzung.</p>
   </section>
-
-<style>
-.due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.due:last-child{border:0}.due b{display:block}.due .late{color:#d33;font-weight:700}.due .soon{color:#b57f00;font-weight:700}.due .okd{color:var(--leaf);font-weight:700}
-.due button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;font-weight:700;min-height:40px}
-.stk{padding:10px 0;border-bottom:1px solid var(--line)}.stk:last-child{border:0}
-.stk .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.fill{height:9px;border-radius:5px;background:var(--bg);overflow:hidden;margin:6px 0}.fill i{display:block;height:100%;border-radius:5px}
-.stk button{border:0;background:none;color:var(--fire);font-weight:700;padding:4px 0;min-height:32px}
-.stk .refill{background:var(--bg);border-radius:10px;padding:12px;margin:8px 0}.stk .refill .grid2{margin:8px 0}.stk .refill .btn{padding:10px 16px}.stk .refill .btn.fire{color:#fff}.stk .refill .btn.ghost{color:var(--ink);border:1px solid var(--line)}
-#pform .grid2{margin:10px 0}
-#pform>.grid2:first-of-type,#lform>.grid2:first-of-type{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-.ivr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:4px 0}
-.ivr input{margin:0}
-</style>
   <section class="pane" id="p-pfl">
-    <div class="card"><h3>Was steht an?</h3><div id="due"></div></div>
-    <form class="card" id="pform"><h3>Pflege eintragen</h3>
-      <div class="grid2"><label>Datum<input type="date" id="pf_date"></label><label>Was hast du gemacht?<select id="pf_type"></select></label></div>
-      <div class="grid2" id="pf_ww"><label>Gewechselt (Liter)<input id="pf_l" type="number" min="0" step="1" inputmode="decimal"></label><div class="mut" id="pf_pct" style="align-self:end;padding-bottom:12px"></div></div>
-      <div class="grid2" id="pf_prod"><label>Mittel<select id="pf_item"></select></label><label>Menge (ml)<input id="pf_ml" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
-      <div class="mut" id="pf_hint" style="margin-bottom:10px"></div>
-      <label>Notiz<input id="pf_note" placeholder="optional"></label>
-      <button class="btn fire" type="submit" style="margin-top:12px">Erledigt speichern</button>
-    </form>
-    <div class="card"><h3>Vorräte</h3><div id="stock"></div></div>
-    <div class="card"><h3>Pflege-Verlauf</h3><div id="plist"></div></div>
-    <div class="card"><h3>Rhythmus</h3><p class="mut" style="margin-top:0">Alle wie viele Tage? 0 heißt: keine Erinnerung.</p><div id="ivals"></div>
-      <label style="margin-top:10px">Wasser im Becken, netto (Liter)<input id="pf_vol" type="number" min="10" max="120" step="1"></label></div>
+    <div id="due"></div>
+    <div class="sec"><h2>Vorräte</h2></div><div id="stock"></div>
   </section>
-
-<style>
-#wform .grid3{margin:10px 0}
-#chartbox{position:relative}
-#chart{width:100%;height:220px;display:block}
-.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.ptabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
-.ptabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.ba{color:#d33;font-weight:700}
-.x{border:0;background:none;color:var(--mut);font-size:16px;min-height:30px}
-#wtab th:last-child,#wtab td:last-child{position:sticky;right:0;background:var(--card);padding:2px 0 2px 6px;width:46px}
-#wtab .x{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;color:#d33;display:inline-grid;place-items:center;padding:0}
-@container (max-width:480px){#wtab{font-size:12.5px}#wtab th,#wtab td{padding-left:3px;padding-right:3px}}
-</style>
   <section class="pane" id="p-wer">
-    <form class="card" id="wform"><h3>Neue Messung</h3>
-      <label>Datum<input type="date" id="w_date" required></label>
-      <div class="grid3">
-        <label>Nitrit NO₂<input id="w_no2" type="number" step="0.005" min="0" inputmode="decimal" placeholder="mg/l"></label>
-        <label>Nitrat NO₃<input id="w_no3" type="number" step="0.5" min="0" inputmode="decimal" placeholder="mg/l"></label>
-        <label>pH<input id="w_ph" type="number" step="0.1" min="4" max="10" inputmode="decimal"></label>
-        <label>KH<input id="w_kh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="°dH"></label>
-        <label>GH<input id="w_gh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="°dH"></label>
-        <label>Temperatur<input id="w_temp" type="number" step="0.1" inputmode="decimal" placeholder="°C"></label>
-        <label>Eisen Fe<input id="w_fe" type="number" step="0.01" min="0" inputmode="decimal" placeholder="mg/l"></label>
-      </div>
-      <button class="btn fire" type="submit">Messung speichern</button>
-    </form>
-    <div class="card"><h3>Verlauf</h3><div class="ptabs" id="ptabs"></div><div id="chartbox"><svg id="chart"></svg></div></div>
-    <div class="card"><h3>Alle Messungen</h3><div style="overflow-x:auto"><table id="wtab"></table></div></div>
+    <div class="pills" id="ptabs" role="group" aria-label="Messwert"></div>
+    <div class="card"><div id="nowv"></div><div id="chartbox"><svg id="chart"></svg></div></div>
+    <div class="sec"><h2>Alle Messungen</h2></div>
+    <div class="card" style="padding:8px 12px"><div style="overflow-x:auto"><table id="wtab"></table></div></div>
   </section>
-
-<style>
-.ent{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.ent .d{font-weight:800;font-size:13px}.ent .d small{display:block;color:var(--mut);font-weight:600}
-.kind{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;background:var(--bg);margin-bottom:4px}
-.ent img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
-.ent p{margin:0;white-space:pre-wrap}
-</style>
   <section class="pane" id="p-tag">
-    <form class="card" id="lform"><h3>Neuer Eintrag</h3>
-      <div class="grid2"><label>Datum<input type="date" id="l_date" required></label>
-      <label>Art<select id="l_kind"><option>Wasserwechsel</option><option>Düngung</option><option>Pflege</option><option>Neuer Besatz</option><option>Einrichtung</option><option>Beobachtung</option></select></label></div>
-      <label style="margin-top:10px">Was ist passiert?<textarea id="l_text" rows="3" placeholder="z. B. 30 % Wasserwechsel, Scheiben geputzt"></textarea></label>
-      <label style="margin-top:10px" id="l_photo_l">Foto (optional)<input type="file" id="l_photo" accept="image/*"></label>
-      <button class="btn fire" type="submit" style="margin-top:12px" id="l_sub">Eintrag speichern</button>
-    </form>
-    <div class="card" id="loglist"></div>
+    <div class="pills" id="tagf" role="group" aria-label="Filter"><button type="button" data-tf="alle" aria-pressed="true">Alles</button><button type="button" data-tf="pf" aria-pressed="false">Pflege</button><button type="button" data-tf="log" aria-pressed="false">Notizen und Fotos</button></div>
+    <div id="loglist"></div>
   </section>
   <section class="pane" id="p-set">
-    <div class="card" id="pushcard"><h3>Benachrichtigungen</h3><p class="mut" id="pu_txt" style="margin-top:0">Lädt …</p>
-      <div class="row" style="flex-wrap:wrap;align-items:end"><button class="btn fire" id="pu_on" type="button" hidden>Aktivieren</button><label id="pu_hl" hidden style="flex:1;min-width:140px">Täglich um<select id="pu_hour"></select></label><button class="btn ghost" id="pu_test" type="button" hidden>Test senden</button><button class="btn ghost" id="pu_off" type="button" hidden>Ausschalten</button></div>
-      <p class="mut" id="pu_msg" aria-live="polite" style="margin-bottom:0"></p></div>
-    <div class="card" id="alexacard"><h3>Alexa</h3><p class="mut" style="margin-top:0">Mit dem AquaPlug-Skill kannst du per Sprache eintragen und abfragen. Trag diese Adresse im Skill unter Endpoint → HTTPS ein. Sie enthält deinen Schlüssel, behandle sie wie ein Passwort.</p>
-      <div id="ax_box" hidden><label>Skill-Adresse (Endpoint)<input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,monospace;font-size:13px"></label></div>
-      <div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn fire" id="ax_new" type="button">Schlüssel erzeugen</button><button class="btn ghost" id="ax_copy" type="button" hidden>Kopieren</button></div>
-      <p class="mut" id="ax_msg" aria-live="polite" style="margin-bottom:0"></p></div>
-    <div class="card"><h3>Daten sichern</h3><p class="mut" style="margin-top:0">Lade ab und zu ein Backup herunter. Fotos liegen getrennt in der App und sind nicht in der Datei.</p>
-      <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="bk_dl" type="button">Backup herunterladen</button><button class="btn ghost" id="bk_csv" type="button">Wasserwerte als CSV</button><button class="btn ghost" id="bk_pcsv" type="button">Pflege als CSV</button><button class="btn ghost" id="bk_in" type="button">Backup einspielen</button><input type="file" id="bk_file" accept=".json,application/json" hidden></div>
-      <p class="mut" id="bk_msg" aria-live="polite"></p>
-      <div id="bk_conf" hidden style="border:1px solid #e3b4b4;border-radius:10px;padding:12px;margin-top:8px"><p id="bk_ctext" style="margin-top:0"></p><div class="row"><button class="btn fire" id="bk_yes" type="button">Ja, ersetzen</button><button class="btn ghost" id="bk_no" type="button">Abbrechen</button></div></div>
-    </div>
-    <div class="card"><h3>Becken-Farbe</h3><div class="row"><button class="btn ghost" data-farbe="schwarz">Schwarz</button><button class="btn ghost" data-farbe="weiss">Weiß</button></div></div>
-    <div class="card"><h3>Konto</h3><p class="mut" id="acct" style="margin-top:0"></p><button class="btn ghost" id="logout" type="button" hidden>Abmelden</button></div>
+    <p class="ft" style="margin-top:6px">Benachrichtigungen</p>
+    <div class="fg" id="pushcard"><div class="fgi">
+      <div class="fr" style="padding-top:10px;padding-bottom:10px"><span id="pu_txt" class="mut" style="flex:1">Lädt …</span></div>
+      <label id="pu_hl" hidden>Täglich um<select id="pu_hour"></select></label>
+      <button class="fb" id="pu_on" type="button" hidden>Aktivieren</button><button class="fb" id="pu_test" type="button" hidden>Test senden</button><button class="fb del" id="pu_off" type="button" hidden>Ausschalten</button></div></div>
+    <p class="fh" id="pu_msg" aria-live="polite"></p>
+    <p class="ft">Pflege-Rhythmus in Tagen</p>
+    <div class="fg"><div class="fgi" id="ivals"></div></div><p class="fh">0 heißt: keine Erinnerung.</p>
+    <p class="ft">Becken</p>
+    <div class="fg"><div class="fgi">
+      <label>Eingefüllt am<input type="date" id="einfahr"></label>
+      <label>Wasser im Becken <span class="u">Liter</span><input id="pf_vol" type="number" min="10" max="120" step="1" inputmode="numeric"></label>
+      <div class="fr"><span style="flex:1">Farbe</span><div class="seg"><button type="button" data-farbe="schwarz">Schwarz</button><button type="button" data-farbe="weiss">Weiß</button></div></div>
+      <button class="fb del" id="einfahrClr" type="button">Einfülldatum löschen</button></div></div>
+    <div id="alexacard"><p class="ft">Alexa</p>
+    <div class="fg"><div class="fgi">
+      <div id="ax_box" hidden><label class="big"><span class="u">Skill-Adresse (Endpoint)</span><input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></label></div>
+      <button class="fb" id="ax_copy" type="button" hidden>Adresse kopieren</button><button class="fb" id="ax_new" type="button">Adresse erzeugen</button></div></div>
+    <p class="fh">Kommt im Alexa-Skill unter Endpoint → HTTPS rein. Sie enthält deinen Schlüssel, behandle sie wie ein Passwort. <span id="ax_msg" aria-live="polite"></span></p></div>
+    <p class="ft">Daten</p>
+    <div class="fg"><div class="fgi"><button class="fb" id="bk_dl" type="button">Backup herunterladen</button><button class="fb" id="bk_csv" type="button">Wasserwerte als CSV</button><button class="fb" id="bk_pcsv" type="button">Pflege als CSV</button><button class="fb" id="bk_in" type="button">Backup einspielen</button></div></div><input type="file" id="bk_file" accept=".json,application/json" hidden>
+    <div id="bk_conf" class="card" hidden><p id="bk_ctext" style="margin-bottom:12px"></p><div class="row"><button class="btn fire" id="bk_yes" type="button">Ja, ersetzen</button><button class="btn" id="bk_no" type="button">Abbrechen</button></div></div>
+    <p class="fh">Fotos sind nicht im Backup. <span id="bk_msg" aria-live="polite"></span></p>
+    <p class="ft">Konto</p>
+    <div class="fg"><div class="fgi"><div class="fr"><span id="acct" class="mut"></span></div><button class="fb del" id="logout" type="button" hidden>Abmelden</button></div></div>
   </section>
-</aside>
 </main>
+</div>
 
-<style>
-#ed{position:fixed;inset:0;background:rgba(5,15,18,.2);display:none;place-items:stretch end;z-index:20}
-#ed.on{display:grid}
-#edc{background:var(--card);width:min(460px,100%);height:100%;overflow-y:auto;padding:22px;box-shadow:-20px 0 40px rgba(0,0,0,.25)}
-#edc h2{font-size:22px;margin-bottom:14px}
-#edc .grid2,#edc label{margin-bottom:10px}
-.ebar{display:flex;gap:8px;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
-</style>
-<style>
-#login{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 30%,#163843,#0b1d24 70%);display:none;place-items:center;padding:16px}
-#login.on{display:grid}
-#login form{background:var(--card);border-radius:18px;padding:24px;width:min(400px,100%)}
-#login h2{font-size:28px;margin-bottom:6px}#login label{margin-top:12px}
-#login .row{margin-top:16px;flex-wrap:wrap}#lmsg{min-height:20px;margin-top:10px}
-</style>
+<div class="sheet" id="sh_pfl" role="dialog" aria-modal="true" aria-labelledby="h_pfl"><form id="pform">
+  <div class="shh"><button type="button" data-close>Abbrechen</button><h2 id="h_pfl">Pflege eintragen</h2><button type="submit">Sichern</button></div>
+  <div class="fg"><div class="fgi"><label>Aufgabe<select id="pf_type"></select></label><label>Datum<input type="date" id="pf_date"></label></div></div>
+  <div class="fg" id="pf_ww"><div class="fgi"><label>Gewechselt <span class="u">Liter</span><input id="pf_l" type="number" min="0" step="1" inputmode="decimal"></label></div></div>
+  <p class="fh" id="pf_pct"></p>
+  <div class="fg" id="pf_prod"><div class="fgi"><label>Mittel<select id="pf_item"></select></label><label>Menge <span class="u">ml</span><input id="pf_ml" type="number" min="0" step="0.5" inputmode="decimal"></label></div></div>
+  <p class="fh" id="pf_hint"></p>
+  <div class="fg"><div class="fgi"><label class="big"><input id="pf_note" placeholder="Notiz (optional)" aria-label="Notiz"></label></div></div>
+</form></div>
+
+<div class="sheet" id="sh_wer" role="dialog" aria-modal="true" aria-labelledby="h_wer"><form id="wform">
+  <div class="shh"><button type="button" data-close>Abbrechen</button><h2 id="h_wer">Neue Messung</h2><button type="submit">Sichern</button></div>
+  <div class="fg"><div class="fgi"><label>Datum<input type="date" id="w_date" required></label></div></div>
+  <div class="fg"><div class="fgi">
+    <label>Nitrit NO₂ <span class="u">mg/l</span><input id="w_no2" type="number" step="0.005" min="0" inputmode="decimal" placeholder="–"></label>
+    <label>Nitrat NO₃ <span class="u">mg/l</span><input id="w_no3" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
+    <label>pH<input id="w_ph" type="number" step="0.1" min="4" max="10" inputmode="decimal" placeholder="–"></label>
+    <label>KH <span class="u">°dH</span><input id="w_kh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
+    <label>GH <span class="u">°dH</span><input id="w_gh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
+    <label>Temperatur <span class="u">°C</span><input id="w_temp" type="number" step="0.1" inputmode="decimal" placeholder="–"></label>
+    <label>Eisen Fe <span class="u">mg/l</span><input id="w_fe" type="number" step="0.01" min="0" inputmode="decimal" placeholder="–"></label></div></div>
+  <p class="fh">Trag nur ein, was du gemessen hast. Pro Wert wird ein Test abgezogen.</p>
+</form></div>
+
+<div class="sheet" id="sh_tag" role="dialog" aria-modal="true" aria-labelledby="h_tag"><form id="lform">
+  <div class="shh"><button type="button" data-close>Abbrechen</button><h2 id="h_tag">Neue Notiz</h2><button type="submit" id="l_sub">Sichern</button></div>
+  <div class="fg"><div class="fgi"><label class="big"><textarea id="l_text" rows="4" placeholder="Was ist passiert?" aria-label="Was ist passiert?"></textarea></label></div></div>
+  <div class="fg"><div class="fgi"><label id="l_photo_l">Foto<input type="file" id="l_photo" accept="image/*"></label><label>Art<select id="l_kind"><option>Beobachtung</option><option>Neuer Besatz</option><option>Einrichtung</option><option>Pflege</option><option>Wasserwechsel</option><option>Düngung</option></select></label><label>Datum<input type="date" id="l_date" required></label></div></div>
+</form></div>
+
+<div id="ed" role="dialog" aria-modal="true" aria-labelledby="edh"><form id="edc">
+  <div class="shh"><button type="button" id="e_cancel">Abbrechen</button><h2 id="edh">Eintrag</h2><button type="submit">Sichern</button></div>
+  <div class="fg"><div class="fgi"><label id="e_tpl_l">Vorlage<select id="e_tpl"></select></label><label>Name<input id="e_name" required autocomplete="off"></label><label>Kategorie<select id="e_cat"></select></label><label id="e_form_l">Art<select id="e_form"></select></label></div></div>
+  <div class="fg"><div class="fgi"><label>Status<select id="e_status"><option value="0">geplant</option><option value="1">besorgt</option><option value="2">im Becken</option></select></label><label id="e_since_l"><span>Im Becken seit</span><input type="date" id="e_since"></label></div></div>
+  <div class="fg" id="e_led"><div class="fgi"><label>Licht an um<input type="time" id="e_on"></label><label>Licht aus um<input type="time" id="e_off"></label></div></div>
+  <div class="fg" id="e_liqg"><div class="fgi"><div id="e_liq"><label>Inhalt voll <span class="u e_u">ml</span><input id="e_vol" type="number" min="0" step="1" inputmode="decimal"></label><label>Noch drin <span class="u e_u">ml</span><input id="e_rest" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
+    <div id="e_dose"><label>Dosierung <span class="u">ml</span><input id="e_doseMl" type="number" min="0" step="0.1" inputmode="decimal" placeholder="z. B. 1"></label><label>je <span class="u">Liter Wasser</span><input id="e_doseL" type="number" min="0" step="1" inputmode="decimal" placeholder="z. B. 10"></label></div>
+    <label id="e_param_l">Misst<select id="e_param"><option value="">nichts zugeordnet</option></select></label><label id="e_exp_l">Haltbar bis<input type="date" id="e_exp"></label></div></div>
+  <div class="fg" id="e_geo"><div class="fgi"><label>Größe <span class="u" id="e_size_v"></span><input id="e_size" type="range" min="0.4" max="2.5" step="0.05"></label><label>Drehung <span class="u" id="e_rot_v"></span><input id="e_rot" type="range" min="0" max="360" step="5"></label></div></div>
+  <div class="fg"><div class="fgi"><label>Menge<input id="e_qty" type="number" min="1" step="1" inputmode="numeric"></label><label>Preis gesamt <span class="u">€</span><input id="e_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="–"></label><label>Herkunft<select id="e_src"><option value="neu">neu</option><option value="gebraucht">gebraucht</option><option value="uebernommen">übernommen</option></select></label><label>Farbe<input id="e_color" type="color"></label></div></div>
+  <div class="fg"><div class="fgi"><label class="big"><textarea id="e_note" rows="2" placeholder="Notiz" aria-label="Notiz"></textarea></label></div></div>
+  <div class="fg" id="e_acts"><div class="fgi"><button type="button" class="fb" id="e_dup">Nachkaufen</button><button type="button" class="fb del" id="e_del">Löschen</button></div></div>
+</form></div>
+
+<div id="mback" hidden></div><div id="menu" role="menu" hidden></div>
+<div id="mode" role="status" aria-live="polite"></div>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lh"><form id="lform2" autocomplete="on">
-  <div class="brand" style="margin-bottom:8px"><svg class="logo" style="width:56px;height:56px;border:1px solid #1d3a44;border-radius:14px" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><h2 id="lh">Aqua<span style="color:#d4421a">Plug</span></h2></div><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
-  <label>E-Mail<input type="email" id="li_mail" autocomplete="username" required></label>
-  <label>Passwort<input type="password" id="li_pw" autocomplete="current-password" minlength="8" required></label>
-  <div class="row"><button class="btn fire" type="submit">Anmelden</button><button class="btn ghost" type="button" id="li_new">Konto anlegen</button></div>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><h2 id="lh">AquaPlug</h2><p class="mut" style="font-size:15px;margin-top:4px">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
+  <div class="fg"><div class="fgi"><label class="big"><input type="email" id="li_mail" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" required></label><label class="big"><input type="password" id="li_pw" autocomplete="current-password" minlength="8" placeholder="Passwort" aria-label="Passwort" required></label></div></div>
+  <button class="btn fire" type="submit">Anmelden</button><button class="btn" type="button" id="li_new">Konto anlegen</button>
   <p class="mut" id="lmsg" aria-live="polite"></p>
 </form></div>
-<div id="ed" role="dialog" aria-modal="true" aria-labelledby="edh">
-  <form id="edc">
-    <h2 id="edh">Eintrag</h2>
-    <label id="e_tpl_l">Schon mal gehabt? Vorlage übernehmen<select id="e_tpl"></select></label>
-    <label>Name<input id="e_name" required></label>
-    <div class="grid2"><label>Kategorie<select id="e_cat"></select></label><label id="e_form_l">Art<select id="e_form"></select></label></div>
-    <div class="grid2"><label>Status<select id="e_status"><option value="0">geplant</option><option value="1">besorgt</option><option value="2">im Becken</option></select></label><label>Herkunft<select id="e_src"><option value="neu">neu</option><option value="gebraucht">gebraucht</option><option value="uebernommen">übernommen</option></select></label></div>
-    <label id="e_since_l">Im Becken bzw. in Benutzung seit<input type="date" id="e_since"></label>
-    <div class="grid3"><label>Menge<input id="e_qty" type="number" min="1" step="1" inputmode="numeric"></label><label>Preis gesamt €<input id="e_price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Farbe<input id="e_color" type="color"></label></div>
-    <div class="grid2" id="e_geo"><label>Größe <span id="e_size_v"></span><input id="e_size" type="range" min="0.4" max="2.5" step="0.05"></label><label>Drehung <span id="e_rot_v"></span><input id="e_rot" type="range" min="0" max="360" step="5"></label></div>
-    <div class="grid2" id="e_led"><label>LED an um<input type="time" id="e_on"></label><label>LED aus um<input type="time" id="e_off"></label></div>
-    <div class="grid2" id="e_liq"><label>Inhalt voll <span class="e_u">ml</span><input id="e_vol" type="number" min="0" step="1" inputmode="decimal"></label><label>Noch drin <span class="e_u">ml</span><input id="e_rest" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
-    <label id="e_exp_l">Haltbar bis<input type="date" id="e_exp"></label>
-    <label id="e_param_l">Misst<select id="e_param"><option value="">– nichts zuordnen –</option></select></label>
-    <div class="grid2" id="e_dose"><label>Dosierung ml<input id="e_doseMl" type="number" min="0" step="0.1" inputmode="decimal" placeholder="z. B. 1"></label><label>pro Liter Wasser<input id="e_doseL" type="number" min="0" step="1" inputmode="decimal" placeholder="z. B. 10"></label></div>
-    <label>Notiz<textarea id="e_note" rows="2"></textarea></label>
-    <div class="ebar"><span class="row"><button type="button" class="btn del" id="e_del">Löschen</button><button type="button" class="btn ghost" id="e_dup">Nachkaufen</button></span><span class="row"><button type="button" class="btn ghost" id="e_cancel">Abbrechen</button><button type="submit" class="btn fire">Speichern</button></span></div>
-  </form>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -420,7 +441,7 @@ const unitOf=i=>i&&i.form==='test'?'Tests':'ml';
 const expDays=i=>i&&i.exp&&/^\d{4}-\d{2}-\d{2}$/.test(i.exp)?dayDiff(today(),i.exp):null;
 const expState=i=>{const d=expDays(i);return d==null?'':d<0?'ab':d<=60?'bald':'ok'};
 const fmtM=s=>{const d=pd(s);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
-const expHtml=i=>{const st=expState(i);if(!st)return'';const d=expDays(i);return st==='ab'?`<span style="color:#d33;font-weight:700">abgelaufen seit ${fmtM(i.exp)}</span>`:st==='bald'?`<span style="color:#b57f00;font-weight:700">läuft ab ${fmtM(i.exp)} (in ${d} ${d===1?'Tag':'Tagen'})</span>`:`haltbar bis ${fmtM(i.exp)}`};
+const expHtml=i=>{const st=expState(i);if(!st)return'';const d=expDays(i);return st==='ab'?`<span style="color:#d70015;font-weight:700">abgelaufen seit ${fmtM(i.exp)}</span>`:st==='bald'?`<span style="color:#a85100;font-weight:700">läuft ab ${fmtM(i.exp)} (in ${d} ${d===1?'Tag':'Tagen'})</span>`:`haltbar bis ${fmtM(i.exp)}`};
 const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 function ledNow(i){const a=hm(i.on),b=hm(i.off);if(a==null||b==null||a===b)return true;const n=nowMin();return a<b?(n>=a&&n<b):(n>=a||n<b)}
@@ -432,7 +453,7 @@ const fillTxt=i=>{const r=restOf(i);return r==null?'':` · ${num(r)} von ${num(+
 const doseFor=(i,liters)=>i&&+i.doseMl>0&&+i.doseL>0?Math.round(+i.doseMl/+i.doseL*liters*2)/2:'';
 function lastDone(k){let d=Object.values(S.pflege).filter(p=>p.type===k).map(p=>p.date);if(k==='messen')d=d.concat(Object.values(S.werte).map(w=>w.date));return d.sort().pop()||null}
 function dueList(){return Object.keys(TASKS).filter(k=>ivOf(k)>0).map(k=>{const last=lastDone(k),iv=ivOf(k);const left=last?iv-dayDiff(last,today()):-1e3;return{k,l:TASKS[k].l,last,iv,left}}).sort((a,b)=>a.left-b.left)}
-const dueTxt=d=>d.left<=-1e3?['late','noch nie erledigt']:d.left<0?['late',`seit ${-d.left} ${-d.left===1?'Tag':'Tagen'} überfällig`]:d.left===0?['soon','heute fällig']:d.left<=2?['soon',`fällig in ${d.left} ${d.left===1?'Tag':'Tagen'}`]:['okd',`in ${d.left} Tagen`];
+const dueTxt=d=>d.left<=-1e3?['late','noch nie erledigt']:d.left<0?['late',`${-d.left} ${-d.left===1?'Tag':'Tage'} überfällig`]:d.left===0?['soon','heute fällig']:d.left<=2?['soon',`fällig in ${d.left} ${d.left===1?'Tag':'Tagen'}`]:['okd',`in ${d.left} Tagen`];
 
 /* ---------- Daten ---------- */
 const S={items:{},werte:{},log:{},pflege:{},meta:{},plan:true,sel:null};
@@ -447,8 +468,8 @@ const ok=r=>{if(r&&r.error)throw r.error;return r};
 function put(col,id,data){S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
 function del(col,id){delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
 function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}).then(ok));saveLocal();return Promise.resolve()}
-let flashT=0;function flash(t){$('mode').textContent=t;clearTimeout(flashT);if(mode==='cloud')flashT=setTimeout(()=>{$('mode').textContent=''},5000)}
-function setMode(m){mode=m;$('mode').textContent=m==='cloud'?'':m==='lokal'?'Nur in diesem Browser gespeichert':'Lädt …'}
+function flash(t){toast(t,null,null,/fehlgeschlagen|konnte|konnten|nicht erreichbar|lokal/.test(t||''))}
+function setMode(m){mode=m;$('mode').textContent='';if(m==='lokal')toast('Nur in diesem Browser gespeichert')}
 
 function localMode(){setMode('lokal');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');Object.assign(S,{items:o.items||{},werte:o.werte||{},log:o.log||{},pflege:o.pflege||{},meta:o.meta||{}})}catch(e){}refresh()}
 async function initStore(){
@@ -456,7 +477,7 @@ async function initStore(){
   sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'){me=null;$('login').classList.add('on')}});
   const {data:{session}}=await sb.auth.getSession();
-  if(session)startData(session.user);else{$('login').classList.add('on');setMode('laden');flash('Bitte anmelden')}
+  if(session)startData(session.user);else{$('login').classList.add('on');setMode('laden')}
 }
 let chan=null;
 async function loadAll(){
@@ -481,7 +502,7 @@ $('li_new').onclick=async()=>{if(!$('lform2').reportValidity())return;$('lmsg').
   const {data,error}=await sb.auth.signUp({email:$('li_mail').value.trim(),password:$('li_pw').value,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('lmsg').textContent='Konto anlegen ging nicht: '+error.message;return}
   if(data.session){$('li_pw').value='';startData(data.user)}else $('lmsg').textContent='Fast geschafft: Bestätige den Link in der E-Mail von Supabase und melde dich dann hier an.'};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ledset]');if(!b)return;if(b.dataset.ledset)openEd(b.dataset.ledset);else{openEd(null,'technik','licht');$('e_name').value='Oase LED (StyleLine 85)';$('e_status').value='2';$('e_status').dispatchEvent(new Event('change'))}setTimeout(()=>{$('e_led').scrollIntoView({block:'center'});$('e_on').focus()},80)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ledset]');if(!b)return;if(b.dataset.ledset)openEd(b.dataset.ledset);else{openEd(null,'technik','licht');$('e_name').value='Oase LED (StyleLine 85)';$('e_status').value='2';$('e_status').dispatchEvent(new Event('change'))}setTimeout(()=>{$('e_led').scrollIntoView({block:'center'})},80)});
 $('logout').onclick=async()=>{await sb.auth.signOut();me=null;COLL.forEach(c=>S[c]={});S.meta={};refresh();$('logout').hidden=true};
 
 /* Push-Benachrichtigungen */
@@ -524,7 +545,7 @@ $('pu_hour').addEventListener('change',e=>{putMeta({pushHour:+e.target.value});$
 
 /* Alexa-Verbindung */
 let axTok='';
-function renderAx(){$('ax_box').hidden=!axTok;$('ax_copy').hidden=!axTok;$('ax_tok').value=axTok?SB_URL+'/functions/v1/alexa?k='+axTok:'';$('ax_new').textContent=axTok?'Neuen Schlüssel erzeugen':'Schlüssel erzeugen';$('ax_new').className=axTok?'btn ghost':'btn fire';$('alexacard').hidden=!(sb&&me)}
+function renderAx(){$('ax_box').hidden=!axTok;$('ax_copy').hidden=!axTok;$('ax_tok').value=axTok?SB_URL+'/functions/v1/alexa?k='+axTok:'';$('ax_new').textContent=axTok?'Neue Adresse erzeugen':'Adresse erzeugen';$('ax_new').className=axTok?'fb del':'fb';$('alexacard').hidden=!(sb&&me)}
 async function loadAx(){if(!(sb&&me))return renderAx();const {data}=await sb.from('alexa_tokens').select('token').maybeSingle();axTok=data&&data.token||'';renderAx()}
 $('ax_new').onclick=async()=>{if(axTok&&!confirm('Die alte Adresse funktioniert dann nicht mehr und muss im Skill ersetzt werden. Weiter?'))return;
   const t=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -553,28 +574,72 @@ function phases(){
     {t:'Becken besorgt',d:becken.length>0&&becken.every(i=>+i.status>=1),s:becken.length?'':'Leg das Becken im Inventar an'},
     {t:'Bodengrund und Hardscape drin',d:all([...by('boden'),...by('stein'),...by('wurzel')]),s:'Sand, Steine und Wurzeln auf „im Becken“ setzen'},
     {t:'Bepflanzt',d:all(by('pflanze')),s:'Alle Pflanzen eingesetzt'},
-    {t:'Wasser drin, Einfahrphase läuft',d:!!ein,s:'Datum unter „Einfahrphase“ eintragen'},
+    {t:'Wasser drin, Einfahrphase läuft',d:!!ein,s:'Wann hast du das Wasser eingefüllt?'},
     {t:'Eingefahren',d:!!cycled,s:'Mind. 3 Wochen und Nitrit bei 0 (ab Tag 14 gemessen)'},
     {t:'Tiere eingezogen',d:all([...by('fisch'),...by('garnele')]),s:'Tiere nach und nach einsetzen, nicht alle auf einmal'}
   ];
 }
+/* ---------- Bausteine ---------- */
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const CI={becken:['tank','#0a84ff'],filter:['fan','#32ade6'],licht:['bulb','#f0a000'],heizer:['therm','#ff6b2c'],technik:['gear','#6a6a70'],boden:['layers','#b08a4a'],stein:['rock','#6a6a70'],wurzel:['wood','#93633a'],pflanze:['leaf','#30a14e'],fisch:['fish','#ff5a2a'],garnele:['shrimp','#e0447c'],fluessig:['bottle','#0a84ff'],test:['tube','#8e5bd8'],zubehoer:['box','#6a6a70']};
+const iconOf=i=>i.cat==='technik'?(CI[i.form]||CI.technik):i.cat==='zubehoer'?(isLiq(i)?CI.fluessig:i.form==='test'?CI.test:CI.zubehoer):(CI[i.cat]||CI.zubehoer);
+const TI={wasserwechsel:['water','#0a84ff'],duengen:['sprout','#30a14e'],messen:['flask','#8e5bd8'],scheiben:['shine','#32ade6'],schneiden:['cut','#30a14e'],mulm:['mulm','#b08a4a'],filter:['refresh','#32ade6'],sonst:['ok','#6a6a70']};
+const LI={Wasserwechsel:TI.wasserwechsel,'Düngung':TI.duengen,Pflege:TI.sonst,'Neuer Besatz':CI.fisch,Einrichtung:CI.becken,Beobachtung:['eye','#ff6b2c']};
+const tic=([n,c])=>`<span class="tic" style="--c:${c}">${ic(n)}</span>`;
+const de=v=>esc(String(v).replace('.',','));
+let toastT=0;
+function toast(t,act,fn,sticky){const m=$('mode');clearTimeout(toastT);m.textContent=t||'';if(act){const b=document.createElement('button');b.type='button';b.textContent=act;b.onclick=()=>{m.textContent='';fn()};m.append(b)}if(t&&!sticky)toastT=setTimeout(()=>{m.textContent=''},act?8000:4500)}
+function snap(list){const s=list.map(([c,id])=>[c,id,S[c][id]?JSON.parse(JSON.stringify(S[c][id])):null]);return()=>{s.forEach(([c,id,d])=>d?put(c,id,d):del(c,id));toast('Rückgängig gemacht')}}
+function menu(anchor,opts){const m=$('menu');m.innerHTML='';opts.filter(Boolean).forEach(o=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=ic(o.i)+`<span>${esc(o.t)}</span>`+(o.on?ic('check'):'');b.onclick=()=>{closeMenu();o.f()};m.append(b)});
+  m.hidden=false;$('mback').hidden=false;const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+'px';m.style.top=(r.bottom+8+h>innerHeight-10?Math.max(10,r.top-h-8):r.bottom+8)+'px'}
+function closeMenu(){$('menu').hidden=true;$('mback').hidden=true}
+$('mback').addEventListener('pointerdown',e=>{e.preventDefault();closeMenu()});
+function openSheet(id){closeMenu();$(id).classList.add('on');document.documentElement.style.overflow='hidden';const f=$(id).querySelector('form');f.scrollTop=0}
+function closeSheet(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));document.documentElement.style.overflow='';if(document.activeElement)document.activeElement.blur()}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('pointerdown',e=>{if(e.target===s){e.preventDefault();closeSheet()}}));
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const g=e.target.closest('[data-go]');if(g){if(g.dataset.pt)ptab=g.dataset.pt;goTab(g.dataset.go);renderWer()}const o=e.target.closest('[data-open]');if(o)openEd(o.dataset.open);if(e.target.closest('[data-messen]'))openSheet('sh_wer')});
+
+/* ---------- Übersicht ---------- */
+function waterState(){const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?1:-1);const r={ba:[],wa:[],n:0};Object.keys(PARAMS).forEach(k=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);if(!w)return;r.n++;const j=judge(k,w[k]);if(j!=='ok')r[j].push(PARAMS[k].l)});return r}
+const running=()=>!!S.meta.einfahrStart||Object.keys(S.pflege).length>0;
+function tile(o){return `<button type="button" class="tile${o.cls?' '+o.cls:''}" ${o.a||''}>${tic(o.ic)}<span class="tx"><b>${esc(o.t)}</b><span${o.sc?` class="${o.sc}"`:''}>${o.s}</span></span>${o.end||''}</button>`}
 function renderUeb(){
-  const ph=phases();let nowSet=false;
-  const fertig=!!S.meta.aufbauFertig||ph.every(p=>p.d);
+  const ph=phases(),fertig=!!S.meta.aufbauFertig||ph.every(p=>p.d),its=items(),ein=S.meta.einfahrStart;
   if(fertig&&!S.meta.aufbauFertig&&mode!=='laden')putMeta({aufbauFertig:today()});
-  $('stepcard').hidden=fertig;$('einfcard').hidden=fertig;
-  $('steps').innerHTML=ph.map((p,i)=>{let c=p.d?'done':'';if(!p.d&&!nowSet){c='now';nowSet=true}
-    return `<li class="${c}"><span class="dot">${p.d?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.d?'':`<span class="mut">${esc(p.s)}</span>`}</span></li>`}).join('');
-  const ein=S.meta.einfahrStart;
-  if(document.activeElement!==$('einfahr'))$('einfahr').value=ein||'';
-  if(ein){const d=dayDiff(ein,today());$('dayc').textContent='Tag '+Math.max(0,d);
-    $('daytxt').textContent=d<14?'Bakterien bauen sich auf. Nitrit-Spitze kommt meist in Woche 2, noch keine Tiere.':d<21?'Nitrit jetzt regelmäßig messen. Erst wenn es bei 0 bleibt, können die ersten Tiere einziehen.':'Wenn Nitrit stabil bei 0 ist: Tiere nach und nach einsetzen.'}
-  else{$('dayc').textContent='–';$('daytxt').textContent='Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.'}
+  // Status
+  const led=its.filter(i=>i.cat==='technik'&&i.form==='licht'),lon=led.some(i=>+i.status===2&&ledNow(i)),w=waterState(),due=running()?dueList().filter(d=>d.left<=0):[],tn=its.filter(i=>['fisch','garnele'].includes(i.cat)&&+i.status===2).reduce((a,i)=>a+(+i.qty||1),0);
+  const low=its.filter(i=>(isLiq(i)||isReag(i))&&+i.status>=1&&lowStock(i)),exp=its.filter(i=>+i.status>=1&&['ab','bald'].includes(expState(i)));
+  const sc=(a,i,on,b,s,cls)=>`<button type="button" class="sc${on?' on':''}" ${a}>${tic(i)}<span><b>${b}</b><small${cls?` class="${cls}"`:''}>${s}</small></span></button>`;
+  $('chips').innerHTML=sc(led.length?`data-ledset="${esc(led[0].id)}"`:'data-ledset=""',['bulb','#f0a000'],lon,'Licht',lon?'An':led.length?'Aus':'Keins')
+    +sc('data-go="wer"',['water','#0a84ff'],w.n&&!w.ba.length&&!w.wa.length,'Wasser',!w.n?'Nicht gemessen':w.ba.length?w.ba[0]+' kritisch':w.wa.length?w.wa[0]+' beachten':'Alles gut',w.ba.length?'t-ba':w.wa.length?'t-wa':'')
+    +sc('data-go="pfl"',['care','#ff6b2c'],due.length>0,'Pflege',due.length?due.length+' fällig':running()?'Erledigt':'Noch nichts',due.length?'t-wa':'')
+    +sc('data-go="inv"',['fish','#30a14e'],tn>0,'Tiere',tn||'Keine')
+    +(low.length+exp.length?sc('data-go="inv"',['warn','#ff9f0a'],true,'Vorräte',(low.length+exp.length)+' prüfen','t-wa'):'');
+  $('duen').hidden=!due.length;$('duen').textContent=due.length;
+  // Einrichtung
+  $('stepcard').hidden=fertig;let now=false;const dn=ph.filter(p=>p.d).length;$('stepn').textContent=`${dn} von ${ph.length}`;$('stepb').style.width=dn/ph.length*100+'%';
+  $('steps').innerHTML=ph.map((p,i)=>{let c=p.d?'done':'';if(!p.d&&!now){c='now';now=true}
+    const water=i===3&&!p.d?'<button type="button" class="lnk" id="fillnow">Heute eingefüllt</button><button type="button" class="lnk" data-set="1">Anderes Datum</button>':'';
+    return `<li class="${c}"><span class="dot">${p.d?ic('check'):i+1}</span><span><b>${esc(p.t)}</b>${c==='now'||water?`<span class="mut">${esc(p.s)}</span>${water}`:''}</span></li>`}).join('')
+    +(ein&&!fertig?`<li><span></span><span class="mut">Tag ${Math.max(0,dayDiff(ein,today()))}: ${dayDiff(ein,today())<21?'Nitrit regelmäßig messen. Erst wenn es bei 0 bleibt, können die ersten Tiere einziehen.':'Wenn Nitrit stabil bei 0 ist, Tiere nach und nach einsetzen.'}</span></li>`:'');
+  // Geräte
+  const dev=its.filter(i=>i.cat==='technik').sort((a,b)=>(b.form==='licht')-(a.form==='licht'));
+  $('uebdev').innerHTML=dev.length?'<div class="sec"><h2>Geräte</h2></div><div class="tiles">'+dev.map(i=>{const on=+i.status===2,l=i.form==='licht',hz=hm(i.on)!=null&&hm(i.off)!=null;let s=STL[+i.status||0],a=on;
+    if(on&&l){a=ledNow(i);s=hz?(a?'An bis '+esc(i.off):'Aus bis '+esc(i.on)):'Zeiten einstellen'}
+    else if(on&&i.form==='filter'){const d=running()&&dueList().find(x=>x.k==='filter');s=d&&d.last?(d.left<=0?'Reinigung fällig':`Reinigung in ${d.left} ${d.left===1?'Tag':'Tagen'}`):'Läuft'}
+    return tile({ic:iconOf(i),t:l?'Licht':i.form==='filter'?'Filter':i.name,s,cls:a&&on?'on':on?'':'off',a:l?`data-ledset="${esc(i.id)}"`:`data-open="${esc(i.id)}"`})}).join('')+'</div>':'';
+  // Wasser
   const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?1:-1);
-  $('lastv').innerHTML=Object.entries(PARAMS).map(([k,p])=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);const v=w?w[k]:null;
-    return `<div class="${judge(k,v)}"><span class="mut">${p.l}</span><b>${v==null?'–':esc(String(v).replace('.',','))+(p.u?' <small class="mut">'+p.u+'</small>':'')}</b><span class="mut">${w?fmtD(w.date):'noch nicht gemessen'}</span></div>`}).join('');
-  const its=items();const spent=its.filter(i=>+i.status>=1).reduce((a,i)=>a+costOf(i),0),open=its.filter(i=>!+i.status).reduce((a,i)=>a+(+i.price||0),0);
-  $('budget').innerHTML=`<div><span class="mut">Ausgegeben</span><b>${eur(spent)}</b></div><div><span class="mut">Noch offen</span><b>${eur(open)}</b></div><div><span class="mut">Gesamt</span><b>${eur(spent+open)}</b></div>`;
+  $('uebwer').innerHTML='<div class="sec"><h2>Wasser</h2><button type="button" class="lnk" data-messen="1">Messen</button></div>'+(w.n?'<div class="vals">'+Object.entries(PARAMS).map(([k,p])=>{const x=ws.find(y=>y[k]!==''&&y[k]!=null);if(!x)return'';return `<button type="button" class="val ${judge(k,x[k])}" data-go="wer" data-pt="${k}"><span>${p.l}</span><b>${de(x[k])}</b> <small>${p.u}</small></button>`}).join('')+'</div>':'<div class="list"><div class="empty">Noch keine Messung. Tipp auf „Messen“, um Werte einzutragen.</div></div>');
+  // Hinweise und Aufgaben
+  const soon=running()?dueList().filter(d=>d.left<=2):[],next=running()&&dueList()[0];
+  $('uebpfl').innerHTML=(running()?'<div class="sec"><h2>Heute</h2></div><div class="list">'+(soon.length?soon.map(d=>{const [c,t]=dueTxt(d);return `<button type="button" class="li" data-do="${d.k}" aria-label="${esc(d.l)}, ${t}, als erledigt eintragen">${tic(TI[d.k])}<span class="tx"><b>${esc(d.l)}</b><small class="${c==='late'?'t-ba':'t-wa'}">${t}</small></span><span class="tick">${ic('check')}</span></button>`}).join(''):`<div class="li">${tic(['ok','#30a14e'])}<span class="tx"><b>Alles erledigt</b><small>${next?`Als Nächstes: ${esc(next.l)} in ${next.left} Tagen`:'Keine Erinnerungen eingestellt'}</small></span></div>`)+'</div>':'')
+    +(low.length||exp.length?'<div class="sec"><h2>Hinweise</h2></div><div class="list">'+low.map(i=>`<button type="button" class="li" data-open="${esc(i.id)}">${tic(iconOf(i))}<span class="tx"><b>${esc(i.name)}</b><small class="t-ba">Fast leer, noch ${num(restOf(i))} ${unitOf(i)}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join('')+exp.map(i=>`<button type="button" class="li" data-open="${esc(i.id)}">${tic(iconOf(i))}<span class="tx"><b>${esc(i.name)}</b><small>${expHtml(i)}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join('')+'</div>':'');
+  // Einstellungen und Budget
+  if(document.activeElement!==$('einfahr'))$('einfahr').value=ein||'';$('einfahrClr').hidden=!ein;
+  $('ttl_s').textContent=tab==='ueb'&&ein?`Läuft seit ${dayDiff(ein,today())} ${dayDiff(ein,today())===1?'Tag':'Tagen'}`:'';
+  const spent=its.filter(i=>+i.status>=1).reduce((a,i)=>a+costOf(i),0),open=its.filter(i=>!+i.status).reduce((a,i)=>a+costOf(i),0);
+  $('budget').innerHTML=`<div><span class="mut">Ausgegeben</span><b>${eur(spent)}</b></div><div><span class="mut">Noch geplant</span><b>${eur(open)}</b></div>`;
   document.querySelectorAll('[data-farbe]').forEach(b=>b.classList.toggle('fire',(S.meta.farbe||'schwarz')===b.dataset.farbe));
 }
 const GROUPS=[
@@ -591,84 +656,78 @@ let invF='alle',zu={};try{zu=JSON.parse(localStorage.getItem('becken85-zu')||'{}
 const inGroup=(g,i)=>g.cats?g.cats.includes(i.cat):g.test(i);
 const lowStock=i=>{const r=restOf(i);return r!=null&&r/+i.vol<.25};
 function itRow(i){
-  const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));
-  const meta=[cd.forms&&i.form&&cd.forms[i.form]&&i.cat!=='zubehoer'?cd.forms[i.form]:'',i.src==='uebernommen'?'übernommen':i.src==='gebraucht'?'gebraucht':'',+i.status===2&&i.since?'seit '+fmtD(i.since):'',i.note||''].filter(Boolean).map(esc).join(' · ');
-  const eh=i.cat==='technik'&&i.form==='licht'?(+i.status===2?ledTxt(i):'Zeiten: '+(i.on&&i.off?i.on+'–'+i.off:'noch keine')):expHtml(i);
-  const qty=['fisch','garnele'].includes(i.cat)||+i.qty>1?`<span class="badge">${esc(i.qty||1)}×</span>`:'';
-  const fill=f==null?(isLiq(i)||isReag(i)?'<small>Inhalt noch nicht eingetragen</small>':''):`<small>${isReag(i)?'noch '+num(r)+' von '+num(+i.vol)+' Messungen':num(r)+' von '+num(+i.vol)+' ml'}</small><div class="mfill"><i style="width:${f*100}%;background:${f<.25?'#d33':f<.45?'#e0a21b':'#3f9a4a'}"></i></div>`;
-  return `<div class="it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}"><span class="c" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:cd.col)}"></span><span><b>${qty}${esc(i.name)}</b>${meta||i.price?`<small>${meta}${i.price?`<span class="pm">${meta?' · ':''}${eur(i.price)}</span>`:''}</small>`:''}${eh?`<small>${eh}</small>`:''}${fill}</span><span class="price">${costOf(i)?eur(costOf(i)):''}</span><button class="chip s${+i.status||0}" data-st="${esc(i.id)}">${esc(stLabel(i.cat,+i.status||0))}</button></div>`;
+  const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),st=+i.status||0;
+  const l=i.cat==='technik'&&i.form==='licht';
+  const meta=[l&&i.on&&i.off?i.on+'–'+i.off:'',f==null?'':isReag(i)?`noch ${num(r)} von ${num(+i.vol)} Tests`:`${num(r)} von ${num(+i.vol)} ml`,st===2&&i.since&&f==null?'seit '+fmtD(i.since):'',costOf(i)?eur(costOf(i)):'',i.note||''].filter(Boolean).map(esc).join(' · ');
+  const e=expState(i),n=['fisch','garnele'].includes(i.cat)||+i.qty>1?(i.qty||1)+' × ':'';
+  return `<div class="li it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}" role="button" tabindex="0">${tic(iconOf(i))}<span class="tx"><b>${esc(n+i.name)}</b>${meta?`<small>${meta}</small>`:''}${e==='ab'||e==='bald'?`<small>${expHtml(i)}</small>`:''}${(isLiq(i)||isReag(i))&&f==null?'<small>Inhalt noch nicht eingetragen</small>':''}${f==null?'':`<span class="mfill" style="display:block"><i style="width:${f*100}%;background:${fcol(f)}"></i></span>`}</span><button type="button" class="chip s${st}" data-st="${esc(i.id)}" aria-label="Status ändern: ${esc(stLabel(i.cat,st))}">${esc(stLabel(i.cat,st))}</button></div>`;
 }
+const fcol=f=>f<.2?'#ff3b30':f<.4?'#ff9f0a':'#34c759';
 function renderInv(){
   const all=items();
-  if(!all.length){$('invlist').innerHTML='<div id="empty" class="mut">Noch nichts eingetragen. Leg mit „+ Neu“ los, oder setz oben im Becken direkt Steine, Wurzeln und Pflanzen.</div>';return}
+  if(!all.length){$('invlist').innerHTML='<div class="list"><div class="empty">Noch nichts eingetragen. Leg oben mit dem Plus los.</div></div>';return}
   const q=($('invq').value||'').trim().toLowerCase();
   const pass=i=>(!q||((i.name||'')+' '+(i.note||'')).toLowerCase().includes(q))&&(invF==='alle'||invF==='offen'&&!+i.status||invF==='da'&&+i.status>=1||invF==='knapp'&&lowStock(i)||invF==='ablauf'&&['ab','bald'].includes(expState(i)));
   const html=GROUPS.map(g=>{
     const its=all.filter(i=>inGroup(g,i));if(!its.length&&!['becken','deko','pflanzen','tiere','pflege'].includes(g.k))return'';
     const vis=its.filter(pass);if((q||invF!=='alle')&&!vis.length)return'';
     const done=its.filter(i=>g.k==='becken'||['pflege','tests','zub'].includes(g.k)?+i.status>=1:+i.status===2).length;
-    const cost=its.reduce((a,i)=>a+costOf(i),0);
     const sorted=vis.slice().sort((a,b)=>(g.cats?g.cats.indexOf(a.cat)-g.cats.indexOf(b.cat):(isReag(a)?1:0)-(isReag(b)?1:0))||(+b.status||0)-(+a.status||0)||(a.name||'').localeCompare(b.name||''));
-    let body='',lastCat=null;
-    sorted.forEach(i=>{if(g.cats&&g.cats.length>1&&i.cat!==lastCat){body+=`<div class="sub">${esc(SUBL[i.cat]||CATS[i.cat].l)}</div>`;lastCat=i.cat}body+=itRow(i)});
-    if(!its.length)body='<p class="mut" style="margin:4px 6px 8px">Noch nichts eingetragen.</p>';
     const closed=zu[g.k]&&!q&&invF==='alle';
-    const lowN=['pflege','tests'].includes(g.k)?its.filter(lowStock).length:0,expN=its.filter(i=>expState(i)==='ab').length;
-    return `<section class="grp${closed?' zu':''}"><div class="gh"><button type="button" class="gt" data-tg="${g.k}" aria-expanded="${!closed}"><b>${g.l}</b><small>${its.length?`${done} von ${its.length} ${g.word}`:'leer'}${lowN?` · <span style="color:#d33">${lowN} fast leer</span>`:''}${expN?` · <span style="color:#d33">${expN} abgelaufen</span>`:''}</small>${its.length?`<span class="gbar"><i style="width:${its.length?done/its.length*100:0}%"></i></span>`:''}</button><span class="gsum">${cost?eur(cost):''}</span><button type="button" class="gadd" data-gadd="${g.k}" aria-label="${g.l}: neuen Eintrag anlegen">+</button></div><div class="gb">${body}</div></section>`}).join('');
-  $('invlist').innerHTML=html||'<div id="empty" class="mut">Nichts gefunden.</div>';
+    return `<section class="grp${closed?' zu':''}"><div class="gh"><button type="button" class="gt" data-tg="${g.k}" aria-expanded="${!closed}"><b>${g.l}${ic('down')}</b><small>${its.length?`${done} von ${its.length} ${g.word}`:''}</small></button><button type="button" class="gadd" data-gadd="${g.k}" aria-label="${g.l}: neuen Eintrag anlegen">${ic('plus')}</button></div><div class="gb"><div class="list">${its.length?sorted.map(itRow).join(''):'<div class="empty">Noch nichts eingetragen</div>'}</div></div></section>`}).join('');
+  $('invlist').innerHTML=html||'<div class="list"><div class="empty">Nichts gefunden</div></div>';
 }
 let ptab='no2';
 function renderWer(){
   $('ptabs').innerHTML=Object.entries(PARAMS).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="${k===ptab}">${p.l}</button>`).join('');
   const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?1:-1);
   $('wtab').innerHTML='<thead><tr><th>Datum</th>'+Object.values(PARAMS).map(p=>`<th>${p.l==='Temperatur'?'°C':p.l}</th>`).join('')+'<th></th></tr></thead><tbody>'+
-   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen" title="Messung löschen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
+   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen" title="Messung löschen">${ic('trash')}</button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
+  const lv=ws.find(w=>w[ptab]!==''&&w[ptab]!=null),pp=PARAMS[ptab],j=lv?judge(ptab,lv[ptab]):'';
+  $('nowv').innerHTML=lv?`<b>${de(lv[ptab])}</b><span class="mut">${pp.u}</span><span class="t-${j}" style="font-weight:600;font-size:15px">${({ok:'Gut',wa:'Beachten',ba:'Kritisch'})[j]}</span><span class="mut" style="margin-left:auto">${fmtD(lv.date)}</span>`:`<b>–</b><span class="mut">${pp.l}</span>`;
   drawChart();
 }
 function drawChart(){
-  const svg=$('chart'),W=svg.clientWidth||380,H=220,p=PARAMS[ptab];
+  const svg=$('chart'),W=svg.clientWidth||380,H=210,p=PARAMS[ptab];
   const pts=Object.values(S.werte).filter(w=>w[ptab]!==''&&w[ptab]!=null).map(w=>({d:w.date,v:+w[ptab]})).sort((a,b)=>a.d<b.d?-1:1);
   if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Noch keine Werte für ${p.l}</text>`;return}
-  const L=42,R=12,T=12,B=28;
+  const L=36,R=8,T=10,B=26;
   let lo=Math.min(p.ok[0],...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
   const t0=pd(pts[0].d).getTime(),t1=Math.max(pd(pts[pts.length-1].d).getTime(),t0+864e5);
   const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
   const fmt=v=>(Math.abs(v)<1?v.toFixed(2):v.toFixed(1)).replace('.',',');
-  let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" fill="#3f9a4a" opacity=".13"/>`;
+  let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" rx="6" fill="#34c759" opacity=".12"/>`;
   [lo,(lo+hi)/2,hi].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
-  if(pts.length>1)s+=`<polyline fill="none" stroke="#ff5a2a" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
-  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#3f9a4a',wa:'#e0a21b',ba:'#d33'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"><title>${fmtD(x.d)}: ${fmt(x.v)} ${p.u}</title></circle>`).join('');
+  if(pts.length>1)s+=`<polyline fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
+  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"><title>${fmtD(x.d)}: ${fmt(x.v)} ${p.u}</title></circle>`).join('');
   s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[0].d)}</text>`;
   if(pts.length>1)s+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[pts.length-1].d)}</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
 function pflText(p){const it=S.items[p.item];let t=[];if(p.type==='wasserwechsel'&&+p.liters>0)t.push(`${num(+p.liters)} L gewechselt (${Math.round(+p.liters/volL()*100)} %)`);if(+p.ml>0)t.push(`${num(+p.ml)} ml ${it?it.name:'Mittel'}`);if(p.note)t.push(p.note);return t.join(' · ')}
-let pflType='wasserwechsel',pflAll=false;
-document.addEventListener('click',e=>{if(e.target.id==='pflMore'){pflAll=!pflAll;renderPfl()}});
+let pflType='wasserwechsel';
 let refillId=null;
 function refillBox(i){if(refillId!==i.id)return'';const n=Array.isArray(i.buys)?i.buys.length:0;
-  return `<div class="refill"><b>${isReag(i)?'Nachfüllpack':'Neue Flasche'}: ${esc(i.name)}</b><div class="grid2"><label>Preis €<input type="number" id="rf_price" min="0" step="0.01" inputmode="decimal" placeholder="optional"></label><label>Haltbar bis<input type="date" id="rf_exp"></label></div><div class="row"><button type="button" class="btn fire" data-rfok="${esc(i.id)}">Auffüllen</button><button type="button" class="btn ghost" data-rfno="1">Abbrechen</button></div>${n?`<p class="mut" style="margin:6px 0 0">Bisher ${n}× nachgekauft</p>`:''}</div>`}
+  return `<div class="refill"><b>${isReag(i)?'Nachfüllpack':'Neue Flasche'}: ${esc(i.name)}</b><div class="row"><label>Preis €<input type="number" id="rf_price" min="0" step="0.01" inputmode="decimal" placeholder="optional"></label><label>Haltbar bis<input type="date" id="rf_exp"></label></div><div class="row" style="margin-top:10px"><button type="button" class="btn fire" data-rfok="${esc(i.id)}">Auffüllen</button><button type="button" class="btn ghost" data-rfno="1">Abbrechen</button></div>${n?`<p class="mut" style="margin:6px 0 0">Bisher ${n}× nachgekauft</p>`:''}</div>`}
 function renderPfl(){
   const dl=dueList();
-  $('due').innerHTML=!S.meta.einfahrStart&&!Object.keys(S.pflege).length?'<p class="mut" style="margin:0">Die Erinnerungen laufen los, sobald Wasser im Becken ist. Trag dazu in der Übersicht das Einfülldatum ein.</p>':
-    dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span><span class="mut">${d.last?' · zuletzt '+fmtD(d.last):''} · alle ${d.iv} Tage</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join('');
+  $('due').innerHTML=!running()?'<div class="list"><div class="empty">Die Erinnerungen starten, sobald Wasser im Becken ist. Trag dazu das Einfülldatum ein.<br><button type="button" class="lnk" data-set="1">Datum eintragen</button></div></div>':
+    '<div class="list">'+dl.map(d=>{const [c,t]=dueTxt(d);return `<button type="button" class="li" data-do="${d.k}">${tic(TI[d.k])}<span class="tx"><b>${esc(d.l)}</b><small class="${c==='late'?'t-ba':c==='soon'?'t-wa':''}">${t}</small></span><span class="end"><span class="mut">${d.last?fmtD(d.last):''}</span><span class="tick">${ic('check')}</span></span></button>`}).join('')+'</div><div class="row" style="justify-content:space-between"><span class="mut" style="margin-left:4px">Antippen heißt erledigt</span><button type="button" class="lnk" data-set="1">Rhythmus ändern</button></div>';
   if(document.activeElement!==$('pf_type')&&!$('pf_type').options.length)$('pf_type').innerHTML=Object.entries(TASKS).map(([k,t])=>`<option value="${k}">${t.l}</option>`).join('');
   $('pf_type').value=pflType;
   const liq=items().filter(isLiq),reag=items().filter(i=>isReag(i));
   const cur=$('pf_item').value;$('pf_item').innerHTML='<option value="">– keins –</option>'+liq.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${restOf(i)!=null?' ('+num(restOf(i))+' ml)':''}</option>`).join('');
   if(cur&&S.items[cur])$('pf_item').value=cur;
   pflForm(false);
-  if(!$('stock').contains(document.activeElement))$('stock').innerHTML=(liq.length?liq.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),dose=doseFor(i,volL()),uses=r!=null&&dose?Math.floor(r/dose):null;
-    return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Inhalt eintragen':num(r)+' / '+num(+i.vol)+' ml'}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}<div class="mut">${uses!=null?'reicht noch für ca. '+uses+'× ('+num(dose)+' ml je Dosis)':i.doseMl?'':'Dosierung im Inventar eintragen'}</div>${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div><button type="button" data-voll="${esc(i.id)}">Neue Flasche</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'<p class="mut" style="margin:0">Noch keine Flüssigkeiten. Leg Dünger und Wasseraufbereiter im Inventar als Zubehör mit Art „Flüssigkeit“ an.</p>')+
-    (reag.length?'<div class="sub" style="margin-top:14px">Wassertests</div>'+reag.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Anzahl eintragen':'noch '+num(r)+' von '+num(+i.vol)}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div><button type="button" data-voll="${esc(i.id)}">Nachgefüllt</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'');
-  const ps=Object.entries(S.pflege).map(([id,v])=>({id,...v})).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
-  $('plist').innerHTML=ps.length?ps.slice(0,pflAll?200:10).map(p=>`<div class="ent"><div class="d">${fmtD(p.date)}</div><div><span class="kind">${esc((TASKS[p.type]||TASKS.sonst).l)}</span> <button class="x" data-pdel="${esc(p.id)}" aria-label="Eintrag löschen">×</button><p>${esc(pflText(p))}</p></div></div>`).join('')+(ps.length>10?`<button type="button" class="btn ghost" id="pflMore" style="margin-top:10px">${pflAll?'Weniger anzeigen':'Alle '+ps.length+' anzeigen'}</button>`:''):'<p class="mut" style="margin:0">Noch nichts eingetragen.</p>';
-  if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=Object.entries(TASKS).filter(([k])=>k!=='sonst').map(([k,t])=>`<label class="ivr"><span>${t.l}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${ivOf(k)}" aria-label="${t.l} alle wie viele Tage"></label>`).join('');
+  if(!$('stock').contains(document.activeElement))$('stock').innerHTML='<div class="list">'+(liq.length?liq.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),dose=doseFor(i,TASKS.wasserwechsel.rx.test(i.name||"")?Math.round(volL()*.3):volL()),uses=r!=null&&dose?Math.floor(r/dose):null;
+    return `<div class="stk"><div class="hd"><b>${esc(i.name)}</b><span class="mut">${r==null?'Inhalt eintragen':num(r)+' / '+num(+i.vol)+' ml'}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${fcol(f)}"></i></div>`}<div class="mut">${uses!=null?'reicht noch für ca. '+uses+'× ('+num(dose)+' ml je Dosis)':i.doseMl?'':'Dosierung im Inventar eintragen'}</div>${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div class="acts"><button type="button" class="lnk" data-voll="${esc(i.id)}">Neue Flasche</button><button type="button" class="lnk" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'<div class="empty">Noch keine Pflegemittel. Leg Dünger und Wasseraufbereiter im Inventar an.</div>')+'</div>'+
+    (reag.length?'<div class="sec"><h2>Wassertests</h2></div><div class="list">'+reag.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));return `<div class="stk"><div class="hd"><b>${esc(i.name)}</b><span class="mut">${r==null?'Anzahl eintragen':'noch '+num(r)+' von '+num(+i.vol)}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${fcol(f)}"></i></div>`}${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div class="acts"><button type="button" class="lnk" data-voll="${esc(i.id)}">Nachgefüllt</button><button type="button" class="lnk" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join('')+'</div>':'');
+  if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=Object.entries(TASKS).filter(([k])=>k!=='sonst').map(([k,t])=>`<label><span>${t.l}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${ivOf(k)}" aria-label="${t.l} alle wie viele Tage"></label>`).join('');
   if(document.activeElement!==$('pf_vol'))$('pf_vol').value=volL();
 }
 function pflForm(pick){
   const t=TASKS[$('pf_type').value]||TASKS.sonst,k=$('pf_type').value;
-  $('pf_ww').style.display=k==='wasserwechsel'?'grid':'none';$('pf_prod').style.display=t.prod?'grid':'none';
+  $('pf_ww').style.display=k==='wasserwechsel'?'':'none';$('pf_prod').style.display=t.prod?'':'none';
   if(pick){const m=items().filter(i=>isLiq(i)&&t.rx&&t.rx.test(i.name||'')).sort((a,b)=>((restOf(b)??1)>0)-((restOf(a)??1)>0)||(+b.status||0)-(+a.status||0)||(restOf(a)??0)-(restOf(b)??0))[0];$('pf_item').value=m?m.id:''}
   const it=S.items[$('pf_item').value],L=k==='wasserwechsel'?+$('pf_l').value||0:volL();
   $('pf_pct').textContent=k==='wasserwechsel'&&L?`= ${Math.round(L/volL()*100)} % von ${volL()} L`:'';
@@ -677,29 +736,29 @@ function pflForm(pick){
   const r=restOf(it);
   $('pf_hint').textContent=!t.prod||!it?'':(sug?`Empfohlen für ${num(L)} L: ${num(sug)} ml. `:'')+(r!=null?`Wird von ${num(r)} ml abgezogen.`:'Für diese Flasche ist kein Inhalt eingetragen, es wird nichts abgezogen.');
 }
-function renderUebPfl(){
-  const dl=dueList().filter(d=>d.left<=2).slice(0,4);
-  const low=items().filter(i=>isLiq(i)||isReag(i)).filter(i=>{const r=restOf(i);return r!=null&&r/+i.vol<.2});
-  const exp=items().filter(i=>+i.status>=1&&['ab','bald'].includes(expState(i))).sort((a,b)=>expDays(a)-expDays(b));
-  const leds=items().filter(i=>i.cat==='technik'&&i.form==='licht'&&+i.status===2);
-  $('uebpfl').innerHTML=(leds.length?leds.map(i=>`<div class="due"><span><b>Licht</b><span class="mut">${esc(ledTxt(i))}</span></span><button type="button" data-ledset="${esc(i.id)}">Zeiten einstellen</button></div>`).join(''):'<div class="due"><span><b>Licht</b><span class="mut">Noch keine LED im Inventar</span></span><button type="button" data-ledset="">LED anlegen</button></div>')+(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
-   low.map(i=>`<p style="margin:8px 0 0;color:#d33;font-weight:700">Bald leer: ${esc(i.name)} (${num(restOf(i))} ${unitOf(i)})</p>`).join('')+
-   exp.map(i=>`<p style="margin:8px 0 0"><b>${esc(i.name)}:</b> ${expHtml(i)}</p>`).join('');
-}
+let tagF='alle';
 function renderTag(){
-  const ls=Object.entries(S.log).map(([id,v])=>({id,...v})).concat(Object.entries(S.pflege).map(([id,v])=>({id,pf:1,date:v.date,created:v.created,kind:(TASKS[v.type]||TASKS.sonst).l,text:pflText(v)}))).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
-  $('loglist').innerHTML='<h3>Verlauf</h3>'+(ls.length?ls.map(l=>{const ein=S.meta.einfahrStart;const d=ein?dayDiff(ein,l.date):null;
-    return `<div class="ent"><div class="d">${fmtD(l.date)}${d!=null&&d>=0?`<small>Tag ${d}</small>`:''}</div><div><span class="kind">${esc(l.kind)}</span> <button class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">×</button><p>${esc(l.text)}</p>${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div></div>`}).join(''):'<p class="mut">Noch keine Einträge. Halte hier fest, was du am Becken machst.</p>');
+  let ls=Object.entries(S.log).map(([id,v])=>({id,...v})).concat(Object.entries(S.pflege).map(([id,v])=>({id,pf:v.type,date:v.date,created:v.created,kind:(TASKS[v.type]||TASKS.sonst).l,text:pflText(v)}))).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
+  if(tagF!=='alle')ls=ls.filter(l=>tagF==='pf'?l.pf:!l.pf);
+  const ein=S.meta.einfahrStart,yd=addDays(today(),-1);let h='',last=null;
+  ls.forEach(l=>{if(l.date!==last){if(last)h+='</div>';const d=ein?dayDiff(ein,l.date):null;h+=`<p class="day">${l.date===today()?'Heute':l.date===yd?'Gestern':fmtL(l.date)}${d!=null&&d>=0?' · Tag '+d:''}</p><div class="list">`;last=l.date}
+    h+=`<div class="li">${tic(l.pf?TI[l.pf]||TI.sonst:LI[l.kind]||TI.sonst)}<div class="tx"><b>${esc(l.kind)}</b>${l.text?`<p>${esc(l.text)}</p>`:''}${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div><button type="button" class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">${ic('trash')}</button></div>`});
+  $('loglist').innerHTML=ls.length?h+'</div>':'<div class="list"><div class="empty">Noch keine Einträge. Pflege und Notizen landen hier.</div></div>';
 }
+$('tagf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tagF=b.dataset.tf;document.querySelectorAll('#tagf button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTag();photoUrls().catch(()=>{})});
 let rq=0;
-function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
+function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();renderUeb();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
 
 /* ---------- Ereignisse rechts ---------- */
-function showSet(){document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',false));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-set'));$('setbtn').setAttribute('aria-pressed',true);if(getComputedStyle($('app')).display==='block')$('side').scrollIntoView({behavior:'smooth'})}
-$('setbtn').onclick=()=>{if($('setbtn').getAttribute('aria-pressed')==='true')goTab('ueb');else showSet()};
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('setbtn').setAttribute('aria-pressed',false);document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));if(b.dataset.t==='wer')drawChart()});
-$('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const i=S.items[st.dataset.st],ns=((+i.status||0)+1)%3;put('items',st.dataset.st,{...i,status:ns,since:ns===2?(i.since||today()):''});return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
-$('newItem').onclick=()=>openEd(null,'pflanze');
+let tab='ueb';
+const TITLE={ueb:'Übersicht',inv:'Inventar',pfl:'Pflege',wer:'Wasser',tag:'Verlauf',set:'Einstellungen'};
+function goTab(t){const ch=t!==tab;tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$('setbtn').setAttribute('aria-pressed',t==='set');$('ttl').textContent=TITLE[t];$('actbtn').hidden=t==='set';if(ch){$('side').scrollTop=0;scrollTo(0,0)}renderUeb();if(t==='wer')drawChart()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)});
+$('setbtn').onclick=()=>goTab(tab==='set'?'ueb':'set');
+document.addEventListener('click',e=>{if(e.target.closest('[data-set]'))goTab('set');if(e.target.closest('#fillnow'))putMeta({einfahrStart:today()})});
+const newNote=()=>{$('l_date').value=today();openSheet('sh_tag')},newVal=()=>{$('w_date').value=today();openSheet('sh_wer')},newCare=()=>{pflType='wasserwechsel';startDo('wasserwechsel')};
+$('actbtn').onclick=()=>({inv:()=>openEd(null,'pflanze'),pfl:newCare,wer:newVal,tag:newNote,ueb:()=>menu($('actbtn'),[{i:'care',t:'Pflege eintragen',f:newCare},{i:'flask',t:'Wasser messen',f:newVal},{i:'note',t:'Notiz oder Foto',f:newNote},{i:'box',t:'Neuer Gegenstand',f:()=>openEd(null,'pflanze')}])})[tab]();
+$('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const id=st.dataset.st,i=S.items[id];menu(st,[0,1,2].map(n=>({i:['cal','box','ok'][n],t:stLabel(i.cat,n),on:(+i.status||0)===n,f:()=>{if((+i.status||0)===n)return;const u=snap([['items',id]]);put('items',id,{...S.items[id],status:n,since:n===2?(i.since||today()):''});toast(i.name+': '+stLabel(i.cat,n),'Rückgängig',u)}})));return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
 $('invq').addEventListener('input',renderInv);
 $('invf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;invF=b.dataset.f;document.querySelectorAll('#invf button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInv()});
 $('invlist').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){zu[t.dataset.tg]=!zu[t.dataset.tg];try{localStorage.setItem('becken85-zu',JSON.stringify(zu))}catch(err){}renderInv();return}
@@ -708,11 +767,12 @@ $('einfahr').addEventListener('change',e=>putMeta({einfahrStart:e.target.value||
 $('einfahrClr').onclick=()=>putMeta({einfahrStart:null});
 document.querySelectorAll('[data-farbe]').forEach(b=>b.onclick=()=>putMeta({farbe:b.dataset.farbe}));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){ptab=b.dataset.p;renderWer()}});
-$('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const w=S.werte[b.dataset.wdel];if(!w||!confirm('Messung vom '+fmtD(w.date)+' löschen? Verbrauchte Tests werden zurückgebucht.'))return;if(w.used)Object.entries(w.used).forEach(([id,n])=>{const it=S.items[id];if(it&&restOf(it)!=null)put('items',id,{...it,rest:Math.min(+it.vol,restOf(it)+(+n||0))})});del('werte',b.dataset.wdel)});
-$('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b)del('log',b.dataset.ldel)});
+$('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const id=b.dataset.wdel,w=S.werte[id];if(!w)return;const us=Object.entries(w.used||{}).filter(([k])=>S.items[k]),u=snap([['werte',id]].concat(us.map(([k])=>['items',k])));us.forEach(([k,n])=>{const it=S.items[k];if(restOf(it)!=null)put('items',k,{...it,rest:Math.min(+it.vol,restOf(it)+(+n||0))})});del('werte',id);toast('Messung gelöscht','Rückgängig',u)});
+$('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b){const u=snap([['log',b.dataset.ldel]]);del('log',b.dataset.ldel);toast('Notiz gelöscht','Rückgängig',u)}});
 $('w_date').value=today();$('l_date').value=today();$('pf_date').value=today();
-function goTab(t){document.querySelector(`#tabs [data-t=${t}]`).click()}
-function startDo(k){if(k==='messen'){goTab('wer');$('w_no2').focus();return}goTab('pfl');pflType=k;$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?Math.round(volL()*.3):'';pflForm(true);$('pform').scrollIntoView({behavior:'smooth',block:'start'})}
+function startDo(k){if(k==='messen')return newVal();
+  if(['scheiben','schneiden','mulm','filter'].includes(k)&&!$('sh_pfl').classList.contains('on')){const id=uid();put('pflege',id,{date:today(),type:k,created:Date.now(),note:'',liters:'',item:'',ml:0,deducted:0});toast(TASKS[k].l+' erledigt','Rückgängig',()=>delPfl(id,true));return}
+  pflType=k;$('pf_date').value=today();$('pf_note').value='';$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?Math.round(volL()*.3):'';pflForm(true);openSheet('sh_pfl')}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-do]');if(d)startDo(d.dataset.do)});
 $('pf_type').addEventListener('change',()=>{pflType=$('pf_type').value;if(pflType==='wasserwechsel'&&!$('pf_l').value)$('pf_l').value=Math.round(volL()*.3);pflForm(true)});
 $('pf_item').addEventListener('change',()=>{const it=S.items[$('pf_item').value];const L=$('pf_type').value==='wasserwechsel'?+$('pf_l').value||0:volL();$('pf_ml').value=doseFor(it,L);pflForm(false)});
@@ -721,8 +781,8 @@ $('pform').addEventListener('submit',e=>{e.preventDefault();const k=$('pf_type')
   const o={date:$('pf_date').value||today(),type:k,created:Date.now(),note:$('pf_note').value.trim(),liters:k==='wasserwechsel'?(+$('pf_l').value||0):'',item:t.prod?$('pf_item').value:'',ml:t.prod?(+$('pf_ml').value||0):0,deducted:0};
   const it=S.items[o.item],r=restOf(it);
   if(it&&o.ml>0&&r!=null){o.deducted=Math.min(r,o.ml);put('items',o.item,{...it,rest:Math.round((r-o.deducted)*10)/10})}
-  put('pflege',uid(),o);$('pf_note').value='';$('pf_date').value=today();flash(t.l+' gespeichert')});
-function delPfl(id){const p=S.pflege[id];if(!p)return;const it=S.items[p.item];if(it&&+p.deducted>0){const r=restOf(it);if(r!=null)put('items',p.item,{...it,rest:Math.min(+it.vol,Math.round((r+ +p.deducted)*10)/10)})}del('pflege',id)}
+  const lastP=uid();put('pflege',lastP,o);$('pf_note').value='';$('pf_date').value=today();closeSheet();const nid=lastP;toast(t.l+' gespeichert','Rückgängig',()=>delPfl(nid,true))});
+function delPfl(id,quiet){const p=S.pflege[id];if(!p)return;const u=snap([['pflege',id]].concat(S.items[p.item]?[['items',p.item]]:[]));const it=S.items[p.item];if(it&&+p.deducted>0){const r=restOf(it);if(r!=null)put('items',p.item,{...it,rest:Math.min(+it.vol,Math.round((r+ +p.deducted)*10)/10)})}del('pflege',id);if(quiet)toast('Rückgängig gemacht');else toast('Eintrag gelöscht','Rückgängig',u)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b)delPfl(b.dataset.pdel);const v=e.target.closest('[data-voll]');if(v){refillId=refillId===v.dataset.voll?null:v.dataset.voll;$('stock').innerHTML='';renderPfl();if(refillId)setTimeout(()=>{const f=$('rf_price');if(f){f.scrollIntoView({block:'center'});if(matchMedia('(pointer:fine)').matches)f.focus()}},30)}
   if(e.target.closest('[data-rfno]')){refillId=null;$('stock').innerHTML='';renderPfl()}
   const rf=e.target.closest('[data-rfok]');if(rf){const id=rf.dataset.rfok,it=S.items[id],pr=$('rf_price').value,ex=$('rf_exp').value;const buys=(Array.isArray(it.buys)?it.buys:[]).concat([{date:today(),price:pr===''?'':+pr}]);refillId=null;$('stock').innerHTML='';put('items',id,{...it,rest:+it.vol||'',buys,...(ex?{exp:ex}:{})});flash(it.name+' aufgefüllt'+(pr!==''?' · '+eur(+pr)+' im Budget':''))}const ed=e.target.closest('[data-edit]');if(ed)openEd(ed.dataset.edit)});
@@ -735,29 +795,31 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_d
   Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort((a,b)=>restOf(a)-restOf(b))[0];
     if(t){const r=restOf(t);o.used[t.id]=1;put('items',t.id,{...S.items[t.id],rest:r-1});if(r-1<=5)msg.push(t.name+': nur noch '+(r-1));if(expState(t)==='ab')msg.push(t.name+' ist abgelaufen, Wert evtl. ungenau')}});
   put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
-  const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
-$('lform').addEventListener('submit',async e=>{e.preventDefault();const text=$('l_text').value.trim(),f=$('l_photo').files[0];if(!text&&!f)return;
+  closeSheet();const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const text=$('l_text').value.trim(),f=$('l_photo').files[0];if(!text&&!f){toast('Schreib etwas oder wähl ein Foto');return}
   const o={date:$('l_date').value||today(),kind:$('l_kind').value,text,created:Date.now()};
-  if(f&&sb&&me){$('l_sub').textContent='Foto wird hochgeladen …';try{o.photo=await uploadPhoto(f)}catch(err){flash('Foto konnte nicht hochgeladen werden: '+(err.message||err.code))}$('l_sub').textContent='Eintrag speichern'}
-  put('log',uid(),o);$('l_text').value='';$('l_photo').value=''});
+  if(f&&sb&&me){$('l_sub').textContent='Lädt hoch …';try{o.photo=await uploadPhoto(f)}catch(err){flash('Foto konnte nicht hochgeladen werden: '+(err.message||err.code))}$('l_sub').textContent='Sichern'}
+  put('log',uid(),o);$('l_text').value='';$('l_photo').value='';closeSheet();toast('Notiz gespeichert')});
+
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.it')){e.preventDefault();openEd(e.target.dataset.id)}});
 
 /* ---------- Editor ---------- */
 let edId=null,edBackup=null;
 $('e_cat').innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
-function fillForms(cat,val){const f=CATS[cat].forms;$('e_form_l').style.visibility=f?'visible':'hidden';$('e_form').innerHTML=f?Object.entries(f).map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'';if(f)$('e_form').value=val&&f[val]?val:Object.keys(f)[0];
-  $('e_geo').style.display=['stein','wurzel','pflanze'].includes(cat)?'grid':'none';liqVis()}
-function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_status').options[2].text=stLabel(c,2);$('e_since_l').firstChild.textContent=c==='zubehoer'?'In Benutzung seit':'Im Becken seit';$('e_led').style.display=c==='technik'&&f==='licht'?'grid':'none';$('e_exp_l').style.display=c==='zubehoer'?'block':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'block':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'grid':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'grid':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'(Tests)':'(ml)')}
+function fillForms(cat,val){const f=CATS[cat].forms;$('e_form_l').hidden=!f;$('e_form').innerHTML=f?Object.entries(f).map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'';if(f)$('e_form').value=val&&f[val]?val:Object.keys(f)[0];
+  $('e_geo').style.display=['stein','wurzel','pflanze'].includes(cat)?'':'none';liqVis()}
+function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_liqg').hidden=c!=='zubehoer';$('e_status').options[2].text=stLabel(c,2);$('e_since_l').firstChild.textContent=c==='zubehoer'?'In Benutzung seit':'Im Becken seit';$('e_led').style.display=c==='technik'&&f==='licht'?'':'none';$('e_exp_l').style.display=c==='zubehoer'?'':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'Tests':'ml')}
 function defaults(cat){return{name:'',cat,status:0,qty:1,price:'',src:'neu',color:CATS[cat].col,size:1,rot:0,x:0,z:0,note:'',form:CATS[cat].forms?Object.keys(CATS[cat].forms)[0]:''}}
 function openEd(id,cat,form){
   edId=id||uid();if(!id&&!pendingPos)pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};const it=id?{...S.items[id]}:{...defaults(cat||'pflanze'),...(form?{form}:{})};edBackup=id?{...S.items[id]}:null;
-  $('edh').textContent=id?'Bearbeiten':'Neu: '+({becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze',fisch:'Fisch',garnele:'Garnele',zubehoer:'Zubehör'})[it.cat];
+  $('edh').textContent=id?it.name:'Neu: '+({becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze',fisch:'Fisch',garnele:'Garnele',zubehoer:'Zubehör'})[it.cat];
   $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);$('e_status').value=+it.status||0;$('e_src').value=it.src||'neu';
   $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';$('e_on').value=it.on||'';$('e_off').value=it.off||'';liqVis();
   $('e_size_v').textContent=Math.round((it.size||1)*100)+' %';$('e_rot_v').textContent=(it.rot||0)+'°';
-  $('e_del').style.visibility=id?'visible':'hidden';$('e_dup').hidden=!id;tplFill(id?null:it.cat);$('ed').classList.add('on');select(edId);preview();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
+  $('e_acts').hidden=!id;$('edc').scrollTop=0;tplFill(id?null:it.cat);$('ed').classList.add('on');select(edId);preview();if(!id&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
 }
 function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):'',...liqRead()}}
-function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'block':'none'}
+function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'':'none'}
 $('e_status').addEventListener('change',()=>{if($('e_status').value==='2'&&!$('e_since').value)$('e_since').value=today();sinceVis()});
 function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),on:$('e_form').value==='licht'?$('e_on').value:'',off:$('e_form').value==='licht'?$('e_off').value:'',exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}
 $('e_param').innerHTML+=Object.entries(PARAMS).filter(([k])=>k!=='temp').map(([k,p])=>`<option value="${k}">${p.l}</option>`).join('');
@@ -771,7 +833,7 @@ function tplFill(cat){const l=$('e_tpl_l');if(!cat){l.hidden=true;return}
   const seen={},all=items().filter(i=>{const k=i.cat+'|'+(i.name||'').toLowerCase();if(!i.name||seen[k])return false;seen[k]=1;return true});
   if(!all.length){l.hidden=true;return}l.hidden=false;
   const cats=Object.keys(CATS).sort((a,b)=>(b===cat)-(a===cat));
-  $('e_tpl').innerHTML='<option value="">– nein, neu eintippen –</option>'+cats.map(c=>{const g=all.filter(i=>i.cat===c).sort((a,b)=>a.name.localeCompare(b.name));return g.length?`<optgroup label="${esc(CATS[c].l)}">${g.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+  $('e_tpl').innerHTML='<option value="">keine</option>'+cats.map(c=>{const g=all.filter(i=>i.cat===c).sort((a,b)=>a.name.localeCompare(b.name));return g.length?`<optgroup label="${esc(CATS[c].l)}">${g.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</optgroup>`:''}).join('')}
 function applyTpl(id){const t=S.items[id];if(!t)return;const o=defaults(t.cat);TPLKEEP.forEach(k=>{if(t[k]!==undefined)o[k]=t[k]});
   $('e_name').value=o.name;$('e_cat').value=o.cat;fillForms(o.cat,o.form);$('e_src').value=o.src||'neu';$('e_qty').value=o.qty||1;$('e_price').value=o.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(o.color)?o.color:CATS[o.cat].col;$('e_size').value=o.size||1;$('e_size_v').textContent=Math.round((o.size||1)*100)+' %';
   $('e_vol').value=o.vol??'';$('e_rest').value=o.vol??'';$('e_doseMl').value=o.doseMl??'';$('e_doseL').value=o.doseL??'';$('e_param').value=o.param||'';$('e_on').value=o.on||'';$('e_off').value=o.off||'';$('e_exp').value='';liqVis();if($('e_status').value==='0'){$('e_status').value='1';sinceVis()}
@@ -781,9 +843,9 @@ $('e_dup').onclick=()=>{const src=edId,t=S.items[src];if(!t)return;closeEd();ope
 function closeEd(){$('ed').classList.remove('on');previewItem=null;edId=null;sync3D()}
 $('edc').addEventListener('submit',e=>{e.preventDefault();const it=edRead();if(!S.items[edId]&&['stein','wurzel','pflanze'].includes(it.cat)&&pendingPos){it.x=pendingPos.x;it.z=pendingPos.z}put('items',edId,it);pendingPos=null;closeEd()});
 $('e_cancel').onclick=()=>{pendingPos=null;closeEd()};
-$('e_del').onclick=()=>{const id=edId;closeEd();select(null);del('items',id)};
+$('e_del').onclick=()=>{const id=edId,n=S.items[id].name,u=snap([['items',id]]);closeEd();select(null);del('items',id);toast(n+' gelöscht','Rückgängig',u)};
 $('ed').addEventListener('pointerdown',e=>{if(e.target===$('ed')){pendingPos=null;closeEd()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ed').classList.contains('on')){pendingPos=null;closeEd()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('menu').hidden)return closeMenu();closeSheet()}if(e.key==='Escape'&&$('ed').classList.contains('on')){pendingPos=null;closeEd()}});
 let pendingPos=null,previewItem=null;
 
 /* ---------- 3D ---------- */
@@ -798,15 +860,16 @@ function init3D(){
   const cv=$('cv');
   ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setClearColor(0x000000,0);
   ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1d24,180,420);
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe8ed,200,440);
   cam=new THREE.PerspectiveCamera(34,1,1,1000);
   ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=45;ctl.maxDistance=260;ctl.maxPolarAngle=Math.PI*.52;ctl.target.set(0,19,0);
   ray=new THREE.Raycaster();
-  hemi=new THREE.HemisphereLight(0xcfe8ee,0x1a2a2e,.45);scene.add(hemi);
-  const room=new THREE.DirectionalLight(0xffffff,.35);room.position.set(-60,80,120);scene.add(room);
+  hemi=new THREE.HemisphereLight(0xffffff,0xc9d3d9,.8);scene.add(hemi);
+  const room=new THREE.DirectionalLight(0xffffff,.36);hemi.userData.room=room;room.position.set(-60,80,120);scene.add(room);
   sunL=new THREE.DirectionalLight(0xfff6e8,1.1);sunL.position.set(4,70,6);sunL.target.position.set(0,0,0);scene.add(sunL.target);
   sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);Object.assign(sunL.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:20,far:90});sunL.shadow.bias=-.0015;scene.add(sunL);
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(260,48),mat(0x0f2a32,{r:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-96;scene.add(fl);
+  const shc=document.createElement('canvas');shc.width=shc.height=256;const sx=shc.getContext('2d'),sg=sx.createRadialGradient(128,128,20,128,128,126);sg.addColorStop(0,'rgba(30,50,65,.42)');sg.addColorStop(.55,'rgba(30,50,65,.16)');sg.addColorStop(1,'rgba(30,50,65,0)');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(130,105),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shc),transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.y=-95.9;scene.add(fl);
   buildTank();
   selRing=new THREE.Mesh(new THREE.RingGeometry(5,5.8,40),new THREE.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:.9,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.visible=false;scene.add(selRing);
   const ro=new ResizeObserver(resize);ro.observe($('stage'));resize();
@@ -826,12 +889,12 @@ function setView(v,instant){curView=v;const tg=VIEWS[v].t,f=Math.min(2.2,Math.ma
 let doorOpen=false,doorAng=0,shelfG=null,shelfSig=null,cabLight=null;
 function toggleCab(open){doorOpen=open??!doorOpen;$('cabbtn').setAttribute('aria-pressed',doorOpen);$('tip').style.display='none';$('shelf').hidden=!doorOpen;$('stage').classList.toggle('cabon',doorOpen);setView(doorOpen?'schrank':'front')}
 let lidOff=false;
-function toggleLid(off){lidOff=off??!lidOff;if(lidG)lidG.visible=!lidOff;$('lidbtn').setAttribute('aria-pressed',lidOff)}
+function toggleLid(off){lidOff=off??!lidOff;if(lidG)lidG.visible=!lidOff;}
 
 function buildTank(){
   if(tankG){scene.remove(tankG);tankG.traverse(o=>{o.geometry&&o.geometry.dispose()})}
   tankG=new THREE.Group();scene.add(tankG);
-  const white=(S.meta.farbe||'schwarz')==='weiss',fc=white?0xf1f1ee:0x1c1e21;
+  const white=(S.meta.farbe||'schwarz')==='weiss',fc=white?0xf6f6f4:0x1c1e21;
   // Unterschrank
   const cm=mat(fc,{r:.55}),inm=mat(white?0xe4e2dc:0x2c2f33,{r:.8});
   const P=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;tankG.add(b);return b};
@@ -844,13 +907,13 @@ function buildTank(){
   const gm=new THREE.MeshStandardMaterial({color:0xd8f0f4,transparent:true,opacity:.07,roughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
   const box=new THREE.BoxGeometry(50,42,36);box.translate(0,21,0);
   const glass=new THREE.Mesh(box,gm);glass.renderOrder=5;tankG.add(glass);
-  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box),new THREE.LineBasicMaterial({color:0xbfe2e6,transparent:true,opacity:.55}));tankG.add(edges);
-  const bottom=new THREE.Mesh(new THREE.BoxGeometry(50,.6,36),mat(0x22343a,{r:.4}));bottom.position.y=-.3;tankG.add(bottom);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box),new THREE.LineBasicMaterial({color:0x8fb4bd,transparent:true,opacity:.9}));tankG.add(edges);
+  const bottom=new THREE.Mesh(new THREE.BoxGeometry(50,.6,36),mat(white?0xc9d3d8:0x22343a,{r:.5}));bottom.position.y=-.3;tankG.add(bottom);
   // Blenden (Bodengrund- und Wasserlinie)
   const strip=mat(fc,{r:.5});
   [[50,4.5,.3,0,2.25,18.15],[50,3.2,.3,0,40.4,18.15],[.3,4.5,36,-25.15,2.25,0],[.3,4.5,36,25.15,2.25,0],[.3,3.2,36,-25.15,40.4,0],[.3,3.2,36,25.15,40.4,0]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],a[2]),strip);m.position.set(a[3],a[4],a[5]);tankG.add(m)});
   // Wasser
-  waterM=new THREE.Mesh(new THREE.BoxGeometry(49.2,38.5,35.2),new THREE.MeshStandardMaterial({color:0x4fb8cc,transparent:true,opacity:.14,roughness:.1,depthWrite:false}));waterM.position.y=19.6;waterM.renderOrder=4;tankG.add(waterM);
+  waterM=new THREE.Mesh(new THREE.BoxGeometry(49.2,38.5,35.2),new THREE.MeshStandardMaterial({color:0x7fd3e6,transparent:true,opacity:.2,roughness:.1,depthWrite:false}));waterM.position.y=19.6;waterM.renderOrder=4;tankG.add(waterM);
   // Deckel mit LEDs
   lidG=new THREE.Group();tankG.add(lidG);
   const lid=new THREE.Mesh(new THREE.BoxGeometry(50.6,3,36.6),mat(fc,{r:.35,t:true,op:.92}));lid.position.y=43.6;lidG.add(lid);
@@ -959,7 +1022,7 @@ function sync3D(){
   const tech=list.filter(i=>i.cat==='technik');
   const on=(f)=>tech.some(i=>i.form===f&&atT(i)&&(f!=='licht'||ledNow(i)));
   const licht=on('licht'),filt=on('filter');
-  ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.95:.22;if(hemi)hemi.intensity=licht?.45:.2;sunL.color.set(licht?0xfff6e8:0x9fb8d8);if(waterM)waterM.material.opacity=licht?.14:.22;$('stage').dataset.licht=licht?'an':'aus';
+  ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.72:.2;if(hemi){hemi.intensity=licht?.56:.74;hemi.userData.room.intensity=licht?.5:.36}$('legend').hidden=!plan||!list.some(i=>+i.status!==2&&(['stein','wurzel','pflanze','fisch','garnele','boden'].includes(i.cat)||i.form==='filter'));sunL.color.set(licht?0xfff6e8:0x9fb8d8);if(waterM)waterM.material.opacity=licht?.2:.26;$('stage').dataset.licht=licht?'an':'aus';
   if(tankG.userData.filter)tankG.userData.filter.visible=filt||(plan&&tech.some(i=>i.form==='filter'));
   if(tankG.userData.filter){const gh=!filt;tankG.userData.filter.traverse(o=>{if(o.material){o.material.transparent=gh;o.material.opacity=gh?.28:1;o.material.depthWrite=!gh;o.material.needsUpdate=true}})}
   const wet=!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
@@ -988,7 +1051,7 @@ function sync3D(){
 function syncShelf(list){
   const inv=list.filter(i=>i.cat==='zubehoer'||(+i.status===1&&!['becken','zubehoer','fisch','garnele','pflanze'].includes(i.cat)));
   const ord=i=>i.cat!=='zubehoer'?3:isReag(i)?1:i.form==='test'?0:2;inv.sort((a,b)=>ord(a)-ord(b)||(a.name||'').localeCompare(b.name||''));
-  $('shelfl').innerHTML=inv.length?inv.map(i=>`<button data-id="${esc(i.id)}"><span class="sw" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:'#9aa7ab')}"></span>${esc(i.name)}<small>${expState(i)==='ab'?'<span style="color:#ff8a8a">abgelaufen</span> · ':''}${restOf(i)!=null?num(restOf(i))+' '+unitOf(i):esc(i.cat==='zubehoer'?stLabel(i.cat,+i.status||0):CATS[i.cat].l)}</small></button>`).join(''):'<span class="mut" style="color:#8fb3b0">Leer. Zubehör und besorgte Deko oder Technik, die noch nicht im Becken ist, landen hier.</span>';
+  $('shelfl').innerHTML=inv.length?inv.map(i=>`<button data-id="${esc(i.id)}"><span class="sw" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:'#9aa7ab')}"></span>${esc(i.name)}<small>${expState(i)==='ab'?'<span style="color:#d70015">abgelaufen</span> · ':''}${restOf(i)!=null?num(restOf(i))+' '+unitOf(i):esc(i.cat==='zubehoer'?stLabel(i.cat,+i.status||0):CATS[i.cat].l)}</small></button>`).join(''):'<span class="mut">Leer. Zubehör und besorgte Deko oder Technik, die noch nicht im Becken ist, landen hier.</span>';
   const sig=JSON.stringify(inv.map(i=>[i.id,i.name,i.cat,i.color,+i.status,i.form,i.vol,i.rest,i.param,expState(i)]))+(S.meta.farbe||'');
   if(sig===shelfSig&&shelfG)return;shelfSig=sig;
   if(shelfG){scene.remove(shelfG);disposeG(shelfG)}shelfG=new THREE.Group();scene.add(shelfG);
@@ -1038,11 +1101,11 @@ function hookPointer(){
   cv.addEventListener('pointerleave',()=>{tip.style.display='none'});
 }
 document.querySelectorAll('#views [data-v]').forEach(b=>b.onclick=()=>{if(doorOpen){doorOpen=false;$('cabbtn').setAttribute('aria-pressed',false);$('shelf').hidden=true;$('stage').classList.remove('cabon')}setView(b.dataset.v)});
-$('lidbtn').onclick=()=>toggleLid();
 $('cabbtn').onclick=()=>toggleCab();
 $('shelfl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openEd(b.dataset.id)});
-$('planbtn').onclick=()=>{S.plan=!S.plan;$('planbtn').setAttribute('aria-pressed',S.plan);sync3D()};
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const c=b.dataset.add;const n=Object.values(S.items).filter(i=>i.cat===c).length;pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};openEd(null,c);$('e_name').value=({stein:'Lavastein',wurzel:'Wurzel',pflanze:'Pflanze'})[c]+' '+(n+1);preview()});
+$('morebtn').onclick=()=>menu($('morebtn'),[{i:'lid',t:'Deckel abnehmen',on:lidOff,f:()=>toggleLid()},{i:'eye',t:'Geplantes zeigen',on:S.plan,f:()=>{S.plan=!S.plan;sync3D()}},{i:'hist',t:'Zeitreise',on:!!S.tt,f:()=>ttOpen(!S.tt)}]);
+function addTo(c){const n=Object.values(S.items).filter(i=>i.cat===c).length;pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};openEd(null,c);const nm=({stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze'})[c];if(nm)$('e_name').value=nm+' '+(n+1);preview()}
+$('addbtn').onclick=()=>menu($('addbtn'),[['pflanze','Pflanze'],['stein','Stein'],['wurzel','Wurzel'],['boden','Bodengrund'],['fisch','Fische'],['garnele','Garnelen']].map(([c,t])=>({i:CI[c][0],t,f:()=>addTo(c)})));
 
 /* Zeitreise */
 let ttDays=[];
@@ -1051,11 +1114,11 @@ const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYea
 const fmtL=s=>pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 function ttOpen(on){
   const st=$('stage');
-  if(!on){S.tt=null;$('tt').hidden=true;st.classList.remove('tton');$('ttbtn').setAttribute('aria-pressed',false);sync3D();return}
+  if(!on){S.tt=null;$('tt').hidden=true;st.classList.remove('tton');sync3D();return}
   const ds=ttDates();const start=ds[0]||today(),n=Math.max(0,dayDiff(start,today()));
   ttDays=Array.from({length:n+1},(_,k)=>addDays(start,k));
   $('ttr').max=n;$('ttr').value=n;$('tt0').textContent=fmtD(start);$('tt1').textContent='heute';
-  $('tt').hidden=false;st.classList.add('tton');$('ttbtn').setAttribute('aria-pressed',true);
+  $('tt').hidden=false;st.classList.add('tton');
   if(n===0){$('ttd').textContent='Noch keine Vergangenheit';$('tti').textContent='Sobald Dinge ein Einsetz-Datum haben oder du Messungen und Pflege einträgst, kannst du hier zurückspulen.';S.tt=today();sync3D();return}
   ttSet(n);
 }
@@ -1071,7 +1134,7 @@ function ttSet(k){
   $('tti').textContent=parts.join(' · ')||'Becken noch leer';
   sync3D();
 }
-$('ttbtn').onclick=()=>ttOpen(!S.tt);$('ttx').onclick=()=>ttOpen(false);
+$('ttx').onclick=()=>ttOpen(false);
 $('ttr').addEventListener('input',e=>ttSet(+e.target.value));
 
 /* Backup & Export */
@@ -1103,12 +1166,7 @@ $('bk_yes').onclick=async()=>{const o=pendingImport;if(!o)return;pendingImport=n
   try{for(const c of COLS){$('bk_msg').textContent='Spiele ein: '+c+' …';ok(await sb.from(c).delete().eq('owner',me.id));const rows=Object.entries(o[c]).map(([id,data])=>({owner:me.id,id,data}));for(let i=0;i<rows.length;i+=200)ok(await sb.from(c).insert(rows.slice(i,i+200)))}
     ok(await sb.from('meta').upsert({owner:me.id,data:o.meta},{onConflict:'owner'}));await loadAll();refresh();$('bk_msg').textContent='Backup eingespielt.'}
   catch(e){$('bk_msg').textContent='Einspielen abgebrochen: '+(e.message||e)}
-  return;
-  let done=0,total=COLS.reduce((a,c)=>a+Object.keys(o[c]).length+Object.keys(S[c]).filter(id=>!o[c][id]).length,0)+1;
-  try{for(const c of COLS){for(const id of Object.keys(S[c]))if(!o[c][id]){await db.collection(c).doc(id).delete();$('bk_msg').textContent=`Spiele ein … ${++done}/${total}`}
-      for(const [id,v] of Object.entries(o[c])){await db.collection(c).doc(id).set(v);$('bk_msg').textContent=`Spiele ein … ${++done}/${total}`}}
-    await db.doc('meta/main').set(o.meta);$('bk_msg').textContent='Backup eingespielt.'}
-  catch(e){$('bk_msg').textContent='Einspielen abgebrochen bei '+done+'/'+total+': '+(e.message||e.code)}};
+};
 
 /* Animation */
 const clock=new THREE.Clock(),tmpV=new THREE.Vector3();
@@ -1126,13 +1184,13 @@ function loop(){
         F.f.position.copy(a);const nx=p(tt+.15);F.f.lookAt(nx.x,nx.y,nx.z);F.t.rotation.y=Math.sin(t*12+F.ph)*.45})}
     if(g.userData.shrimp)g.userData.shrimp.forEach(H=>{const tt=still?0:t*H.sp;const x=Math.max(-22,Math.min(22,H.bx+Math.sin(tt+H.ph)*4)),z=Math.max(-15,Math.min(15,H.bz+Math.cos(tt*.8+H.ph)*3));H.s.position.set(x,sandY(z)+.35,z);H.s.rotation.y=Math.atan2(Math.cos(tt+H.ph),-Math.sin(tt*.8+H.ph)*.8)});
   });
-  doorAng+=((doorOpen?1.75:0)-doorAng)*Math.min(1,dt*(still?60:5));if(tankG&&tankG.userData.doors){tankG.userData.doors[0].rotation.y=-doorAng;tankG.userData.doors[1].rotation.y=doorAng}if(cabLight)cabLight.intensity=doorAng/1.75*.55;
+  doorAng+=((doorOpen?1.75:0)-doorAng)*Math.min(1,dt*(still?60:5));if(tankG&&tankG.userData.doors){tankG.userData.doors[0].rotation.y=-doorAng;tankG.userData.doors[1].rotation.y=doorAng}if(cabLight)cabLight.intensity=doorAng/1.75*.16;
   if(!still)bubbles.forEach(b=>{if(!b.visible)return;b.userData.p=(b.userData.p+dt*.18)%1;const p=b.userData.p;b.position.set(-20.5+Math.sin(p*20+b.id)*.6,4+p*34,-9.5+Math.cos(p*17)*.5)});
   ren.render(scene,cam);
 }
 
 /* Start */
-if(matchMedia('(pointer:coarse)').matches)$('hint').innerHTML='Steine, Wurzeln und Pflanzen mit dem Finger verschieben · Antippen zum Bearbeiten<br>Wischen dreht die Ansicht · Zwei Finger zoomen';
+let vis=0;try{vis=+localStorage.getItem('aq-hint')||0;localStorage.setItem('aq-hint',vis+1)}catch(e){}if(vis<3){$('hint').textContent='Antippen zum Bearbeiten, Ziehen zum Verschieben oder Drehen';$('hint').hidden=false;setTimeout(()=>{$('hint').hidden=true},9000)}
 function start(){
   if(window.THREE&&THREE.OrbitControls){try{init3D()}catch(e){$('loadmsg').textContent='3D konnte nicht starten: '+e.message}}
   else $('loadmsg').textContent='3D-Bibliothek konnte nicht geladen werden.';
@@ -1143,6 +1201,5 @@ start();
 
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
