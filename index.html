@@ -304,8 +304,8 @@ td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.b
     <div class="card" id="pushcard"><h3>Benachrichtigungen</h3><p class="mut" id="pu_txt" style="margin-top:0">Lädt …</p>
       <div class="row" style="flex-wrap:wrap;align-items:end"><button class="btn fire" id="pu_on" type="button" hidden>Aktivieren</button><label id="pu_hl" hidden style="flex:1;min-width:140px">Täglich um<select id="pu_hour"></select></label><button class="btn ghost" id="pu_test" type="button" hidden>Test senden</button><button class="btn ghost" id="pu_off" type="button" hidden>Ausschalten</button></div>
       <p class="mut" id="pu_msg" aria-live="polite" style="margin-bottom:0"></p></div>
-    <div class="card" id="alexacard"><h3>Alexa</h3><p class="mut" style="margin-top:0">Mit dem AquaPlug-Skill kannst du per Sprache eintragen und abfragen. Der Skill braucht dafür diesen Schlüssel. Behandle ihn wie ein Passwort.</p>
-      <div id="ax_box" hidden><label>Alexa-Schlüssel<input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,monospace;font-size:14px"></label></div>
+    <div class="card" id="alexacard"><h3>Alexa</h3><p class="mut" style="margin-top:0">Mit dem AquaPlug-Skill kannst du per Sprache eintragen und abfragen. Trag diese Adresse im Skill unter Endpoint → HTTPS ein. Sie enthält deinen Schlüssel, behandle sie wie ein Passwort.</p>
+      <div id="ax_box" hidden><label>Skill-Adresse (Endpoint)<input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,monospace;font-size:13px"></label></div>
       <div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn fire" id="ax_new" type="button">Schlüssel erzeugen</button><button class="btn ghost" id="ax_copy" type="button" hidden>Kopieren</button></div>
       <p class="mut" id="ax_msg" aria-live="polite" style="margin-bottom:0"></p></div>
     <div class="card"><h3>Daten sichern</h3><p class="mut" style="margin-top:0">Lade ab und zu ein Backup herunter. Fotos liegen getrennt in der App und sind nicht in der Datei.</p>
@@ -521,12 +521,12 @@ $('pu_hour').addEventListener('change',e=>{putMeta({pushHour:+e.target.value});$
 
 /* Alexa-Verbindung */
 let axTok='';
-function renderAx(){$('ax_box').hidden=!axTok;$('ax_copy').hidden=!axTok;$('ax_tok').value=axTok;$('ax_new').textContent=axTok?'Neuen Schlüssel erzeugen':'Schlüssel erzeugen';$('ax_new').className=axTok?'btn ghost':'btn fire';$('alexacard').hidden=!(sb&&me)}
+function renderAx(){$('ax_box').hidden=!axTok;$('ax_copy').hidden=!axTok;$('ax_tok').value=axTok?SB_URL+'/functions/v1/alexa?k='+axTok:'';$('ax_new').textContent=axTok?'Neuen Schlüssel erzeugen':'Schlüssel erzeugen';$('ax_new').className=axTok?'btn ghost':'btn fire';$('alexacard').hidden=!(sb&&me)}
 async function loadAx(){if(!(sb&&me))return renderAx();const {data}=await sb.from('alexa_tokens').select('token').maybeSingle();axTok=data&&data.token||'';renderAx()}
-$('ax_new').onclick=async()=>{if(axTok&&!confirm('Der alte Schlüssel funktioniert dann nicht mehr und muss im Skill ersetzt werden. Weiter?'))return;
+$('ax_new').onclick=async()=>{if(axTok&&!confirm('Die alte Adresse funktioniert dann nicht mehr und muss im Skill ersetzt werden. Weiter?'))return;
   const t=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  try{ok(await sb.from('alexa_tokens').upsert({owner:me.id,token:t},{onConflict:'owner'}));axTok=t;renderAx();$('ax_msg').textContent='Neuer Schlüssel ist aktiv. Kopier ihn in den Skill-Code.'}catch(e){$('ax_msg').textContent='Ging nicht: '+(e.message||e)}};
-$('ax_copy').onclick=async()=>{try{await navigator.clipboard.writeText(axTok);$('ax_msg').textContent='Kopiert.'}catch(e){$('ax_tok').select();$('ax_msg').textContent='Markiert, jetzt mit Kopieren übernehmen.'}};
+  try{ok(await sb.from('alexa_tokens').upsert({owner:me.id,token:t},{onConflict:'owner'}));axTok=t;renderAx();$('ax_msg').textContent='Neue Adresse ist aktiv. Kopier sie in den Skill unter Endpoint.'}catch(e){$('ax_msg').textContent='Ging nicht: '+(e.message||e)}};
+$('ax_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ax_tok').value);$('ax_msg').textContent='Kopiert.'}catch(e){$('ax_tok').select();$('ax_msg').textContent='Markiert, jetzt mit Kopieren übernehmen.'}};
 
 /* Fotos (privat in Supabase Storage) */
 const urlCache={};
