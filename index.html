@@ -6,6 +6,14 @@
 <title>AquaPlug</title>
 <meta name="application-name" content="AquaPlug">
 <meta name="apple-mobile-web-app-title" content="AquaPlug">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b1d24">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +32,7 @@ button{cursor:pointer}
 <style>
 #top{display:flex;align-items:center;gap:24px;padding:14px 22px;background:var(--deep);color:#e9f4f2;flex-wrap:wrap}
 #top h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;flex:none;border-radius:11px;box-shadow:0 0 0 1px #24434c}
 #top .sub{color:#8fb3b0;font-size:14px}
 #prog{flex:1;min-width:260px;display:flex;align-items:center;gap:14px}
 #bar{flex:1;height:10px;border-radius:6px;background:#1c3a44;overflow:hidden}
@@ -32,7 +41,7 @@ button{cursor:pointer}
 #mode{font-size:12px;color:#8fb3b0}
 </style>
 <header id="top">
-  <div><h1>AquaPlug</h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><div><h1>Aqua<span style="color:#ff6a3d">Plug</span></h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div></div>
   <div id="prog"><div id="bar"><i></i></div><div id="pct">0 %</div></div>
   <div id="mode">Lädt …</div>
 </header>
@@ -67,6 +76,7 @@ button,label,input,select{-webkit-tap-highlight-color:transparent;touch-action:m
 .pm{display:none}
 #stage.cabon #adds{display:none}
 @media (max-width:600px){
+.logo{width:36px;height:36px;border-radius:9px}
 #top{gap:6px 12px;padding:10px 14px}#top h1{font-size:22px}#top .sub{font-size:12px}
 #prog{min-width:0;flex-basis:100%;order:3;gap:10px}#pct{font-size:20px;min-width:54px}
 #mode{order:2;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
@@ -303,7 +313,7 @@ td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.b
 #login .row{margin-top:16px;flex-wrap:wrap}#lmsg{min-height:20px;margin-top:10px}
 </style>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lh"><form id="lform2" autocomplete="on">
-  <h2 id="lh">AquaPlug</h2><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
+  <div class="brand" style="margin-bottom:8px"><svg class="logo" style="width:56px;height:56px;border:1px solid #1d3a44;border-radius:14px" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><h2 id="lh">Aqua<span style="color:#d4421a">Plug</span></h2></div><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
   <label>E-Mail<input type="email" id="li_mail" autocomplete="username" required></label>
   <label>Passwort<input type="password" id="li_pw" autocomplete="current-password" minlength="8" required></label>
   <div class="row"><button class="btn fire" type="submit">Anmelden</button><button class="btn ghost" type="button" id="li_new">Konto anlegen</button></div>
