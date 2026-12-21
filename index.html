@@ -411,7 +411,12 @@ const CATS={
   zubehoer:{l:'Zubehör & Pflege',col:'#9aa7ab',forms:{fluessig:'Flüssigkeit',test:'Wassertest',sonst:'Sonstiges'}}
 };
 const STL=['geplant','besorgt','im Becken'];
-const stLabel=(cat,s)=>s===2&&cat==='zubehoer'?'in Benutzung':STL[s];
+const stLabel=(cat,s)=>cat==='zubehoer'?(s?'vorhanden':'geplant'):STL[s];
+const stOf=i=>i.cat==='zubehoer'?Math.min(1,+i.status||0):+i.status||0;
+const stSet=cat=>cat==='zubehoer'?[0,1]:[0,1,2];
+const offen=i=>{const r=restOf(i);return r!=null&&r>0&&r<+i.vol};
+const zuerst=(a,b)=>((restOf(b)??1)>0)-((restOf(a)??1)>0)||(+b.status>=1)-(+a.status>=1)||offen(b)-offen(a)||(restOf(a)??0)-(restOf(b)??0);
+function stOpts(cat,v){const e=$('e_status'),x=stSet(cat);v=Math.min(x.length-1,+(v??e.value)||0);e.innerHTML=x.map(n=>`<option value="${n}">${stLabel(cat,n)}</option>`).join('');e.value=v;sinceVis()}
 const PARAMS={
   no2:{l:'Nitrit',u:'mg/l',ok:[0,0.05],wa:[0,0.2]},
   no3:{l:'Nitrat',u:'mg/l',ok:[0,25],wa:[0,50]},
@@ -656,11 +661,11 @@ let invF='alle',zu={};try{zu=JSON.parse(localStorage.getItem('becken85-zu')||'{}
 const inGroup=(g,i)=>g.cats?g.cats.includes(i.cat):g.test(i);
 const lowStock=i=>{const r=restOf(i);return r!=null&&r/+i.vol<.25};
 function itRow(i){
-  const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),st=+i.status||0;
+  const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),st=stOf(i);
   const l=i.cat==='technik'&&i.form==='licht';
   const meta=[l&&i.on&&i.off?i.on+'–'+i.off:'',f==null?'':isReag(i)?`noch ${num(r)} von ${num(+i.vol)} Tests`:`${num(r)} von ${num(+i.vol)} ml`,st===2&&i.since&&f==null?'seit '+fmtD(i.since):'',costOf(i)?eur(costOf(i)):'',i.note||''].filter(Boolean).map(esc).join(' · ');
   const e=expState(i),n=['fisch','garnele'].includes(i.cat)||+i.qty>1?(i.qty||1)+' × ':'';
-  return `<div class="li it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}" role="button" tabindex="0">${tic(iconOf(i))}<span class="tx"><b>${esc(n+i.name)}</b>${meta?`<small>${meta}</small>`:''}${e==='ab'||e==='bald'?`<small>${expHtml(i)}</small>`:''}${(isLiq(i)||isReag(i))&&f==null?'<small>Inhalt noch nicht eingetragen</small>':''}${f==null?'':`<span class="mfill" style="display:block"><i style="width:${f*100}%;background:${fcol(f)}"></i></span>`}</span><button type="button" class="chip s${st}" data-st="${esc(i.id)}" aria-label="Status ändern: ${esc(stLabel(i.cat,st))}">${esc(stLabel(i.cat,st))}</button></div>`;
+  return `<div class="li it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}" role="button" tabindex="0">${tic(iconOf(i))}<span class="tx"><b>${esc(n+i.name)}</b>${meta?`<small>${meta}</small>`:''}${e==='ab'||e==='bald'?`<small>${expHtml(i)}</small>`:''}${(isLiq(i)||isReag(i))&&f==null?'<small>Inhalt noch nicht eingetragen</small>':''}${f==null?'':`<span class="mfill" style="display:block"><i style="width:${f*100}%;background:${fcol(f)}"></i></span>`}</span><button type="button" class="chip s${i.cat==="zubehoer"&&st?2:st}" data-st="${esc(i.id)}" aria-label="Status ändern: ${esc(stLabel(i.cat,st))}">${esc(stLabel(i.cat,st))}</button></div>`;
 }
 const fcol=f=>f<.2?'#ff3b30':f<.4?'#ff9f0a':'#34c759';
 function renderInv(){
@@ -672,7 +677,7 @@ function renderInv(){
     const its=all.filter(i=>inGroup(g,i));if(!its.length&&!['becken','deko','pflanzen','tiere','pflege'].includes(g.k))return'';
     const vis=its.filter(pass);if((q||invF!=='alle')&&!vis.length)return'';
     const done=its.filter(i=>g.k==='becken'||['pflege','tests','zub'].includes(g.k)?+i.status>=1:+i.status===2).length;
-    const sorted=vis.slice().sort((a,b)=>(g.cats?g.cats.indexOf(a.cat)-g.cats.indexOf(b.cat):(isReag(a)?1:0)-(isReag(b)?1:0))||(+b.status||0)-(+a.status||0)||(a.name||'').localeCompare(b.name||''));
+    const sorted=vis.slice().sort((a,b)=>(g.cats?g.cats.indexOf(a.cat)-g.cats.indexOf(b.cat):(isReag(a)?1:0)-(isReag(b)?1:0))||stOf(b)-stOf(a)||(a.name||'').localeCompare(b.name||''));
     const closed=zu[g.k]&&!q&&invF==='alle';
     return `<section class="grp${closed?' zu':''}"><div class="gh"><button type="button" class="gt" data-tg="${g.k}" aria-expanded="${!closed}"><b>${g.l}${ic('down')}</b><small>${its.length?`${done} von ${its.length} ${g.word}`:''}</small></button><button type="button" class="gadd" data-gadd="${g.k}" aria-label="${g.l}: neuen Eintrag anlegen">${ic('plus')}</button></div><div class="gb"><div class="list">${its.length?sorted.map(itRow).join(''):'<div class="empty">Noch nichts eingetragen</div>'}</div></div></section>`}).join('');
   $('invlist').innerHTML=html||'<div class="list"><div class="empty">Nichts gefunden</div></div>';
@@ -728,7 +733,7 @@ function renderPfl(){
 function pflForm(pick){
   const t=TASKS[$('pf_type').value]||TASKS.sonst,k=$('pf_type').value;
   $('pf_ww').style.display=k==='wasserwechsel'?'':'none';$('pf_prod').style.display=t.prod?'':'none';
-  if(pick){const m=items().filter(i=>isLiq(i)&&t.rx&&t.rx.test(i.name||'')).sort((a,b)=>((restOf(b)??1)>0)-((restOf(a)??1)>0)||(+b.status||0)-(+a.status||0)||(restOf(a)??0)-(restOf(b)??0))[0];$('pf_item').value=m?m.id:''}
+  if(pick){const m=items().filter(i=>isLiq(i)&&t.rx&&t.rx.test(i.name||'')).sort(zuerst)[0];$('pf_item').value=m?m.id:''}
   const it=S.items[$('pf_item').value],L=k==='wasserwechsel'?+$('pf_l').value||0:volL();
   $('pf_pct').textContent=k==='wasserwechsel'&&L?`= ${Math.round(L/volL()*100)} % von ${volL()} L`:'';
   const sug=doseFor(it,L);
@@ -758,7 +763,7 @@ $('setbtn').onclick=()=>goTab(tab==='set'?'ueb':'set');
 document.addEventListener('click',e=>{if(e.target.closest('[data-set]'))goTab('set');if(e.target.closest('#fillnow'))putMeta({einfahrStart:today()})});
 const newNote=()=>{$('l_date').value=today();openSheet('sh_tag')},newVal=()=>{$('w_date').value=today();openSheet('sh_wer')},newCare=()=>{pflType='wasserwechsel';startDo('wasserwechsel')};
 $('actbtn').onclick=()=>({inv:()=>openEd(null,'pflanze'),pfl:newCare,wer:newVal,tag:newNote,ueb:()=>menu($('actbtn'),[{i:'care',t:'Pflege eintragen',f:newCare},{i:'flask',t:'Wasser messen',f:newVal},{i:'note',t:'Notiz oder Foto',f:newNote},{i:'box',t:'Neuer Gegenstand',f:()=>openEd(null,'pflanze')}])})[tab]();
-$('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const id=st.dataset.st,i=S.items[id];menu(st,[0,1,2].map(n=>({i:['cal','box','ok'][n],t:stLabel(i.cat,n),on:(+i.status||0)===n,f:()=>{if((+i.status||0)===n)return;const u=snap([['items',id]]);put('items',id,{...S.items[id],status:n,since:n===2?(i.since||today()):''});toast(i.name+': '+stLabel(i.cat,n),'Rückgängig',u)}})));return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
+$('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const id=st.dataset.st,i=S.items[id];menu(st,stSet(i.cat).map(n=>({i:['cal','box','ok'][n],t:stLabel(i.cat,n),on:stOf(i)===n,f:()=>{if(stOf(i)===n)return;const u=snap([['items',id]]);put('items',id,{...S.items[id],status:n,since:n===2?(i.since||today()):i.cat==='zubehoer'&&n?i.since||'':''});toast(i.name+': '+stLabel(i.cat,n),'Rückgängig',u)}})));return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
 $('invq').addEventListener('input',renderInv);
 $('invf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;invF=b.dataset.f;document.querySelectorAll('#invf button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInv()});
 $('invlist').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){zu[t.dataset.tg]=!zu[t.dataset.tg];try{localStorage.setItem('becken85-zu',JSON.stringify(zu))}catch(err){}renderInv();return}
@@ -792,7 +797,7 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_d
   Object.keys(PARAMS).forEach(k=>{const v=$('w_'+k).value;o[k]=v===''?'':+v;if(v!=='')any=true});
   if(!any){flash('Mindestens einen Wert eintragen');return}
   o.used={};const msg=[];
-  Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort((a,b)=>restOf(a)-restOf(b))[0];
+  Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort(zuerst)[0];
     if(t){const r=restOf(t);o.used[t.id]=1;put('items',t.id,{...S.items[t.id],rest:r-1});if(r-1<=5)msg.push(t.name+': nur noch '+(r-1));if(expState(t)==='ab')msg.push(t.name+' ist abgelaufen, Wert evtl. ungenau')}});
   put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
   closeSheet();const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
@@ -808,17 +813,17 @@ let edId=null,edBackup=null;
 $('e_cat').innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
 function fillForms(cat,val){const f=CATS[cat].forms;$('e_form_l').hidden=!f;$('e_form').innerHTML=f?Object.entries(f).map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'';if(f)$('e_form').value=val&&f[val]?val:Object.keys(f)[0];
   $('e_geo').style.display=['stein','wurzel','pflanze'].includes(cat)?'':'none';liqVis()}
-function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_liqg').hidden=c!=='zubehoer';$('e_status').options[2].text=stLabel(c,2);$('e_since_l').firstChild.textContent=c==='zubehoer'?'In Benutzung seit':'Im Becken seit';$('e_led').style.display=c==='technik'&&f==='licht'?'':'none';$('e_exp_l').style.display=c==='zubehoer'?'':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'Tests':'ml')}
+function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_liqg').hidden=c!=='zubehoer';stOpts(c);$('e_led').style.display=c==='technik'&&f==='licht'?'':'none';$('e_exp_l').style.display=c==='zubehoer'?'':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'Tests':'ml')}
 function defaults(cat){return{name:'',cat,status:0,qty:1,price:'',src:'neu',color:CATS[cat].col,size:1,rot:0,x:0,z:0,note:'',form:CATS[cat].forms?Object.keys(CATS[cat].forms)[0]:''}}
 function openEd(id,cat,form){
   edId=id||uid();if(!id&&!pendingPos)pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};const it=id?{...S.items[id]}:{...defaults(cat||'pflanze'),...(form?{form}:{})};edBackup=id?{...S.items[id]}:null;
   $('edh').textContent=id?it.name:'Neu: '+({becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze',fisch:'Fisch',garnele:'Garnele',zubehoer:'Zubehör'})[it.cat];
-  $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);$('e_status').value=+it.status||0;$('e_src').value=it.src||'neu';
+  $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);stOpts(it.cat,+it.status||0);$('e_src').value=it.src||'neu';
   $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';$('e_on').value=it.on||'';$('e_off').value=it.off||'';liqVis();
   $('e_size_v').textContent=Math.round((it.size||1)*100)+' %';$('e_rot_v').textContent=(it.rot||0)+'°';
   $('e_acts').hidden=!id;$('edc').scrollTop=0;tplFill(id?null:it.cat);$('ed').classList.add('on');select(edId);preview();if(!id&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
 }
-function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):'',...liqRead()}}
+function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):$('e_cat').value==='zubehoer'&&+$('e_status').value?$('e_since').value:'',...liqRead()}}
 function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'':'none'}
 $('e_status').addEventListener('change',()=>{if($('e_status').value==='2'&&!$('e_since').value)$('e_since').value=today();sinceVis()});
 function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),on:$('e_form').value==='licht'?$('e_on').value:'',off:$('e_form').value==='licht'?$('e_off').value:'',exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}
