@@ -76,6 +76,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Navigation:** Übersicht, Pflege, Wasser, Inventar, Verlauf. iPhone und iPad hochkant unten, iPad quer und PC links.
 - **Kopfzeile:** großer Titel, rechts Zahnrad (Einstellungen) und Plus (Neues eintragen).
 - **Liste:** Symbol, Titel, Nebentext, rechts Status, Haken oder Pfeil.
+- **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
 - **Kachel:** Gerät mit Zustand, zwei nebeneinander.
 - **Fenster:** jede Eingabe öffnet ein Fenster mit „Abbrechen“, Titel und „Sichern“.
 - **Menü:** Auswahl am angetippten Element, mit Symbol und Haken bei der aktuellen Wahl.
