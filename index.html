@@ -33,17 +33,13 @@ button{cursor:pointer}
 <style>
 #top{display:flex;align-items:center;gap:24px;padding:14px 22px;background:var(--deep);color:#e9f4f2;flex-wrap:wrap}
 #top h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;flex:none;border-radius:11px;box-shadow:0 0 0 1px #24434c}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.logo{width:46px;height:46px;flex:none;border-radius:11px;box-shadow:0 0 0 1px #24434c}
 #top .sub{color:#8fb3b0;font-size:14px}
-#prog{flex:1;min-width:260px;display:flex;align-items:center;gap:14px}#prog[hidden]{display:none}#top:has(#prog[hidden]) #mode{margin-left:auto}
-#bar{flex:1;height:10px;border-radius:6px;background:#1c3a44;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9a4a,#9ad06a);transition:width .6s}
-#pct{font-size:26px;font-weight:800;min-width:72px;text-align:right}
+#mode:empty{display:none}
 #mode{font-size:12px;color:#8fb3b0;margin-left:auto}
 </style>
 <header id="top">
-  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><div><h1>Aqua<span style="color:#ff6a3d">Plug</span></h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div></div>
-  <div id="prog"><div id="bar"><i></i></div><div id="pct">0 %</div></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><div><h1>Aqua<span style="color:#ff6a3d">Plug</span></h1></div></div>
   <div id="mode">Lädt …</div>
   <button id="setbtn" type="button" aria-label="Einstellungen" title="Einstellungen" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -80,7 +76,7 @@ button,label,input,select{-webkit-tap-highlight-color:transparent;touch-action:m
 @media (max-width:600px){
 .logo{width:36px;height:36px;border-radius:9px}
 #top{gap:6px 12px;padding:10px 14px}#top h1{font-size:22px}#top .sub{font-size:12px}
-#prog{min-width:0;flex-basis:100%;order:4;gap:10px}#pct{font-size:20px;min-width:54px}
+
 #mode{order:3;flex-basis:100%;margin-left:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 #setbtn{order:2;width:40px;height:40px}.brand{flex:1;min-width:0;order:1}.brand>div{min-width:0}#top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{height:54vh;height:54svh;min-height:340px}
@@ -444,8 +440,8 @@ const ok=r=>{if(r&&r.error)throw r.error;return r};
 function put(col,id,data){S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
 function del(col,id){delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
 function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}).then(ok));saveLocal();return Promise.resolve()}
-function flash(t){$('mode').textContent=t}
-function setMode(m){mode=m;$('mode').textContent=m==='cloud'?'Gespeichert in Supabase · auf allen Geräten gleich':m==='lokal'?'Nur in diesem Browser gespeichert':'Lädt …'}
+let flashT=0;function flash(t){$('mode').textContent=t;clearTimeout(flashT);if(mode==='cloud')flashT=setTimeout(()=>{$('mode').textContent=''},5000)}
+function setMode(m){mode=m;$('mode').textContent=m==='cloud'?'':m==='lokal'?'Nur in diesem Browser gespeichert':'Lädt …'}
 
 function localMode(){setMode('lokal');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');Object.assign(S,{items:o.items||{},werte:o.werte||{},log:o.log||{},pflege:o.pflege||{},meta:o.meta||{}})}catch(e){}refresh()}
 async function initStore(){
@@ -530,10 +526,6 @@ async function uploadPhoto(f){const ext=(f.name.split('.').pop()||'jpg').toLower
 /* ---------- Ansicht rechts ---------- */
 const items=()=>Object.entries(S.items).map(([id,v])=>({id,...v}));
 const costOf=i=>(+i.price||0)+(Array.isArray(i.buys)?i.buys.reduce((a,b)=>a+(+b.price||0),0):0);
-function progress(){
-  const its=items();if(!its.length)return 0;
-  let w=0;its.forEach(i=>w+=(+i.status||0)/2);return Math.round(w/its.length*100);
-}
 function phases(){
   const its=items(),by=c=>its.filter(i=>i.cat===c),all=(arr)=>arr.length>0&&arr.every(i=>+i.status===2);
   const ein=S.meta.einfahrStart,days=ein?dayDiff(ein,today()):null;
@@ -554,7 +546,7 @@ function renderUeb(){
   const ph=phases();let nowSet=false;
   const fertig=!!S.meta.aufbauFertig||ph.every(p=>p.d);
   if(fertig&&!S.meta.aufbauFertig&&mode!=='laden')putMeta({aufbauFertig:today()});
-  $('stepcard').hidden=fertig;$('einfcard').hidden=fertig;$('prog').hidden=fertig;
+  $('stepcard').hidden=fertig;$('einfcard').hidden=fertig;
   $('steps').innerHTML=ph.map((p,i)=>{let c=p.d?'done':'';if(!p.d&&!nowSet){c='now';nowSet=true}
     return `<li class="${c}"><span class="dot">${p.d?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.d?'':`<span class="mut">${esc(p.s)}</span>`}</span></li>`}).join('');
   const ein=S.meta.einfahrStart;
@@ -684,7 +676,7 @@ function renderTag(){
     return `<div class="ent"><div class="d">${fmtD(l.date)}${d!=null&&d>=0?`<small>Tag ${d}</small>`:''}</div><div><span class="kind">${esc(l.kind)}</span> <button class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">×</button><p>${esc(l.text)}</p>${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div></div>`}).join(''):'<p class="mut">Noch keine Einträge. Halte hier fest, was du am Becken machst.</p>');
 }
 let rq=0;
-function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();$('bar').firstElementChild.style.width=progress()+'%';$('pct').textContent=progress()+' %';renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
+function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
 
 /* ---------- Ereignisse rechts ---------- */
 function showSet(){document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',false));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-set'));$('setbtn').setAttribute('aria-pressed',true);if(getComputedStyle($('app')).display==='block')$('side').scrollIntoView({behavior:'smooth'})}
