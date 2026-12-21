@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Becken 85</title>
+<title>AquaPlug</title>
+<meta name="application-name" content="AquaPlug">
+<meta name="apple-mobile-web-app-title" content="AquaPlug">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +32,7 @@ button{cursor:pointer}
 #mode{font-size:12px;color:#8fb3b0}
 </style>
 <header id="top">
-  <div><h1>Becken 85</h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div>
+  <div><h1>AquaPlug</h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div>
   <div id="prog"><div id="bar"><i></i></div><div id="pct">0 %</div></div>
   <div id="mode">Lädt …</div>
 </header>
@@ -301,7 +303,7 @@ td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.b
 #login .row{margin-top:16px;flex-wrap:wrap}#lmsg{min-height:20px;margin-top:10px}
 </style>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lh"><form id="lform2" autocomplete="on">
-  <h2 id="lh">Becken 85</h2><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
+  <h2 id="lh">AquaPlug</h2><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
   <label>E-Mail<input type="email" id="li_mail" autocomplete="username" required></label>
   <label>Passwort<input type="password" id="li_pw" autocomplete="current-password" minlength="8" required></label>
   <div class="row"><button class="btn fire" type="submit">Anmelden</button><button class="btn ghost" type="button" id="li_new">Konto anlegen</button></div>
@@ -972,9 +974,9 @@ async function offer(filename,text,btn){
 }
 const csvCell=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const dec=v=>v===''||v==null?'':String(v).replace('.',',');
-$('bk_dl').onclick=()=>offer('becken85-backup-'+stamp()+'.json',JSON.stringify({app:'becken85',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
-$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?-1:1);offer('becken85-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>dec(w[k]))].map(csvCell).join(';'))).join('\r\n'))};
-$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('becken85-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,(TASKS[p.type]||TASKS.sonst).l,dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_dl').onclick=()=>offer('aquaplug-backup-'+stamp()+'.json',JSON.stringify({app:'aquaplug',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
+$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>dec(w[k]))].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,(TASKS[p.type]||TASKS.sonst).l,dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
 let pendingImport=null;
 const COLS=['items','werte','log','pflege'],okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
 $('bk_in').onclick=()=>$('bk_file').click();
