@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* ---------- Grundlagen ---------- */
@@ -218,7 +218,7 @@ input::-webkit-date-and-time-value{text-align:center;margin:0;line-height:38px}
 #login{position:fixed;inset:0;z-index:30;background:linear-gradient(180deg,#f7fafb,#dfe8ed);display:none;place-items:center;padding:16px}
 #login.on{display:grid}
 #login form{width:min(380px,100%);text-align:center}
-#login .logo{width:84px;height:84px;border-radius:21px;margin:0 auto 14px;display:block;box-shadow:0 12px 30px rgba(11,29,36,.25)}
+#login .logo{width:84px;height:84px;border-radius:21px;margin:0 auto 14px;display:block;box-shadow:0 12px 30px rgba(229,74,20,.28)}
 #login h2{font-size:30px;font-weight:700;letter-spacing:-.02em}#login .fg{margin:20px 0 14px;text-align:left}
 #login .btn{width:100%;min-height:50px;font-size:17px;margin-bottom:8px}#lmsg{min-height:20px;margin-top:6px}
 
@@ -249,7 +249,7 @@ body:not([data-tab=ueb]) #stage{display:none}
 
 <div id="app">
 <nav id="rail" aria-label="Bereiche">
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg>
+  <svg class="logo" aria-hidden="true" viewBox="0 0 512 512"><defs><linearGradient id="lg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e54a14"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#lg0)"/><g transform="translate(-3 12) translate(256 256) scale(1.1) translate(-256 -256)"><path d="M150 214 C196 142 334 128 412 214 C334 300 196 286 150 214Z" fill="#fff"/><path d="M178 214 L104 150 C92 140 80 152 86 166 C98 198 98 230 86 262 C80 276 92 288 104 278 Z" fill="#fff"/><path d="M226 164 C240 124 282 112 316 118 C324 120 324 130 318 136 L290 168Z" fill="#fff"/><circle cx="350" cy="198" r="13" fill="#e8541f"/><path d="M92 358 C126 326 160 326 194 358 S262 390 296 358" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M296 358 C306 348 318 341 330 341" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M326 306 h34 a26 26 0 0 1 26 26 v18 a26 26 0 0 1 -26 26 h-34 a10 10 0 0 1 -10 -10 v-50 a10 10 0 0 1 10 -10Z" fill="#fff"/><rect x="380" y="316" width="44" height="15" rx="7.5" fill="#fff"/><rect x="380" y="351" width="44" height="15" rx="7.5" fill="#fff"/></g></svg>
   <div id="tabs" role="tablist">
     <button role="tab" data-t="ueb" aria-selected="true"><svg class="ic"><use href="#i-home"/></svg>Übersicht</button>
     <button role="tab" data-t="pfl" aria-selected="false"><svg class="ic"><use href="#i-care"/></svg>Pflege<span class="dotn" id="duen" hidden></span></button>
@@ -372,6 +372,7 @@ body:not([data-tab=ueb]) #stage{display:none}
     <label id="e_param_l">Misst<select id="e_param"><option value="">nichts zugeordnet</option></select></label><label id="e_exp_l">Haltbar bis<input type="date" id="e_exp"></label></div></div>
   <div class="fg" id="e_geo"><div class="fgi"><label>Größe <span class="u" id="e_size_v"></span><input id="e_size" type="range" min="0.4" max="2.5" step="0.05"></label><label>Drehung <span class="u" id="e_rot_v"></span><input id="e_rot" type="range" min="0" max="360" step="5"></label></div></div>
   <div class="fg"><div class="fgi"><label>Menge<input id="e_qty" type="number" min="1" step="1" inputmode="numeric"></label><label>Preis gesamt <span class="u">€</span><input id="e_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="–"></label><label>Herkunft<select id="e_src"><option value="neu">neu</option><option value="gebraucht">gebraucht</option><option value="uebernommen">übernommen</option></select></label><label>Farbe<input id="e_color" type="color"></label></div></div>
+  <div class="fg" id="e_buys" hidden><div class="fgi" id="e_buysl"></div></div>
   <div class="fg"><div class="fgi"><label class="big"><textarea id="e_note" rows="2" placeholder="Notiz" aria-label="Notiz"></textarea></label></div></div>
   <div class="fg" id="e_acts"><div class="fgi"><button type="button" class="fb" id="e_dup">Nachkaufen</button><button type="button" class="fb del" id="e_del">Löschen</button></div></div>
 </form></div>
@@ -379,7 +380,7 @@ body:not([data-tab=ueb]) #stage{display:none}
 <div id="mback" hidden></div><div id="menu" role="menu" hidden></div>
 <div id="mode" role="status" aria-live="polite"></div>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lh"><form id="lform2" autocomplete="on">
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0b1d24"/><g transform="translate(11 7) scale(0.78)"><path d="M6 80 C 20 74, 30 86, 44 80 C 58 74, 68 86, 82 80 C 88 77, 92 78, 96 80" fill="none" stroke="#3fb6c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/><path d="M30 46 C 40 30, 66 28, 80 41 C 84 44, 87 46, 88 47 C 87 48, 84 50, 80 53 C 66 66, 40 64, 30 48 Z" fill="#ff5a2a"/><path d="M30 47 L 19 37 L 22 47 L 19 57 Z" fill="#ff5a2a"/><path d="M48 33 L 56 26 L 60 34 Z" fill="#ff5a2a"/><circle cx="76" cy="44" r="2.6" fill="#fff"/><path d="M21 47 C 10 47, 8 58, 14 63" fill="none" stroke="#9be3ea" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="11" height="8" rx="2.2" fill="#9be3ea"/><rect x="11" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/><rect x="15.6" y="70" width="2.4" height="5" rx="1" fill="#9be3ea"/></g></svg><h2 id="lh">AquaPlug</h2><p class="mut" style="font-size:15px;margin-top:4px">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
+  <svg class="logo" aria-hidden="true" viewBox="0 0 512 512"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e54a14"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#lg1)"/><g transform="translate(-3 12) translate(256 256) scale(1.1) translate(-256 -256)"><path d="M150 214 C196 142 334 128 412 214 C334 300 196 286 150 214Z" fill="#fff"/><path d="M178 214 L104 150 C92 140 80 152 86 166 C98 198 98 230 86 262 C80 276 92 288 104 278 Z" fill="#fff"/><path d="M226 164 C240 124 282 112 316 118 C324 120 324 130 318 136 L290 168Z" fill="#fff"/><circle cx="350" cy="198" r="13" fill="#e8541f"/><path d="M92 358 C126 326 160 326 194 358 S262 390 296 358" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M296 358 C306 348 318 341 330 341" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M326 306 h34 a26 26 0 0 1 26 26 v18 a26 26 0 0 1 -26 26 h-34 a10 10 0 0 1 -10 -10 v-50 a10 10 0 0 1 10 -10Z" fill="#fff"/><rect x="380" y="316" width="44" height="15" rx="7.5" fill="#fff"/><rect x="380" y="351" width="44" height="15" rx="7.5" fill="#fff"/></g></svg><h2 id="lh">AquaPlug</h2><p class="mut" style="font-size:15px;margin-top:4px">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
   <div class="fg"><div class="fgi"><label class="big"><input type="email" id="li_mail" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" required></label><label class="big"><input type="password" id="li_pw" autocomplete="current-password" minlength="8" placeholder="Passwort" aria-label="Passwort" required></label></div></div>
   <button class="btn fire" type="submit">Anmelden</button><button class="btn" type="button" id="li_new">Konto anlegen</button>
   <p class="mut" id="lmsg" aria-live="polite"></p>
@@ -821,9 +822,12 @@ function openEd(id,cat,form){
   $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);stOpts(it.cat,+it.status||0);$('e_src').value=it.src||'neu';
   $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';$('e_on').value=it.on||'';$('e_off').value=it.off||'';liqVis();
   $('e_size_v').textContent=Math.round((it.size||1)*100)+' %';$('e_rot_v').textContent=(it.rot||0)+'°';
-  $('e_acts').hidden=!id;$('edc').scrollTop=0;tplFill(id?null:it.cat);$('ed').classList.add('on');select(edId);preview();if(!id&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
+  $('e_acts').hidden=!id;edBuys=id&&Array.isArray(it.buys)?it.buys.slice():null;buysBox();$('edc').scrollTop=0;tplFill(id?null:it.cat);$('ed').classList.add('on');select(edId);preview();if(!id&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
 }
-function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):$('e_cat').value==='zubehoer'&&+$('e_status').value?$('e_since').value:'',...liqRead()}}
+function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):$('e_cat').value==='zubehoer'&&+$('e_status').value?$('e_since').value:'',...liqRead(),...(edBuys?{buys:edBuys}:{})}}
+let edBuys=null;
+function buysBox(){const l=edBuys||[];$('e_buys').hidden=!l.length;$('e_buysl').innerHTML=l.map((b,n)=>`<div class="fr"><span>Nachkauf${b.date?' am '+fmtD(b.date):''}</span><span class="mut" style="margin-left:auto">${+b.price?eur(+b.price):'ohne Preis'}</span><button type="button" class="x" data-bdel="${n}" aria-label="Nachkauf löschen">${ic('trash')}</button></div>`).join('')}
+$('e_buysl').addEventListener('click',e=>{const b=e.target.closest('[data-bdel]');if(!b)return;edBuys.splice(+b.dataset.bdel,1);buysBox()});
 function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'':'none'}
 $('e_status').addEventListener('change',()=>{if($('e_status').value==='2'&&!$('e_since').value)$('e_since').value=today();sinceVis()});
 function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),on:$('e_form').value==='licht'?$('e_on').value:'',off:$('e_form').value==='licht'?$('e_off').value:'',exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}

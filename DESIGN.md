@@ -4,6 +4,13 @@ Leitbild: hell, ruhig und aufgeräumt wie Apple Home. Zuerst sieht man, was heut
 
 Der Name ist immer **AquaPlug**, in einem Wort mit großem A und P.
 
+## Logo
+
+Weißer Fisch über einem Kabel mit Stecker, auf orangem Verlauf (`#ff7a3d` oben, `#e54a14` unten). Das Kabel ist zugleich die Wasserwelle. Vorlage: `icons/icon-full.svg`.
+
+- Form und Farben nicht ändern, keine Schrift ins Symbol setzen
+- Ecken nur dort abrunden, wo das Gerät es nicht selbst macht (`icons/favicon.svg`)
+
 ## Grundsätze
 
 1. **Hell.** Es gibt nur ein helles Design, keinen dunklen Modus.
