@@ -177,7 +177,7 @@ input[type=color]{padding:2px;height:44px}input[type=range]{padding:0;border:0;b
   <section class="pane on" id="p-ueb">
     <div class="card" id="stepcard"><h3>Fortschritt</h3><ol class="steps" id="steps"></ol></div>
     <div class="card"><h3>Pflege</h3><div id="uebpfl"></div></div>
-    <div class="card"><h3>Einfahrphase</h3>
+    <div class="card" id="einfcard"><h3>Einfahrphase</h3>
       <div class="row"><div class="big" id="dayc">–</div><div class="mut" id="daytxt">Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.</div></div>
       <div class="row" style="margin-top:12px;align-items:end"><label style="flex:1">Wasser eingefüllt am<input type="date" id="einfahr"></label><button class="btn ghost" id="einfahrClr">Zurücksetzen</button></div>
     </div>
@@ -235,6 +235,7 @@ input[type=color]{padding:2px;height:44px}input[type=range]{padding:0;border:0;b
 .stk .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .fill{height:9px;border-radius:5px;background:var(--bg);overflow:hidden;margin:6px 0}.fill i{display:block;height:100%;border-radius:5px}
 .stk button{border:0;background:none;color:var(--fire);font-weight:700;padding:4px 0;min-height:32px}
+.stk .refill{background:var(--bg);border-radius:10px;padding:12px;margin:8px 0}.stk .refill .grid2{margin:8px 0}.stk .refill .btn{padding:10px 16px}.stk .refill .btn.fire{color:#fff}.stk .refill .btn.ghost{color:var(--ink);border:1px solid var(--line)}
 #pform .grid2{margin:10px 0}
 #pform>.grid2:first-of-type,#lform>.grid2:first-of-type{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:4px 0}
@@ -479,6 +480,7 @@ async function uploadPhoto(f){const ext=(f.name.split('.').pop()||'jpg').toLower
 
 /* ---------- Ansicht rechts ---------- */
 const items=()=>Object.entries(S.items).map(([id,v])=>({id,...v}));
+const costOf=i=>(+i.price||0)+(Array.isArray(i.buys)?i.buys.reduce((a,b)=>a+(+b.price||0),0):0);
 function progress(){
   const its=items();if(!its.length)return 0;
   let w=0;its.forEach(i=>w+=(+i.status||0)/2);return Math.round(w/its.length*100);
@@ -503,7 +505,7 @@ function renderUeb(){
   const ph=phases();let nowSet=false;
   const fertig=!!S.meta.aufbauFertig||ph.every(p=>p.d);
   if(fertig&&!S.meta.aufbauFertig&&mode!=='laden')putMeta({aufbauFertig:today()});
-  $('stepcard').hidden=fertig;$('prog').hidden=fertig;
+  $('stepcard').hidden=fertig;$('einfcard').hidden=fertig;$('prog').hidden=fertig;
   $('steps').innerHTML=ph.map((p,i)=>{let c=p.d?'done':'';if(!p.d&&!nowSet){c='now';nowSet=true}
     return `<li class="${c}"><span class="dot">${p.d?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.d?'':`<span class="mut">${esc(p.s)}</span>`}</span></li>`}).join('');
   const ein=S.meta.einfahrStart;
@@ -514,7 +516,7 @@ function renderUeb(){
   const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?1:-1);
   $('lastv').innerHTML=Object.entries(PARAMS).map(([k,p])=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);const v=w?w[k]:null;
     return `<div class="${judge(k,v)}"><span class="mut">${p.l}</span><b>${v==null?'–':esc(String(v).replace('.',','))+(p.u?' <small class="mut">'+p.u+'</small>':'')}</b><span class="mut">${w?fmtD(w.date):'noch nicht gemessen'}</span></div>`}).join('');
-  const its=items();const spent=its.filter(i=>+i.status>=1).reduce((a,i)=>a+(+i.price||0),0),open=its.filter(i=>!+i.status).reduce((a,i)=>a+(+i.price||0),0);
+  const its=items();const spent=its.filter(i=>+i.status>=1).reduce((a,i)=>a+costOf(i),0),open=its.filter(i=>!+i.status).reduce((a,i)=>a+(+i.price||0),0);
   $('budget').innerHTML=`<div><span class="mut">Ausgegeben</span><b>${eur(spent)}</b></div><div><span class="mut">Noch offen</span><b>${eur(open)}</b></div><div><span class="mut">Gesamt</span><b>${eur(spent+open)}</b></div>`;
   document.querySelectorAll('[data-farbe]').forEach(b=>b.classList.toggle('fire',(S.meta.farbe||'schwarz')===b.dataset.farbe));
 }
@@ -537,7 +539,7 @@ function itRow(i){
   const eh=i.cat==='technik'&&i.form==='licht'?(+i.status===2?ledTxt(i):'Zeiten: '+(i.on&&i.off?i.on+'–'+i.off:'noch keine')):expHtml(i);
   const qty=['fisch','garnele'].includes(i.cat)||+i.qty>1?`<span class="badge">${esc(i.qty||1)}×</span>`:'';
   const fill=f==null?(isLiq(i)||isReag(i)?'<small>Inhalt noch nicht eingetragen</small>':''):`<small>${isReag(i)?'noch '+num(r)+' von '+num(+i.vol)+' Messungen':num(r)+' von '+num(+i.vol)+' ml'}</small><div class="mfill"><i style="width:${f*100}%;background:${f<.25?'#d33':f<.45?'#e0a21b':'#3f9a4a'}"></i></div>`;
-  return `<div class="it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}"><span class="c" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:cd.col)}"></span><span><b>${qty}${esc(i.name)}</b>${meta||i.price?`<small>${meta}${i.price?`<span class="pm">${meta?' · ':''}${eur(i.price)}</span>`:''}</small>`:''}${eh?`<small>${eh}</small>`:''}${fill}</span><span class="price">${i.price?eur(i.price):''}</span><button class="chip s${+i.status||0}" data-st="${esc(i.id)}">${esc(stLabel(i.cat,+i.status||0))}</button></div>`;
+  return `<div class="it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}"><span class="c" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:cd.col)}"></span><span><b>${qty}${esc(i.name)}</b>${meta||i.price?`<small>${meta}${i.price?`<span class="pm">${meta?' · ':''}${eur(i.price)}</span>`:''}</small>`:''}${eh?`<small>${eh}</small>`:''}${fill}</span><span class="price">${costOf(i)?eur(costOf(i)):''}</span><button class="chip s${+i.status||0}" data-st="${esc(i.id)}">${esc(stLabel(i.cat,+i.status||0))}</button></div>`;
 }
 function renderInv(){
   const all=items();
@@ -548,7 +550,7 @@ function renderInv(){
     const its=all.filter(i=>inGroup(g,i));if(!its.length&&!['becken','deko','pflanzen','tiere','pflege'].includes(g.k))return'';
     const vis=its.filter(pass);if((q||invF!=='alle')&&!vis.length)return'';
     const done=its.filter(i=>g.k==='becken'||['pflege','tests','zub'].includes(g.k)?+i.status>=1:+i.status===2).length;
-    const cost=its.reduce((a,i)=>a+(+i.price||0),0);
+    const cost=its.reduce((a,i)=>a+costOf(i),0);
     const sorted=vis.slice().sort((a,b)=>(g.cats?g.cats.indexOf(a.cat)-g.cats.indexOf(b.cat):(isReag(a)?1:0)-(isReag(b)?1:0))||(+b.status||0)-(+a.status||0)||(a.name||'').localeCompare(b.name||''));
     let body='',lastCat=null;
     sorted.forEach(i=>{if(g.cats&&g.cats.length>1&&i.cat!==lastCat){body+=`<div class="sub">${esc(SUBL[i.cat]||CATS[i.cat].l)}</div>`;lastCat=i.cat}body+=itRow(i)});
@@ -586,6 +588,9 @@ function drawChart(){
 function pflText(p){const it=S.items[p.item];let t=[];if(p.type==='wasserwechsel'&&+p.liters>0)t.push(`${num(+p.liters)} L gewechselt (${Math.round(+p.liters/volL()*100)} %)`);if(+p.ml>0)t.push(`${num(+p.ml)} ml ${it?it.name:'Mittel'}`);if(p.note)t.push(p.note);return t.join(' · ')}
 let pflType='wasserwechsel',pflAll=false;
 document.addEventListener('click',e=>{if(e.target.id==='pflMore'){pflAll=!pflAll;renderPfl()}});
+let refillId=null;
+function refillBox(i){if(refillId!==i.id)return'';const n=Array.isArray(i.buys)?i.buys.length:0;
+  return `<div class="refill"><b>${isReag(i)?'Nachfüllpack':'Neue Flasche'}: ${esc(i.name)}</b><div class="grid2"><label>Preis €<input type="number" id="rf_price" min="0" step="0.01" inputmode="decimal" placeholder="optional"></label><label>Haltbar bis<input type="date" id="rf_exp"></label></div><div class="row"><button type="button" class="btn fire" data-rfok="${esc(i.id)}">Auffüllen</button><button type="button" class="btn ghost" data-rfno="1">Abbrechen</button></div>${n?`<p class="mut" style="margin:6px 0 0">Bisher ${n}× nachgekauft</p>`:''}</div>`}
 function renderPfl(){
   const dl=dueList();
   $('due').innerHTML=!S.meta.einfahrStart&&!Object.keys(S.pflege).length?'<p class="mut" style="margin:0">Die Erinnerungen laufen los, sobald Wasser im Becken ist. Trag dazu in der Übersicht das Einfülldatum ein.</p>':
@@ -596,9 +601,9 @@ function renderPfl(){
   const cur=$('pf_item').value;$('pf_item').innerHTML='<option value="">– keins –</option>'+liq.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${restOf(i)!=null?' ('+num(restOf(i))+' ml)':''}</option>`).join('');
   if(cur&&S.items[cur])$('pf_item').value=cur;
   pflForm(false);
-  $('stock').innerHTML=(liq.length?liq.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),dose=doseFor(i,volL()),uses=r!=null&&dose?Math.floor(r/dose):null;
-    return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Inhalt eintragen':num(r)+' / '+num(+i.vol)+' ml'}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}<div class="mut">${uses!=null?'reicht noch für ca. '+uses+'× ('+num(dose)+' ml je Dosis)':i.doseMl?'':'Dosierung im Inventar eintragen'}</div>${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}<div><button type="button" data-voll="${esc(i.id)}">Neue Flasche</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'<p class="mut" style="margin:0">Noch keine Flüssigkeiten. Leg Dünger und Wasseraufbereiter im Inventar als Zubehör mit Art „Flüssigkeit“ an.</p>')+
-    (reag.length?'<div class="sub" style="margin-top:14px">Wassertests</div>'+reag.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Anzahl eintragen':'noch '+num(r)+' von '+num(+i.vol)}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}<div><button type="button" data-voll="${esc(i.id)}">Nachgefüllt</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'');
+  if(!$('stock').contains(document.activeElement))$('stock').innerHTML=(liq.length?liq.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),dose=doseFor(i,volL()),uses=r!=null&&dose?Math.floor(r/dose):null;
+    return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Inhalt eintragen':num(r)+' / '+num(+i.vol)+' ml'}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}<div class="mut">${uses!=null?'reicht noch für ca. '+uses+'× ('+num(dose)+' ml je Dosis)':i.doseMl?'':'Dosierung im Inventar eintragen'}</div>${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div><button type="button" data-voll="${esc(i.id)}">Neue Flasche</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'<p class="mut" style="margin:0">Noch keine Flüssigkeiten. Leg Dünger und Wasseraufbereiter im Inventar als Zubehör mit Art „Flüssigkeit“ an.</p>')+
+    (reag.length?'<div class="sub" style="margin-top:14px">Wassertests</div>'+reag.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Anzahl eintragen':'noch '+num(r)+' von '+num(+i.vol)}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}${refillBox(i)}<div><button type="button" data-voll="${esc(i.id)}">Nachgefüllt</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'');
   const ps=Object.entries(S.pflege).map(([id,v])=>({id,...v})).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
   $('plist').innerHTML=ps.length?ps.slice(0,pflAll?200:10).map(p=>`<div class="ent"><div class="d">${fmtD(p.date)}</div><div><span class="kind">${esc((TASKS[p.type]||TASKS.sonst).l)}</span> <button class="x" data-pdel="${esc(p.id)}" aria-label="Eintrag löschen">×</button><p>${esc(pflText(p))}</p></div></div>`).join('')+(ps.length>10?`<button type="button" class="btn ghost" id="pflMore" style="margin-top:10px">${pflAll?'Weniger anzeigen':'Alle '+ps.length+' anzeigen'}</button>`:''):'<p class="mut" style="margin:0">Noch nichts eingetragen.</p>';
   if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=Object.entries(TASKS).filter(([k])=>k!=='sonst').map(([k,t])=>`<label class="ivr"><span>${t.l}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${ivOf(k)}" aria-label="${t.l} alle wie viele Tage"></label>`).join('');
@@ -659,7 +664,9 @@ $('pform').addEventListener('submit',e=>{e.preventDefault();const k=$('pf_type')
   if(it&&o.ml>0&&r!=null){o.deducted=Math.min(r,o.ml);put('items',o.item,{...it,rest:Math.round((r-o.deducted)*10)/10})}
   put('pflege',uid(),o);$('pf_note').value='';$('pf_date').value=today();flash(t.l+' gespeichert')});
 function delPfl(id){const p=S.pflege[id];if(!p)return;const it=S.items[p.item];if(it&&+p.deducted>0){const r=restOf(it);if(r!=null)put('items',p.item,{...it,rest:Math.min(+it.vol,Math.round((r+ +p.deducted)*10)/10)})}del('pflege',id)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b)delPfl(b.dataset.pdel);const v=e.target.closest('[data-voll]');if(v){const it=S.items[v.dataset.voll];put('items',v.dataset.voll,{...it,rest:+it.vol||''})}const ed=e.target.closest('[data-edit]');if(ed)openEd(ed.dataset.edit)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b)delPfl(b.dataset.pdel);const v=e.target.closest('[data-voll]');if(v){refillId=refillId===v.dataset.voll?null:v.dataset.voll;$('stock').innerHTML='';renderPfl();if(refillId)setTimeout(()=>{const f=$('rf_price');if(f){f.scrollIntoView({block:'center'});if(matchMedia('(pointer:fine)').matches)f.focus()}},30)}
+  if(e.target.closest('[data-rfno]')){refillId=null;$('stock').innerHTML='';renderPfl()}
+  const rf=e.target.closest('[data-rfok]');if(rf){const id=rf.dataset.rfok,it=S.items[id],pr=$('rf_price').value,ex=$('rf_exp').value;const buys=(Array.isArray(it.buys)?it.buys:[]).concat([{date:today(),price:pr===''?'':+pr}]);refillId=null;$('stock').innerHTML='';put('items',id,{...it,rest:+it.vol||'',buys,...(ex?{exp:ex}:{})});flash(it.name+' aufgefüllt'+(pr!==''?' · '+eur(+pr)+' im Budget':''))}const ed=e.target.closest('[data-edit]');if(ed)openEd(ed.dataset.edit)});
 $('ivals').addEventListener('change',e=>{const i=e.target.closest('[data-iv]');if(!i)return;putMeta({iv:{...(S.meta.iv||{}),[i.dataset.iv]:Math.max(0,parseInt(i.value)||0)}})});
 $('pf_vol').addEventListener('change',e=>{const v=parseInt(e.target.value);if(v>0)putMeta({vol:v})});
 $('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_date').value||today(),created:Date.now()};let any=false;
