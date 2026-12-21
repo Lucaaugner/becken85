@@ -328,6 +328,7 @@ td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.b
     <label id="e_since_l">Im Becken bzw. in Benutzung seit<input type="date" id="e_since"></label>
     <div class="grid3"><label>Menge<input id="e_qty" type="number" min="1" step="1" inputmode="numeric"></label><label>Preis gesamt €<input id="e_price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Farbe<input id="e_color" type="color"></label></div>
     <div class="grid2" id="e_geo"><label>Größe <span id="e_size_v"></span><input id="e_size" type="range" min="0.4" max="2.5" step="0.05"></label><label>Drehung <span id="e_rot_v"></span><input id="e_rot" type="range" min="0" max="360" step="5"></label></div>
+    <div class="grid2" id="e_led"><label>LED an um<input type="time" id="e_on"></label><label>LED aus um<input type="time" id="e_off"></label></div>
     <div class="grid2" id="e_liq"><label>Inhalt voll <span class="e_u">ml</span><input id="e_vol" type="number" min="0" step="1" inputmode="decimal"></label><label>Noch drin <span class="e_u">ml</span><input id="e_rest" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
     <label id="e_exp_l">Haltbar bis<input type="date" id="e_exp"></label>
     <label id="e_param_l">Misst<select id="e_param"><option value="">– nichts zuordnen –</option></select></label>
@@ -394,6 +395,10 @@ const expDays=i=>i&&i.exp&&/^\d{4}-\d{2}-\d{2}$/.test(i.exp)?dayDiff(today(),i.e
 const expState=i=>{const d=expDays(i);return d==null?'':d<0?'ab':d<=60?'bald':'ok'};
 const fmtM=s=>{const d=pd(s);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 const expHtml=i=>{const st=expState(i);if(!st)return'';const d=expDays(i);return st==='ab'?`<span style="color:#d33;font-weight:700">abgelaufen seit ${fmtM(i.exp)}</span>`:st==='bald'?`<span style="color:#b57f00;font-weight:700">läuft ab ${fmtM(i.exp)} (in ${d} ${d===1?'Tag':'Tagen'})</span>`:`haltbar bis ${fmtM(i.exp)}`};
+const hm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function ledNow(i){const a=hm(i.on),b=hm(i.off);if(a==null||b==null||a===b)return true;const n=nowMin();return a<b?(n>=a&&n<b):(n>=a||n<b)}
+function ledTxt(i){const a=hm(i.on),b=hm(i.off);if(a==null||b==null)return 'keine Zeiten · immer an';const on=ledNow(i);return `${i.on}–${i.off} · gerade ${on?'an bis '+i.off:'aus bis '+i.on}`}
 const isReag=i=>i&&i.cat==='zubehoer'&&i.form==='test'&&!!i.param;
 const TCOL={ph:'#1e7fd6',kh:'#f08a1c',no2:'#d6246e',no3:'#f5a21b',fe:'#8a2f2f',gh:'#2e9e5b'};
 const num=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
@@ -514,7 +519,7 @@ const lowStock=i=>{const r=restOf(i);return r!=null&&r/+i.vol<.25};
 function itRow(i){
   const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));
   const meta=[cd.forms&&i.form&&cd.forms[i.form]&&i.cat!=='zubehoer'?cd.forms[i.form]:'',i.src==='uebernommen'?'übernommen':i.src==='gebraucht'?'gebraucht':'',+i.status===2&&i.since?'seit '+fmtD(i.since):'',i.note||''].filter(Boolean).map(esc).join(' · ');
-  const eh=expHtml(i);
+  const eh=i.cat==='technik'&&i.form==='licht'?(+i.status===2?ledTxt(i):'Zeiten: '+(i.on&&i.off?i.on+'–'+i.off:'noch keine')):expHtml(i);
   const qty=['fisch','garnele'].includes(i.cat)||+i.qty>1?`<span class="badge">${esc(i.qty||1)}×</span>`:'';
   const fill=f==null?(isLiq(i)||isReag(i)?'<small>Inhalt noch nicht eingetragen</small>':''):`<small>${isReag(i)?'noch '+num(r)+' von '+num(+i.vol)+' Messungen':num(r)+' von '+num(+i.vol)+' ml'}</small><div class="mfill"><i style="width:${f*100}%;background:${f<.25?'#d33':f<.45?'#e0a21b':'#3f9a4a'}"></i></div>`;
   return `<div class="it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}"><span class="c" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:cd.col)}"></span><span><b>${qty}${esc(i.name)}</b>${meta||i.price?`<small>${meta}${i.price?`<span class="pm">${meta?' · ':''}${eur(i.price)}</span>`:''}</small>`:''}${eh?`<small>${eh}</small>`:''}${fill}</span><span class="price">${i.price?eur(i.price):''}</span><button class="chip s${+i.status||0}" data-st="${esc(i.id)}">${esc(stLabel(i.cat,+i.status||0))}</button></div>`;
@@ -599,7 +604,8 @@ function renderUebPfl(){
   const dl=dueList().filter(d=>d.left<=2).slice(0,4);
   const low=items().filter(i=>isLiq(i)||isReag(i)).filter(i=>{const r=restOf(i);return r!=null&&r/+i.vol<.2});
   const exp=items().filter(i=>+i.status>=1&&['ab','bald'].includes(expState(i))).sort((a,b)=>expDays(a)-expDays(b));
-  $('uebpfl').innerHTML=(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
+  const leds=items().filter(i=>i.cat==='technik'&&i.form==='licht'&&+i.status===2);
+  $('uebpfl').innerHTML=leds.map(i=>`<p style="margin:0 0 8px"><b>Licht:</b> ${esc(ledTxt(i))}</p>`).join('')+(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
    low.map(i=>`<p style="margin:8px 0 0;color:#d33;font-weight:700">Bald leer: ${esc(i.name)} (${num(restOf(i))} ${unitOf(i)})</p>`).join('')+
    exp.map(i=>`<p style="margin:8px 0 0"><b>${esc(i.name)}:</b> ${expHtml(i)}</p>`).join('');
 }
@@ -659,20 +665,20 @@ let edId=null,edBackup=null;
 $('e_cat').innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
 function fillForms(cat,val){const f=CATS[cat].forms;$('e_form_l').style.visibility=f?'visible':'hidden';$('e_form').innerHTML=f?Object.entries(f).map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'';if(f)$('e_form').value=val&&f[val]?val:Object.keys(f)[0];
   $('e_geo').style.display=['stein','wurzel','pflanze'].includes(cat)?'grid':'none';liqVis()}
-function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_exp_l').style.display=c==='zubehoer'?'block':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'block':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'grid':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'grid':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'(Tests)':'(ml)')}
+function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_led').style.display=c==='technik'&&f==='licht'?'grid':'none';$('e_exp_l').style.display=c==='zubehoer'?'block':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'block':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'grid':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'grid':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'(Tests)':'(ml)')}
 function defaults(cat){return{name:'',cat,status:0,qty:1,price:'',src:'neu',color:CATS[cat].col,size:1,rot:0,x:0,z:0,note:'',form:CATS[cat].forms?Object.keys(CATS[cat].forms)[0]:''}}
 function openEd(id,cat,form){
   edId=id||uid();if(!id&&!pendingPos)pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};const it=id?{...S.items[id]}:{...defaults(cat||'pflanze'),...(form?{form}:{})};edBackup=id?{...S.items[id]}:null;
   $('edh').textContent=id?'Bearbeiten':'Neu: '+({becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze',fisch:'Fisch',garnele:'Garnele',zubehoer:'Zubehör'})[it.cat];
   $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);$('e_status').value=+it.status||0;$('e_src').value=it.src||'neu';
-  $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';liqVis();
+  $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';$('e_on').value=it.on||'';$('e_off').value=it.off||'';liqVis();
   $('e_size_v').textContent=Math.round((it.size||1)*100)+' %';$('e_rot_v').textContent=(it.rot||0)+'°';
   $('e_del').style.visibility=id?'visible':'hidden';$('ed').classList.add('on');select(edId);preview();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
 }
 function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):'',...liqRead()}}
 function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'block':'none'}
 $('e_status').addEventListener('change',()=>{if($('e_status').value==='2'&&!$('e_since').value)$('e_since').value=today();sinceVis()});
-function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}
+function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),on:$('e_form').value==='licht'?$('e_on').value:'',off:$('e_form').value==='licht'?$('e_off').value:'',exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}
 $('e_param').innerHTML+=Object.entries(PARAMS).filter(([k])=>k!=='temp').map(([k,p])=>`<option value="${k}">${p.l}</option>`).join('');
 function preview(){const it=edRead();previewItem=it;sync3D()}
 $('e_cat').onchange=()=>{const c=$('e_cat').value;fillForms(c);$('e_color').value=CATS[c].col;preview()};
@@ -688,7 +694,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ed').classList.contains('
 let pendingPos=null,previewItem=null;
 
 /* ---------- 3D ---------- */
-let scene,cam,ren,ctl,ray,tankG,lidG,waterM,sandG,selRing,ledMats=[],sunL,bubbles=[];
+let hemi,scene,cam,ren,ctl,ray,tankG,lidG,waterM,sandG,selRing,ledMats=[],sunL,bubbles=[];
 const groups={};let pick=[];
 const TX=24.4,TZ=17.4;
 const sandY=z=>3+(TZ-z)/(2*TZ)*4.5;
@@ -703,7 +709,7 @@ function init3D(){
   cam=new THREE.PerspectiveCamera(34,1,1,1000);
   ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=45;ctl.maxDistance=260;ctl.maxPolarAngle=Math.PI*.52;ctl.target.set(0,19,0);
   ray=new THREE.Raycaster();
-  scene.add(new THREE.HemisphereLight(0xcfe8ee,0x1a2a2e,.45));
+  hemi=new THREE.HemisphereLight(0xcfe8ee,0x1a2a2e,.45);scene.add(hemi);
   const room=new THREE.DirectionalLight(0xffffff,.35);room.position.set(-60,80,120);scene.add(room);
   sunL=new THREE.DirectionalLight(0xfff6e8,1.1);sunL.position.set(4,70,6);sunL.target.position.set(0,0,0);scene.add(sunL.target);
   sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);Object.assign(sunL.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:20,far:90});sunL.shadow.bias=-.0015;scene.add(sunL);
@@ -858,9 +864,9 @@ function sync3D(){
   if(ssig!==sandSig){sandSig=ssig;if(sandObj){scene.remove(sandObj);disposeG(sandObj);sandObj=null}if(sand&&ssig!=='none'){sandObj=mkSand(sand,!atT(sand));scene.add(sandObj)}}
   // Technik
   const tech=list.filter(i=>i.cat==='technik');
-  const on=(f)=>tech.some(i=>i.form===f&&atT(i));
+  const on=(f)=>tech.some(i=>i.form===f&&atT(i)&&(f!=='licht'||ledNow(i)));
   const licht=on('licht'),filt=on('filter');
-  ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.95:.4;
+  ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.95:.22;if(hemi)hemi.intensity=licht?.45:.2;sunL.color.set(licht?0xfff6e8:0x9fb8d8);if(waterM)waterM.material.opacity=licht?.14:.22;$('stage').dataset.licht=licht?'an':'aus';
   if(tankG.userData.filter)tankG.userData.filter.visible=filt||(plan&&tech.some(i=>i.form==='filter'));
   const wet=!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
   bubbles.forEach(b=>b.visible=filt&&wet);
@@ -1038,6 +1044,7 @@ function start(){
   else $('loadmsg').textContent='3D-Bibliothek konnte nicht geladen werden.';
   refresh();initStore();
 }
+setInterval(()=>{if(!document.hidden)refresh()},60000);
 start();
 
 }
