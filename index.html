@@ -264,6 +264,9 @@ th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.ba{color:#d33;font-weight:700}
 .x{border:0;background:none;color:var(--mut);font-size:16px;min-height:30px}
+#wtab th:last-child,#wtab td:last-child{position:sticky;right:0;background:var(--card);padding:2px 0 2px 6px;width:46px}
+#wtab .x{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;color:#d33;display:inline-grid;place-items:center;padding:0}
+@container (max-width:480px){#wtab{font-size:12.5px}#wtab th,#wtab td{padding-left:3px;padding-right:3px}}
 </style>
   <section class="pane" id="p-wer">
     <form class="card" id="wform"><h3>Neue Messung</h3>
@@ -619,7 +622,7 @@ function renderWer(){
   $('ptabs').innerHTML=Object.entries(PARAMS).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="${k===ptab}">${p.l}</button>`).join('');
   const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?1:-1);
   $('wtab').innerHTML='<thead><tr><th>Datum</th>'+Object.values(PARAMS).map(p=>`<th>${p.l==='Temperatur'?'°C':p.l}</th>`).join('')+'<th></th></tr></thead><tbody>'+
-   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen">×</button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
+   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen" title="Messung löschen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
   drawChart();
 }
 function drawChart(){
@@ -705,7 +708,7 @@ $('einfahr').addEventListener('change',e=>putMeta({einfahrStart:e.target.value||
 $('einfahrClr').onclick=()=>putMeta({einfahrStart:null});
 document.querySelectorAll('[data-farbe]').forEach(b=>b.onclick=()=>putMeta({farbe:b.dataset.farbe}));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){ptab=b.dataset.p;renderWer()}});
-$('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const w=S.werte[b.dataset.wdel];if(w&&w.used)Object.entries(w.used).forEach(([id,n])=>{const it=S.items[id];if(it&&restOf(it)!=null)put('items',id,{...it,rest:Math.min(+it.vol,restOf(it)+(+n||0))})});del('werte',b.dataset.wdel)});
+$('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const w=S.werte[b.dataset.wdel];if(!w||!confirm('Messung vom '+fmtD(w.date)+' löschen? Verbrauchte Tests werden zurückgebucht.'))return;if(w.used)Object.entries(w.used).forEach(([id,n])=>{const it=S.items[id];if(it&&restOf(it)!=null)put('items',id,{...it,rest:Math.min(+it.vol,restOf(it)+(+n||0))})});del('werte',b.dataset.wdel)});
 $('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b)del('log',b.dataset.ldel)});
 $('w_date').value=today();$('l_date').value=today();$('pf_date').value=today();
 function goTab(t){document.querySelector(`#tabs [data-t=${t}]`).click()}
