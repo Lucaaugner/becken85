@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Becken 85</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0f1719);--card:light-dark(#fff,#162125);--ink:light-dark(#12201f,#e6efed);--mut:light-dark(#5b6c6a,#93a6a3);--line:light-dark(#dde5e3,#253438);--deep:#0b1d24;--fire:#ff5a2a;--leaf:#3f9a4a;--sand:#e8dcc0;--warn:#e0a21b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh;height:100dvh}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{display:flex;align-items:center;gap:24px;padding:14px 22px;background:var(--deep);color:#e9f4f2;flex-wrap:wrap}
+#top h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+#top .sub{color:#8fb3b0;font-size:14px}
+#prog{flex:1;min-width:260px;display:flex;align-items:center;gap:14px}
+#bar{flex:1;height:10px;border-radius:6px;background:#1c3a44;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9a4a,#9ad06a);transition:width .6s}
+#pct{font-size:26px;font-weight:800;min-width:72px;text-align:right}
+#mode{font-size:12px;color:#8fb3b0}
+</style>
+<header id="top">
+  <div><h1>Becken 85</h1><div class="sub">Oase StyleLine 85 · 75 Liter · 50 × 36 × 42 cm</div></div>
+  <div id="prog"><div id="bar"><i></i></div><div id="pct">0 %</div></div>
+  <div id="mode">Lädt …</div>
+</header>
+
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:minmax(0,1fr);flex:1;min-height:560px}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 30%,#163843,#0b1d24 70%);overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;display:flex;gap:8px;flex-wrap:wrap}
+#views{top:14px;left:14px;right:14px}#adds{bottom:64px;right:14px}#legend{left:14px;bottom:14px;color:#b9d2cf;font-size:13px;gap:16px;align-items:center}
+.ov button,.pill{background:rgba(10,30,36,.75);border:1px solid #2f5560;color:#e6f2f0;border-radius:10px;padding:9px 14px;min-height:40px;backdrop-filter:blur(6px)}
+.ov button:hover{border-color:#6fa7ad}.ov button[aria-pressed=true]{background:#e6f2f0;color:#0b1d24}
+.ov .add{background:var(--fire);border-color:var(--fire);color:#fff;font-weight:700}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#12201f;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;display:none;white-space:nowrap}
+#hint{position:absolute;right:14px;bottom:14px;color:#7fa3a0;font-size:12px;text-align:right}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+#shelf{position:absolute;left:14px;top:66px;width:250px;max-height:calc(100% - 140px);overflow-y:auto;background:rgba(10,30,36,.85);border:1px solid #2f5560;border-radius:12px;padding:12px;color:#e6f2f0;backdrop-filter:blur(6px)}
+#shelf b{display:block;margin-bottom:8px}
+#shelfl button{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #24464f;color:inherit;padding:8px 2px;min-height:40px;font-size:14px}
+#shelfl small{color:#8fb3b0;margin-left:auto;text-align:right;max-width:42%;flex:none}
+#tt{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(10,30,36,.9);border:1px solid #2f5560;border-radius:14px;padding:12px 16px;color:#e6f2f0;backdrop-filter:blur(6px)}
+#tt .row{flex-wrap:wrap;justify-content:space-between}#ttd{font-size:18px}#tti{color:#9cc4c0;font-size:13px;flex:1;min-width:200px}
+#tt button{background:#e6f2f0;color:#0b1d24;border:0;border-radius:10px;padding:9px 14px;font-weight:700;min-height:44px}
+#ttr{width:100%;margin:10px 0 2px;height:36px;accent-color:#ff5a2a}
+.ttends{display:flex;justify-content:space-between;font-size:12px;color:#8fb3b0}
+#stage.tton #legend,#stage.tton #hint,#stage.tton #adds{display:none}
+button,label,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ov button{min-height:44px}
+#tabs button{flex:none}
+@media (max-width:1180px){#app{grid-template-columns:minmax(0,1fr) 390px}#adds{bottom:52px}#hint{display:none}#tabs button{padding:10px 8px;font-size:14px}}
+@media (max-width:900px),(orientation:portrait) and (max-width:1100px){body{display:block;height:auto}#app{display:block;min-height:0}#stage{height:58vh;height:58dvh;min-height:420px}#side{border-left:0;min-height:0}#tabs{position:sticky;top:0;z-index:5;background:var(--bg)}.pane{overflow:visible}#edc{width:100%}#shelf{max-height:45%}}
+.pm{display:none}
+#stage.cabon #adds{display:none}
+@media (max-width:600px){
+#top{gap:6px 12px;padding:10px 14px}#top h1{font-size:22px}#top .sub{font-size:12px}
+#prog{min-width:0;flex-basis:100%;order:3;gap:10px}#pct{font-size:20px;min-width:54px}
+#mode{order:2;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#stage{height:54vh;height:54svh;min-height:340px}
+#views{flex-wrap:nowrap;overflow-x:auto;top:10px;left:0;right:0;padding:0 10px;scrollbar-width:none}#views::-webkit-scrollbar{display:none}
+.ov button{padding:8px 12px;font-size:14px;flex:none}
+#adds{bottom:10px;right:10px;left:10px;justify-content:flex-end;flex-wrap:nowrap}#adds button{padding:8px 11px}
+#legend,#hint{display:none}
+#shelf{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:44%}
+#tt{left:8px;right:8px;bottom:8px;padding:8px 12px}#tt .row{gap:6px}#ttd{font-size:14px}#tti{min-width:0;flex-basis:100%;order:3;font-size:12px;line-height:1.35}#tt button{min-height:36px;padding:5px 10px;font-size:13px}#ttr{margin:4px 0 0;height:30px}.ttends{display:none}
+.pane{padding:12px}.card{padding:14px;border-radius:12px}
+.it{grid-template-columns:10px minmax(0,1fr) auto;padding:10px}.it .price{display:none}.pm{display:inline}
+.gh{padding:8px 10px 8px 12px}.gbar{width:90px}.gb{padding:0 8px 8px}
+.kpi b{font-size:17px}.amp{grid-template-columns:repeat(2,minmax(0,1fr))}
+#edc{padding:16px}#tabs{padding:6px 8px 0}
+}
+#loadmsg{position:absolute;inset:0;display:grid;place-items:center;color:#9cc4c0;font-size:15px}
+</style>
+<main id="app">
+<section id="stage">
+  <canvas id="cv" aria-label="3D-Ansicht des Aquariums"></canvas>
+  <div id="loadmsg">3D-Becken wird geladen …</div>
+  <div class="ov" id="views">
+    <button data-v="front" aria-pressed="true">Front</button>
+    <button data-v="schraeg" aria-pressed="false">Schräg</button>
+    <button data-v="oben" aria-pressed="false">Von oben</button>
+    <button id="lidbtn" aria-pressed="false">Deckel aus</button>
+    <button id="cabbtn" aria-pressed="false">Schrank</button>
+    <button id="planbtn" aria-pressed="true">Geplantes</button>
+    <button id="ttbtn" aria-pressed="false">Zeitreise</button>
+  </div>
+  <div class="ov" id="adds">
+    <button class="add" data-add="stein">+ Stein</button>
+    <button class="add" data-add="wurzel">+ Wurzel</button>
+    <button class="add" data-add="pflanze">+ Pflanze</button>
+  </div>
+  <div class="ov" id="legend"><span><i class="sw" style="background:#6fbf73"></i>Volle Farbe: im Becken</span><span><i class="sw" style="background:rgba(255,255,255,.3);border:1px dashed #fff"></i>Durchscheinend: geplant oder besorgt</span></div>
+  <div id="hint">Steine, Wurzeln und Pflanzen mit der Maus verschieben · Anklicken zum Bearbeiten<br>Ziehen auf freier Fläche dreht die Ansicht · Mausrad zoomt</div>
+  <div id="tt" hidden><div class="row"><b id="ttd"></b><span id="tti"></span><button id="ttx" type="button">Zurück zu heute</button></div><input type="range" id="ttr" min="0" max="1" step="1" aria-label="Datum für die Zeitreise"><div class="ttends"><span id="tt0"></span><span id="tt1"></span></div></div>
+  <div id="tip"></div>
+  <div id="shelf" hidden><b>Im Schrank</b><div id="shelfl"></div></div>
+</section>
+
+<style>
+#side{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+#tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 7px;font-weight:700;color:var(--mut);min-height:44px;white-space:nowrap}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--fire)}
+.pane{padding:18px;overflow-y:auto;flex:1;display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:34px;font-weight:800;line-height:1}
+.row{display:flex;gap:10px;align-items:center}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.fire{background:var(--fire);color:#fff}
+.btn.del{background:none;color:#c33;border:1px solid #e3b4b4}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);margin-top:4px}
+input[type=color]{padding:2px;height:42px}input[type=range]{padding:0;border:0;background:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+</style>
+<aside id="side">
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-t="ueb" aria-selected="true">Übersicht</button>
+    <button role="tab" data-t="inv" aria-selected="false">Inventar</button>
+    <button role="tab" data-t="pfl" aria-selected="false">Pflege</button>
+    <button role="tab" data-t="wer" aria-selected="false">Wasserwerte</button>
+    <button role="tab" data-t="tag" aria-selected="false">Tagebuch</button>
+  </nav>
+
+<style>
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.done .dot{background:var(--leaf);border-color:var(--leaf)}.now .dot{border-color:var(--fire);color:var(--fire)}
+.steps b{display:block}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px}
+.amp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.amp div{border-radius:10px;padding:8px 10px;background:var(--bg);border-left:4px solid var(--line)}
+.amp .ok{border-color:var(--leaf)}.amp .wa{border-color:var(--warn)}.amp .ba{border-color:#d33}
+.amp b{display:block;font-size:18px}
+</style>
+  <section class="pane on" id="p-ueb">
+    <div class="card"><h3>Fortschritt</h3><ol class="steps" id="steps"></ol></div>
+    <div class="card"><h3>Pflege</h3><div id="uebpfl"></div></div>
+    <div class="card"><h3>Einfahrphase</h3>
+      <div class="row"><div class="big" id="dayc">–</div><div class="mut" id="daytxt">Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.</div></div>
+      <div class="row" style="margin-top:12px;align-items:end"><label style="flex:1">Wasser eingefüllt am<input type="date" id="einfahr"></label><button class="btn ghost" id="einfahrClr">Zurücksetzen</button></div>
+    </div>
+    <div class="card"><h3>Letzte Messung</h3><div class="amp" id="lastv"></div></div>
+    <div class="card"><h3>Budget</h3><div class="kpi" id="budget"></div></div>
+    <div class="card"><h3>Daten sichern</h3><p class="mut" style="margin-top:0">Lade ab und zu ein Backup herunter. Fotos liegen getrennt in der App und sind nicht in der Datei.</p>
+      <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="bk_dl" type="button">Backup herunterladen</button><button class="btn ghost" id="bk_csv" type="button">Wasserwerte als CSV</button><button class="btn ghost" id="bk_pcsv" type="button">Pflege als CSV</button><button class="btn ghost" id="bk_in" type="button">Backup einspielen</button><button class="btn ghost" id="logout" type="button" hidden>Abmelden</button><input type="file" id="bk_file" accept=".json,application/json" hidden></div>
+      <p class="mut" id="bk_msg" aria-live="polite"></p>
+      <div id="bk_conf" hidden style="border:1px solid #e3b4b4;border-radius:10px;padding:12px;margin-top:8px"><p id="bk_ctext" style="margin-top:0"></p><div class="row"><button class="btn fire" id="bk_yes" type="button">Ja, ersetzen</button><button class="btn ghost" id="bk_no" type="button">Abbrechen</button></div></div>
+    </div>
+    <div class="card"><h3>Becken-Farbe</h3><div class="row"><button class="btn ghost" data-farbe="schwarz">Schwarz</button><button class="btn ghost" data-farbe="weiss">Weiß</button></div></div>
+  </section>
+
+<style>
+.grp{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px 10px 14px}
+.gt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;padding:4px 0;text-align:left;min-height:44px}
+.gt b{font-size:16px;display:flex;align-items:center;gap:8px}.gt b::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 0;transition:transform .2s}
+.grp.zu .gt b::before{transform:rotate(-45deg);margin-top:2px}
+.gt small{color:var(--mut);font-size:12px;font-weight:600}
+.gbar{width:120px;height:6px;border-radius:4px;background:var(--bg);overflow:hidden}.gbar i{display:block;height:100%;background:var(--leaf)}
+.gadd{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:44px;min-height:40px;font-weight:800;font-size:18px}
+.gb{padding:0 10px 10px}.grp.zu .gb{display:none}
+.gsum{font-size:12px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.sub{font-size:11px;font-weight:800;color:var(--mut);margin:8px 4px 4px;letter-spacing:.02em}
+#invtools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+#invtools input{margin:0}
+#invf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#invf button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
+#invf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:800;font-size:12px;margin-right:6px}
+.mfill{height:6px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:5px;max-width:220px}.mfill i{display:block;height:100%}
+.it{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.gb .it{background:var(--bg);border-color:transparent}
+.it:hover{border-color:var(--mut)}.it.sel{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire)}
+.it .c{width:12px;height:12px;border-radius:3px}
+.it small{display:block;color:var(--mut);font-size:12px}
+.chip{border:0;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;min-height:30px;white-space:nowrap}
+.s0{background:light-dark(#ebeff0,#26343a);color:var(--mut)}.s1{background:#fbe7b5;color:#6b4c00}.s2{background:#cdeccf;color:#1f5a26}
+.price{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}
+#empty{padding:30px 10px;text-align:center}
+</style>
+  <section class="pane" id="p-inv">
+    <div id="invtools"><input id="invq" type="search" placeholder="Suchen, z. B. Lava oder Dünger" aria-label="Inventar durchsuchen"><button class="btn fire" id="newItem" style="white-space:nowrap">+ Neu</button></div>
+    <div id="invf" role="group" aria-label="Filter"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="offen" aria-pressed="false">Noch zu besorgen</button><button type="button" data-f="da" aria-pressed="false">Schon da</button><button type="button" data-f="knapp" aria-pressed="false">Geht zur Neige</button><button type="button" data-f="ablauf" aria-pressed="false">Läuft ab</button></div>
+    <div id="invlist"></div>
+    <p class="mut" style="font-size:12px">Ein Klick auf den Status schaltet weiter: geplant → besorgt → im Becken bzw. in Benutzung.</p>
+  </section>
+
+<style>
+.due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.due:last-child{border:0}.due b{display:block}.due .late{color:#d33;font-weight:700}.due .soon{color:#b57f00;font-weight:700}.due .okd{color:var(--leaf);font-weight:700}
+.due button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;font-weight:700;min-height:40px}
+.stk{padding:10px 0;border-bottom:1px solid var(--line)}.stk:last-child{border:0}
+.stk .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fill{height:9px;border-radius:5px;background:var(--bg);overflow:hidden;margin:6px 0}.fill i{display:block;height:100%;border-radius:5px}
+.stk button{border:0;background:none;color:var(--fire);font-weight:700;padding:4px 0;min-height:32px}
+#pform .grid2{margin:10px 0}
+.ivr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;padding:4px 0}
+.ivr input{margin:0}
+</style>
+  <section class="pane" id="p-pfl">
+    <div class="card"><h3>Was steht an?</h3><div id="due"></div></div>
+    <form class="card" id="pform"><h3>Pflege eintragen</h3>
+      <div class="grid2"><label>Datum<input type="date" id="pf_date"></label><label>Was hast du gemacht?<select id="pf_type"></select></label></div>
+      <div class="grid2" id="pf_ww"><label>Gewechselt (Liter)<input id="pf_l" type="number" min="0" step="1" inputmode="decimal"></label><div class="mut" id="pf_pct" style="align-self:end;padding-bottom:12px"></div></div>
+      <div class="grid2" id="pf_prod"><label>Mittel<select id="pf_item"></select></label><label>Menge (ml)<input id="pf_ml" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
+      <div class="mut" id="pf_hint" style="margin-bottom:10px"></div>
+      <label>Notiz<input id="pf_note" placeholder="optional"></label>
+      <button class="btn fire" type="submit" style="margin-top:12px">Erledigt speichern</button>
+    </form>
+    <div class="card"><h3>Vorräte</h3><div id="stock"></div></div>
+    <div class="card"><h3>Pflege-Verlauf</h3><div id="plist"></div></div>
+    <div class="card"><h3>Rhythmus</h3><p class="mut" style="margin-top:0">Alle wie viele Tage? 0 heißt: keine Erinnerung.</p><div id="ivals"></div>
+      <label style="margin-top:10px">Wasser im Becken, netto (Liter)<input id="pf_vol" type="number" min="10" max="120" step="1"></label></div>
+  </section>
+
+<style>
+#wform .grid3{margin:10px 0}
+#chartbox{position:relative}
+#chart{width:100%;height:220px;display:block}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ptabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
+.ptabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.ba{color:#d33;font-weight:700}
+.x{border:0;background:none;color:var(--mut);font-size:16px;min-height:30px}
+</style>
+  <section class="pane" id="p-wer">
+    <form class="card" id="wform"><h3>Neue Messung</h3>
+      <label>Datum<input type="date" id="w_date" required></label>
+      <div class="grid3">
+        <label>Nitrit NO₂<input id="w_no2" type="number" step="0.005" min="0" inputmode="decimal" placeholder="mg/l"></label>
+        <label>Nitrat NO₃<input id="w_no3" type="number" step="0.5" min="0" inputmode="decimal" placeholder="mg/l"></label>
+        <label>pH<input id="w_ph" type="number" step="0.1" min="4" max="10" inputmode="decimal"></label>
+        <label>KH<input id="w_kh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="°dH"></label>
+        <label>GH<input id="w_gh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="°dH"></label>
+        <label>Temperatur<input id="w_temp" type="number" step="0.1" inputmode="decimal" placeholder="°C"></label>
+        <label>Eisen Fe<input id="w_fe" type="number" step="0.01" min="0" inputmode="decimal" placeholder="mg/l"></label>
+      </div>
+      <button class="btn fire" type="submit">Messung speichern</button>
+    </form>
+    <div class="card"><h3>Verlauf</h3><div class="ptabs" id="ptabs"></div><div id="chartbox"><svg id="chart"></svg></div><div class="mut" id="rng"></div></div>
+    <div class="card"><h3>Alle Messungen</h3><div style="overflow-x:auto"><table id="wtab"></table></div></div>
+  </section>
+
+<style>
+.ent{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ent .d{font-weight:800;font-size:13px}.ent .d small{display:block;color:var(--mut);font-weight:600}
+.kind{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;background:var(--bg);margin-bottom:4px}
+.ent img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+.ent p{margin:0;white-space:pre-wrap}
+</style>
+  <section class="pane" id="p-tag">
+    <form class="card" id="lform"><h3>Neuer Eintrag</h3>
+      <div class="grid2"><label>Datum<input type="date" id="l_date" required></label>
+      <label>Art<select id="l_kind"><option>Wasserwechsel</option><option>Düngung</option><option>Pflege</option><option>Neuer Besatz</option><option>Einrichtung</option><option>Beobachtung</option></select></label></div>
+      <label style="margin-top:10px">Was ist passiert?<textarea id="l_text" rows="3" placeholder="z. B. 30 % Wasserwechsel, Scheiben geputzt"></textarea></label>
+      <label style="margin-top:10px" id="l_photo_l">Foto (optional)<input type="file" id="l_photo" accept="image/*"></label>
+      <button class="btn fire" type="submit" style="margin-top:12px" id="l_sub">Eintrag speichern</button>
+    </form>
+    <div class="card" id="loglist"></div>
+  </section>
+</aside>
+</main>
+
+<style>
+#ed{position:fixed;inset:0;background:rgba(5,15,18,.2);display:none;place-items:stretch end;z-index:20}
+#ed.on{display:grid}
+#edc{background:var(--card);width:min(460px,100%);height:100%;overflow-y:auto;padding:22px;box-shadow:-20px 0 40px rgba(0,0,0,.25)}
+#edc h2{font-size:22px;margin-bottom:14px}
+#edc .grid2,#edc label{margin-bottom:10px}
+.ebar{display:flex;gap:8px;justify-content:space-between;margin-top:6px}
+</style>
+<style>
+#login{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 30%,#163843,#0b1d24 70%);display:none;place-items:center;padding:16px}
+#login.on{display:grid}
+#login form{background:var(--card);border-radius:18px;padding:24px;width:min(400px,100%)}
+#login h2{font-size:28px;margin-bottom:6px}#login label{margin-top:12px}
+#login .row{margin-top:16px;flex-wrap:wrap}#lmsg{min-height:20px;margin-top:10px}
+</style>
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="lh"><form id="lform2" autocomplete="on">
+  <h2 id="lh">Becken 85</h2><p class="mut" style="margin:0">Melde dich an, damit deine Daten auf allen Geräten gleich sind.</p>
+  <label>E-Mail<input type="email" id="li_mail" autocomplete="username" required></label>
+  <label>Passwort<input type="password" id="li_pw" autocomplete="current-password" minlength="8" required></label>
+  <div class="row"><button class="btn fire" type="submit">Anmelden</button><button class="btn ghost" type="button" id="li_new">Konto anlegen</button></div>
+  <p class="mut" id="lmsg" aria-live="polite"></p>
+</form></div>
+<div id="ed" role="dialog" aria-modal="true" aria-labelledby="edh">
+  <form id="edc">
+    <h2 id="edh">Eintrag</h2>
+    <label>Name<input id="e_name" required></label>
+    <div class="grid2"><label>Kategorie<select id="e_cat"></select></label><label id="e_form_l">Art<select id="e_form"></select></label></div>
+    <div class="grid2"><label>Status<select id="e_status"><option value="0">geplant</option><option value="1">besorgt</option><option value="2">im Becken</option></select></label><label>Herkunft<select id="e_src"><option value="neu">neu</option><option value="gebraucht">gebraucht</option><option value="uebernommen">übernommen</option></select></label></div>
+    <label id="e_since_l">Im Becken bzw. in Benutzung seit<input type="date" id="e_since"></label>
+    <div class="grid3"><label>Menge<input id="e_qty" type="number" min="1" step="1" inputmode="numeric"></label><label>Preis gesamt €<input id="e_price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Farbe<input id="e_color" type="color"></label></div>
+    <div class="grid2" id="e_geo"><label>Größe <span id="e_size_v"></span><input id="e_size" type="range" min="0.4" max="2.5" step="0.05"></label><label>Drehung <span id="e_rot_v"></span><input id="e_rot" type="range" min="0" max="360" step="5"></label></div>
+    <div class="grid2" id="e_liq"><label>Inhalt voll <span class="e_u">ml</span><input id="e_vol" type="number" min="0" step="1" inputmode="decimal"></label><label>Noch drin <span class="e_u">ml</span><input id="e_rest" type="number" min="0" step="0.5" inputmode="decimal"></label></div>
+    <label id="e_exp_l">Haltbar bis<input type="date" id="e_exp"></label>
+    <label id="e_param_l">Misst<select id="e_param"><option value="">– nichts zuordnen –</option></select></label>
+    <div class="grid2" id="e_dose"><label>Dosierung ml<input id="e_doseMl" type="number" min="0" step="0.1" inputmode="decimal" placeholder="z. B. 1"></label><label>pro Liter Wasser<input id="e_doseL" type="number" min="0" step="1" inputmode="decimal" placeholder="z. B. 10"></label></div>
+    <label>Notiz<textarea id="e_note" rows="2"></textarea></label>
+    <div class="ebar"><button type="button" class="btn del" id="e_del">Löschen</button><span class="row"><button type="button" class="btn ghost" id="e_cancel">Abbrechen</button><button type="submit" class="btn fire">Speichern</button></span></div>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmtD=s=>{if(!s)return'';const d=pd(s);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})};
+const eur=n=>(+n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const CATS={
+  becken:{l:'Becken',col:'#7d8f95',forms:null},
+  technik:{l:'Technik',col:'#5d6b70',forms:{filter:'Filter',licht:'Beleuchtung',heizer:'Heizer',sonst:'Sonstiges'}},
+  boden:{l:'Bodengrund',col:'#e8dcc0',forms:null},
+  stein:{l:'Steine',col:'#3b3331',forms:null},
+  wurzel:{l:'Wurzeln',col:'#6b4a2f',forms:null},
+  pflanze:{l:'Pflanzen',col:'#4f9e3a',forms:{stengel:'Stängelpflanze',busch:'Rosette / Busch',teppich:'Bodendecker'}},
+  fisch:{l:'Fische',col:'#ff4a1c',forms:null},
+  garnele:{l:'Garnelen',col:'#2f6bff',forms:null},
+  zubehoer:{l:'Zubehör & Pflege',col:'#9aa7ab',forms:{fluessig:'Flüssigkeit',test:'Wassertest',sonst:'Sonstiges'}}
+};
+const STL=['geplant','besorgt','im Becken'];
+const stLabel=(cat,s)=>s===2&&(cat==='zubehoer'||cat==='technik')?'in Benutzung':STL[s];
+const PARAMS={
+  no2:{l:'Nitrit',u:'mg/l',ok:[0,0.05],wa:[0,0.2]},
+  no3:{l:'Nitrat',u:'mg/l',ok:[0,25],wa:[0,50]},
+  ph:{l:'pH',u:'',ok:[6.5,7.8],wa:[6,8.2]},
+  kh:{l:'KH',u:'°dH',ok:[3,12],wa:[1,15]},
+  gh:{l:'GH',u:'°dH',ok:[6,18],wa:[4,22]},
+  temp:{l:'Temperatur',u:'°C',ok:[22,26],wa:[20,28]},
+  fe:{l:'Eisen',u:'mg/l',ok:[0.05,0.2],wa:[0,0.5]}
+};
+const judge=(k,v)=>{if(v==null||v==='')return'';const p=PARAMS[k];v=+v;if(v>=p.ok[0]&&v<=p.ok[1])return'ok';if(v>=p.wa[0]&&v<=p.wa[1])return'wa';return'ba'};
+
+const TASKS={
+  wasserwechsel:{l:'Wasserwechsel',iv:7,prod:true,rx:/aufbereit|biotopol|conditioner|safe|toxivec/i},
+  duengen:{l:'Düngen',iv:7,prod:true,rx:/d[üu]ng|nutri|tropica|ferti|flora/i},
+  messen:{l:'Wasserwerte messen',iv:7},
+  scheiben:{l:'Scheiben putzen',iv:7},
+  schneiden:{l:'Pflanzen schneiden',iv:14},
+  mulm:{l:'Mulm absaugen',iv:14},
+  filter:{l:'Filter reinigen',iv:30},
+  sonst:{l:'Sonstiges',iv:0,prod:true}
+};
+const ivOf=k=>{const v=(S.meta.iv||{})[k];return v===undefined||v===null||v===''?TASKS[k].iv:+v};
+const volL=()=>+S.meta.vol||65;
+const isLiq=i=>i&&i.cat==='zubehoer'&&(i.form==='fluessig'||(!i.form&&!/test|koffer|set/i.test(i.name||'')));
+const restOf=i=>{if(!i||i.vol===''||i.vol==null||!(+i.vol>0))return null;return i.rest===''||i.rest==null?+i.vol:+i.rest};
+const unitOf=i=>i&&i.form==='test'?'Tests':'ml';
+const expDays=i=>i&&i.exp&&/^\d{4}-\d{2}-\d{2}$/.test(i.exp)?dayDiff(today(),i.exp):null;
+const expState=i=>{const d=expDays(i);return d==null?'':d<0?'ab':d<=60?'bald':'ok'};
+const fmtM=s=>{const d=pd(s);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const expHtml=i=>{const st=expState(i);if(!st)return'';const d=expDays(i);return st==='ab'?`<span style="color:#d33;font-weight:700">abgelaufen seit ${fmtM(i.exp)}</span>`:st==='bald'?`<span style="color:#b57f00;font-weight:700">läuft ab ${fmtM(i.exp)} (in ${d} ${d===1?'Tag':'Tagen'})</span>`:`haltbar bis ${fmtM(i.exp)}`};
+const isReag=i=>i&&i.cat==='zubehoer'&&i.form==='test'&&!!i.param;
+const TCOL={ph:'#1e7fd6',kh:'#f08a1c',no2:'#d6246e',no3:'#f5a21b',fe:'#8a2f2f',gh:'#2e9e5b'};
+const num=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+const fillTxt=i=>{const r=restOf(i);return r==null?'':` · ${num(r)} von ${num(+i.vol)} ${unitOf(i)}`};
+const doseFor=(i,liters)=>i&&+i.doseMl>0&&+i.doseL>0?Math.round(+i.doseMl/+i.doseL*liters*2)/2:'';
+function lastDone(k){let d=Object.values(S.pflege).filter(p=>p.type===k).map(p=>p.date);if(k==='messen')d=d.concat(Object.values(S.werte).map(w=>w.date));return d.sort().pop()||null}
+function dueList(){return Object.keys(TASKS).filter(k=>ivOf(k)>0).map(k=>{const last=lastDone(k),iv=ivOf(k);const left=last?iv-dayDiff(last,today()):-1e3;return{k,l:TASKS[k].l,last,iv,left}}).sort((a,b)=>a.left-b.left)}
+const dueTxt=d=>d.left<=-1e3?['late','noch nie erledigt']:d.left<0?['late',`seit ${-d.left} ${-d.left===1?'Tag':'Tagen'} überfällig`]:d.left===0?['soon','heute fällig']:d.left<=2?['soon',`fällig in ${d.left} ${d.left===1?'Tag':'Tagen'}`]:['okd',`in ${d.left} Tagen`];
+
+/* ---------- Daten ---------- */
+const S={items:{},werte:{},log:{},pflege:{},meta:{},plan:true,sel:null};
+const SB_URL='https://zzjlwrkqrrutksvkxthy.supabase.co',SB_KEY='sb_publishable_ftWeJzz02ascD1ipbeqrgA_6QFrDBxb';
+let sb=null,me=null,mode='laden',db=null;
+const COLL=['items','werte','log','pflege'];
+const LK='becken85-local';
+const saveLocal=()=>{if(mode!=='lokal')return;try{localStorage.setItem(LK,JSON.stringify({items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta}))}catch(e){}};
+const queues={};
+function q(key,fn){const p=(queues[key]||Promise.resolve()).then(fn).catch(e=>{console.error(e);flash('Speichern fehlgeschlagen: '+(e&&e.message||e))});queues[key]=p;return p}
+const ok=r=>{if(r&&r.error)throw r.error;return r};
+function put(col,id,data){S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
+function del(col,id){delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
+function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}).then(ok));saveLocal();return Promise.resolve()}
+function flash(t){$('mode').textContent=t}
+function setMode(m){mode=m;$('mode').textContent=m==='cloud'?'Gespeichert in Supabase · auf allen Geräten gleich':m==='lokal'?'Nur in diesem Browser gespeichert':'Lädt …'}
+
+function localMode(){setMode('lokal');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');Object.assign(S,{items:o.items||{},werte:o.werte||{},log:o.log||{},pflege:o.pflege||{},meta:o.meta||{}})}catch(e){}refresh()}
+async function initStore(){
+  if(!window.supabase||!supabase.createClient){localMode();flash('Server nicht erreichbar, nur lokal gespeichert');return}
+  sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'){me=null;$('login').classList.add('on')}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)startData(session.user);else{$('login').classList.add('on');setMode('laden');flash('Bitte anmelden')}
+}
+let chan=null;
+async function loadAll(){
+  for(const c of COLL){const r=ok(await sb.from(c).select('id,data'));const o={};(r.data||[]).forEach(x=>o[x.id]=x.data||{});S[c]=o}
+  const m=ok(await sb.from('meta').select('data').maybeSingle());S.meta=m.data&&m.data.data?m.data.data:{};
+}
+async function startData(user){
+  me=user;$('login').classList.remove('on');$('logout').hidden=false;flash('Lädt …');
+  try{await loadAll();setMode('cloud');refresh()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
+  if(chan)sb.removeChannel(chan);
+  chan=sb.channel('becken85');
+  COLL.forEach(c=>chan.on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete S[c][p.old.id]}else if(p.new&&p.new.id)S[c][p.new.id]=p.new.data||{};refresh()}));
+  chan.on('postgres_changes',{event:'*',schema:'public',table:'meta'},p=>{if(p.new&&p.new.data){S.meta=p.new.data;refresh()}});
+  chan.subscribe();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&me)loadAll().then(refresh).catch(()=>{})});
+$('lform2').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Melde an …';
+  const {data,error}=await sb.auth.signInWithPassword({email:$('li_mail').value.trim(),password:$('li_pw').value});
+  if(error){$('lmsg').textContent=error.message==='Invalid login credentials'?'E-Mail oder Passwort stimmt nicht.':error.message==='Email not confirmed'?'Bitte bestätige zuerst die E-Mail, die Supabase dir geschickt hat.':'Anmelden ging nicht: '+error.message;return}
+  $('li_pw').value='';$('lmsg').textContent='';startData(data.user)});
+$('li_new').onclick=async()=>{if(!$('lform2').reportValidity())return;$('lmsg').textContent='Lege Konto an …';
+  const {data,error}=await sb.auth.signUp({email:$('li_mail').value.trim(),password:$('li_pw').value,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){$('lmsg').textContent='Konto anlegen ging nicht: '+error.message;return}
+  if(data.session){$('li_pw').value='';startData(data.user)}else $('lmsg').textContent='Fast geschafft: Bestätige den Link in der E-Mail von Supabase und melde dich dann hier an.'};
+$('logout').onclick=async()=>{await sb.auth.signOut();me=null;COLL.forEach(c=>S[c]={});S.meta={};refresh();$('logout').hidden=true};
+
+/* Fotos (privat in Supabase Storage) */
+const urlCache={};
+async function photoUrls(){const imgs=[...document.querySelectorAll('img[data-sbp]')].filter(i=>!i.src);if(!imgs.length||!sb)return;
+  const need=[...new Set(imgs.map(i=>i.dataset.sbp))].filter(p=>!urlCache[p]||urlCache[p].t<Date.now());
+  if(need.length){const {data}=await sb.storage.from('fotos').createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)urlCache[d.path]={u:d.signedUrl,t:Date.now()+50*60e3}})}
+  imgs.forEach(i=>{const c=urlCache[i.dataset.sbp];if(c&&/^https:\/\//.test(c.u))i.src=c.u})}
+async function uploadPhoto(f){const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=me.id+'/'+uid()+'.'+ext;ok(await sb.storage.from('fotos').upload(path,f,{contentType:f.type||'image/jpeg'}));return 'sb:'+path}
+
+/* ---------- Ansicht rechts ---------- */
+const items=()=>Object.entries(S.items).map(([id,v])=>({id,...v}));
+function progress(){
+  const its=items();if(!its.length)return 0;
+  let w=0;its.forEach(i=>w+=(+i.status||0)/2);return Math.round(w/its.length*100);
+}
+function phases(){
+  const its=items(),by=c=>its.filter(i=>i.cat===c),all=(arr)=>arr.length>0&&arr.every(i=>+i.status===2);
+  const ein=S.meta.einfahrStart,days=ein?dayDiff(ein,today()):null;
+  const vals=Object.values(S.werte).filter(w=>w.no2!==''&&w.no2!=null).sort((a,b)=>a.date<b.date?-1:1);
+  const lastNo2=vals.length?vals[vals.length-1]:null;
+  const cycled=ein&&days>=21&&lastNo2&&+lastNo2.no2<=0.05&&dayDiff(ein,lastNo2.date)>=14;
+  const becken=by('becken');
+  return [
+    {t:'Becken besorgt',d:becken.length>0&&becken.every(i=>+i.status>=1),s:becken.length?'':'Leg das Becken im Inventar an'},
+    {t:'Bodengrund und Hardscape drin',d:all([...by('boden'),...by('stein'),...by('wurzel')]),s:'Sand, Steine und Wurzeln auf „im Becken“ setzen'},
+    {t:'Bepflanzt',d:all(by('pflanze')),s:'Alle Pflanzen eingesetzt'},
+    {t:'Wasser drin, Einfahrphase läuft',d:!!ein,s:'Datum unter „Einfahrphase“ eintragen'},
+    {t:'Eingefahren',d:!!cycled,s:'Mind. 3 Wochen und Nitrit bei 0 (ab Tag 14 gemessen)'},
+    {t:'Tiere eingezogen',d:all([...by('fisch'),...by('garnele')]),s:'Garnelen zuerst, Feuersalmler gestaffelt'}
+  ];
+}
+function renderUeb(){
+  const ph=phases();let nowSet=false;
+  $('steps').innerHTML=ph.map((p,i)=>{let c=p.d?'done':'';if(!p.d&&!nowSet){c='now';nowSet=true}
+    return `<li class="${c}"><span class="dot">${p.d?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.d?'':`<span class="mut">${esc(p.s)}</span>`}</span></li>`}).join('');
+  const ein=S.meta.einfahrStart;
+  if(document.activeElement!==$('einfahr'))$('einfahr').value=ein||'';
+  if(ein){const d=dayDiff(ein,today());$('dayc').textContent='Tag '+Math.max(0,d);
+    $('daytxt').textContent=d<14?'Bakterien bauen sich auf. Nitrit-Spitze kommt meist in Woche 2, noch keine Tiere.':d<21?'Nitrit jetzt regelmäßig messen. Erst wenn es bei 0 bleibt, können Garnelen einziehen.':'Wenn Nitrit stabil bei 0 ist: Garnelen zuerst, Fische gestaffelt einsetzen.'}
+  else{$('dayc').textContent='–';$('daytxt').textContent='Trag ein, wann du Wasser eingefüllt hast. Ab dann zählt die App die Tage.'}
+  const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?1:-1);
+  $('lastv').innerHTML=Object.entries(PARAMS).map(([k,p])=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);const v=w?w[k]:null;
+    return `<div class="${judge(k,v)}"><span class="mut">${p.l}</span><b>${v==null?'–':esc(String(v).replace('.',','))+(p.u?' <small class="mut">'+p.u+'</small>':'')}</b><span class="mut">${w?fmtD(w.date):'noch nicht gemessen'}</span></div>`}).join('');
+  const its=items();const spent=its.filter(i=>+i.status>=1).reduce((a,i)=>a+(+i.price||0),0),open=its.filter(i=>!+i.status).reduce((a,i)=>a+(+i.price||0),0);
+  $('budget').innerHTML=`<div><span class="mut">Ausgegeben</span><b>${eur(spent)}</b></div><div><span class="mut">Noch offen</span><b>${eur(open)}</b></div><div><span class="mut">Gesamt</span><b>${eur(spent+open)}</b></div>`;
+  document.querySelectorAll('[data-farbe]').forEach(b=>b.classList.toggle('fire',(S.meta.farbe||'schwarz')===b.dataset.farbe));
+}
+const GROUPS=[
+  {k:'becken',l:'Becken & Technik',cats:['becken','technik'],add:['technik','filter'],word:'bereit'},
+  {k:'deko',l:'Bodengrund & Hardscape',cats:['boden','stein','wurzel'],add:['stein'],word:'im Becken'},
+  {k:'pflanzen',l:'Pflanzen',cats:['pflanze'],add:['pflanze'],word:'im Becken'},
+  {k:'tiere',l:'Tiere',cats:['fisch','garnele'],add:['fisch'],word:'eingezogen'},
+  {k:'pflege',l:'Pflegemittel',test:i=>isLiq(i),add:['zubehoer','fluessig'],word:'da'},
+  {k:'tests',l:'Wassertests',test:i=>i.cat==='zubehoer'&&!isLiq(i)&&(i.form==='test'||/test|koffer|set/i.test(i.name||'')),add:['zubehoer','test'],word:'da'},
+  {k:'zub',l:'Sonstiges Zubehör',test:i=>i.cat==='zubehoer'&&!isLiq(i)&&!(i.form==='test'||/test|koffer|set/i.test(i.name||'')),add:['zubehoer','sonst'],word:'da'}
+];
+const SUBL={becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Steine',wurzel:'Wurzeln',fisch:'Fische',garnele:'Garnelen'};
+let invF='alle',zu={};try{zu=JSON.parse(localStorage.getItem('becken85-zu')||'{}')}catch(e){}
+const inGroup=(g,i)=>g.cats?g.cats.includes(i.cat):g.test(i);
+const lowStock=i=>{const r=restOf(i);return r!=null&&r/+i.vol<.25};
+function itRow(i){
+  const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));
+  const meta=[cd.forms&&i.form&&cd.forms[i.form]&&i.cat!=='zubehoer'?cd.forms[i.form]:'',i.src==='uebernommen'?'übernommen':i.src==='gebraucht'?'gebraucht':'',+i.status===2&&i.since?'seit '+fmtD(i.since):'',i.note||''].filter(Boolean).map(esc).join(' · ');
+  const eh=expHtml(i);
+  const qty=['fisch','garnele'].includes(i.cat)||+i.qty>1?`<span class="badge">${esc(i.qty||1)}×</span>`:'';
+  const fill=f==null?(isLiq(i)||isReag(i)?'<small>Inhalt noch nicht eingetragen</small>':''):`<small>${isReag(i)?'noch '+num(r)+' von '+num(+i.vol)+' Messungen':num(r)+' von '+num(+i.vol)+' ml'}</small><div class="mfill"><i style="width:${f*100}%;background:${f<.25?'#d33':f<.45?'#e0a21b':'#3f9a4a'}"></i></div>`;
+  return `<div class="it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}"><span class="c" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:cd.col)}"></span><span><b>${qty}${esc(i.name)}</b>${meta||i.price?`<small>${meta}${i.price?`<span class="pm">${meta?' · ':''}${eur(i.price)}</span>`:''}</small>`:''}${eh?`<small>${eh}</small>`:''}${fill}</span><span class="price">${i.price?eur(i.price):''}</span><button class="chip s${+i.status||0}" data-st="${esc(i.id)}">${esc(stLabel(i.cat,+i.status||0))}</button></div>`;
+}
+function renderInv(){
+  const all=items();
+  if(!all.length){$('invlist').innerHTML='<div id="empty" class="mut">Noch nichts eingetragen. Leg mit „+ Neu“ los, oder setz oben im Becken direkt Steine, Wurzeln und Pflanzen.</div>';return}
+  const q=($('invq').value||'').trim().toLowerCase();
+  const pass=i=>(!q||((i.name||'')+' '+(i.note||'')).toLowerCase().includes(q))&&(invF==='alle'||invF==='offen'&&!+i.status||invF==='da'&&+i.status>=1||invF==='knapp'&&lowStock(i)||invF==='ablauf'&&['ab','bald'].includes(expState(i)));
+  const html=GROUPS.map(g=>{
+    const its=all.filter(i=>inGroup(g,i));if(!its.length&&!['becken','deko','pflanzen','tiere','pflege'].includes(g.k))return'';
+    const vis=its.filter(pass);if((q||invF!=='alle')&&!vis.length)return'';
+    const done=its.filter(i=>g.k==='becken'||['pflege','tests','zub'].includes(g.k)?+i.status>=1:+i.status===2).length;
+    const cost=its.reduce((a,i)=>a+(+i.price||0),0);
+    const sorted=vis.slice().sort((a,b)=>(g.cats?g.cats.indexOf(a.cat)-g.cats.indexOf(b.cat):(isReag(a)?1:0)-(isReag(b)?1:0))||(+b.status||0)-(+a.status||0)||(a.name||'').localeCompare(b.name||''));
+    let body='',lastCat=null;
+    sorted.forEach(i=>{if(g.cats&&g.cats.length>1&&i.cat!==lastCat){body+=`<div class="sub">${esc(SUBL[i.cat]||CATS[i.cat].l)}</div>`;lastCat=i.cat}body+=itRow(i)});
+    if(!its.length)body='<p class="mut" style="margin:4px 6px 8px">Noch nichts eingetragen.</p>';
+    const closed=zu[g.k]&&!q&&invF==='alle';
+    const lowN=['pflege','tests'].includes(g.k)?its.filter(lowStock).length:0,expN=its.filter(i=>expState(i)==='ab').length;
+    return `<section class="grp${closed?' zu':''}"><div class="gh"><button type="button" class="gt" data-tg="${g.k}" aria-expanded="${!closed}"><b>${g.l}</b><small>${its.length?`${done} von ${its.length} ${g.word}`:'leer'}${lowN?` · <span style="color:#d33">${lowN} fast leer</span>`:''}${expN?` · <span style="color:#d33">${expN} abgelaufen</span>`:''}</small>${its.length?`<span class="gbar"><i style="width:${its.length?done/its.length*100:0}%"></i></span>`:''}</button><span class="gsum">${cost?eur(cost):''}</span><button type="button" class="gadd" data-gadd="${g.k}" aria-label="${g.l}: neuen Eintrag anlegen">+</button></div><div class="gb">${body}</div></section>`}).join('');
+  $('invlist').innerHTML=html||'<div id="empty" class="mut">Nichts gefunden.</div>';
+}
+let ptab='no2';
+function renderWer(){
+  $('ptabs').innerHTML=Object.entries(PARAMS).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="${k===ptab}">${p.l}</button>`).join('');
+  const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?1:-1);
+  $('wtab').innerHTML='<thead><tr><th>Datum</th>'+Object.values(PARAMS).map(p=>`<th>${p.l==='Temperatur'?'°C':p.l}</th>`).join('')+'<th></th></tr></thead><tbody>'+
+   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen">×</button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
+  drawChart();
+}
+function drawChart(){
+  const svg=$('chart'),W=svg.clientWidth||380,H=220,p=PARAMS[ptab];
+  const pts=Object.values(S.werte).filter(w=>w[ptab]!==''&&w[ptab]!=null).map(w=>({d:w.date,v:+w[ptab]})).sort((a,b)=>a.d<b.d?-1:1);
+  $('rng').textContent=`Richtwert für Feuersalmler und Neocaridina: ${String(p.ok[0]).replace('.',',')}–${String(p.ok[1]).replace('.',',')} ${p.u}`;
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Noch keine Werte für ${p.l}</text>`;return}
+  const L=42,R=12,T=12,B=28;
+  let lo=Math.min(p.ok[0],...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
+  const t0=pd(pts[0].d).getTime(),t1=Math.max(pd(pts[pts.length-1].d).getTime(),t0+864e5);
+  const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const fmt=v=>(Math.abs(v)<1?v.toFixed(2):v.toFixed(1)).replace('.',',');
+  let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" fill="#3f9a4a" opacity=".13"/>`;
+  [lo,(lo+hi)/2,hi].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
+  if(pts.length>1)s+=`<polyline fill="none" stroke="#ff5a2a" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
+  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#3f9a4a',wa:'#e0a21b',ba:'#d33'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"><title>${fmtD(x.d)}: ${fmt(x.v)} ${p.u}</title></circle>`).join('');
+  s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[0].d)}</text>`;
+  if(pts.length>1)s+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[pts.length-1].d)}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+function pflText(p){const it=S.items[p.item];let t=[];if(p.type==='wasserwechsel'&&+p.liters>0)t.push(`${num(+p.liters)} L gewechselt (${Math.round(+p.liters/volL()*100)} %)`);if(+p.ml>0)t.push(`${num(+p.ml)} ml ${it?it.name:'Mittel'}`);if(p.note)t.push(p.note);return t.join(' · ')}
+let pflType='wasserwechsel';
+function renderPfl(){
+  const dl=dueList();
+  $('due').innerHTML=!S.meta.einfahrStart&&!Object.keys(S.pflege).length?'<p class="mut" style="margin:0">Die Erinnerungen laufen los, sobald Wasser im Becken ist. Trag dazu in der Übersicht das Einfülldatum ein.</p>':
+    dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span><span class="mut">${d.last?' · zuletzt '+fmtD(d.last):''} · alle ${d.iv} Tage</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join('');
+  if(document.activeElement!==$('pf_type')&&!$('pf_type').options.length)$('pf_type').innerHTML=Object.entries(TASKS).map(([k,t])=>`<option value="${k}">${t.l}</option>`).join('');
+  $('pf_type').value=pflType;
+  const liq=items().filter(isLiq),reag=items().filter(i=>isReag(i));
+  const cur=$('pf_item').value;$('pf_item').innerHTML='<option value="">– keins –</option>'+liq.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${restOf(i)!=null?' ('+num(restOf(i))+' ml)':''}</option>`).join('');
+  if(cur&&S.items[cur])$('pf_item').value=cur;
+  pflForm(false);
+  $('stock').innerHTML=(liq.length?liq.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),dose=doseFor(i,volL()),uses=r!=null&&dose?Math.floor(r/dose):null;
+    return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Inhalt eintragen':num(r)+' / '+num(+i.vol)+' ml'}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}<div class="mut">${uses!=null?'reicht noch für ca. '+uses+'× ('+num(dose)+' ml je Dosis)':i.doseMl?'':'Dosierung im Inventar eintragen'}</div>${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}<div><button type="button" data-voll="${esc(i.id)}">Neue Flasche</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'<p class="mut" style="margin:0">Noch keine Flüssigkeiten. Leg Dünger und Wasseraufbereiter im Inventar als Zubehör mit Art „Flüssigkeit“ an.</p>')+
+    (reag.length?'<div class="sub" style="margin-top:14px">Wassertests</div>'+reag.map(i=>{const r=restOf(i),f=r==null?null:Math.max(0,Math.min(1,r/+i.vol));return `<div class="stk"><div class="top"><b>${esc(i.name)}</b><span class="mut">${r==null?'Anzahl eintragen':'noch '+num(r)+' von '+num(+i.vol)}</span></div>${f==null?'':`<div class="fill"><i style="width:${f*100}%;background:${f<.2?'#d33':f<.4?'#e0a21b':'#3f9a4a'}"></i></div>`}${expHtml(i)?`<div class="mut" style="font-size:13px">${expHtml(i)}</div>`:''}<div><button type="button" data-voll="${esc(i.id)}">Nachgefüllt</button> · <button type="button" data-edit="${esc(i.id)}">Bearbeiten</button></div></div>`}).join(''):'');
+  const ps=Object.entries(S.pflege).map(([id,v])=>({id,...v})).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
+  $('plist').innerHTML=ps.length?ps.slice(0,40).map(p=>`<div class="ent"><div class="d">${fmtD(p.date)}</div><div><span class="kind">${esc((TASKS[p.type]||TASKS.sonst).l)}</span> <button class="x" data-pdel="${esc(p.id)}" aria-label="Eintrag löschen">×</button><p>${esc(pflText(p))}</p></div></div>`).join(''):'<p class="mut" style="margin:0">Noch nichts eingetragen.</p>';
+  if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=Object.entries(TASKS).filter(([k])=>k!=='sonst').map(([k,t])=>`<label class="ivr"><span>${t.l}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${ivOf(k)}" aria-label="${t.l} alle wie viele Tage"></label>`).join('');
+  if(document.activeElement!==$('pf_vol'))$('pf_vol').value=volL();
+}
+function pflForm(pick){
+  const t=TASKS[$('pf_type').value]||TASKS.sonst,k=$('pf_type').value;
+  $('pf_ww').style.display=k==='wasserwechsel'?'grid':'none';$('pf_prod').style.display=t.prod?'grid':'none';
+  if(pick){const m=items().filter(isLiq).find(i=>t.rx&&t.rx.test(i.name||''));$('pf_item').value=m?m.id:''}
+  const it=S.items[$('pf_item').value],L=k==='wasserwechsel'?+$('pf_l').value||0:volL();
+  $('pf_pct').textContent=k==='wasserwechsel'&&L?`= ${Math.round(L/volL()*100)} % von ${volL()} L`:'';
+  const sug=doseFor(it,L);
+  if(pick&&t.prod)$('pf_ml').value=sug;
+  const r=restOf(it);
+  $('pf_hint').textContent=!t.prod||!it?'':(sug?`Empfohlen für ${num(L)} L: ${num(sug)} ml. `:'')+(r!=null?`Wird von ${num(r)} ml abgezogen.`:'Für diese Flasche ist kein Inhalt eingetragen, es wird nichts abgezogen.');
+}
+function renderUebPfl(){
+  const dl=dueList().filter(d=>d.left<=2).slice(0,4);
+  const low=items().filter(i=>isLiq(i)||isReag(i)).filter(i=>{const r=restOf(i);return r!=null&&r/+i.vol<.2});
+  const exp=items().filter(i=>+i.status>=1&&['ab','bald'].includes(expState(i))).sort((a,b)=>expDays(a)-expDays(b));
+  $('uebpfl').innerHTML=(dl.length&&(S.meta.einfahrStart||Object.keys(S.pflege).length)?dl.map(d=>{const [c,t]=dueTxt(d);return `<div class="due"><span><b>${esc(d.l)}</b><span class="${c}">${t}</span></span><button type="button" data-do="${d.k}">Erledigt</button></div>`}).join(''):'<p class="mut" style="margin:0">Gerade ist nichts fällig.</p>')+
+   low.map(i=>`<p style="margin:8px 0 0;color:#d33;font-weight:700">Bald leer: ${esc(i.name)} (${num(restOf(i))} ${unitOf(i)})</p>`).join('')+
+   exp.map(i=>`<p style="margin:8px 0 0"><b>${esc(i.name)}:</b> ${expHtml(i)}</p>`).join('');
+}
+function renderTag(){
+  const ls=Object.entries(S.log).map(([id,v])=>({id,...v})).concat(Object.entries(S.pflege).map(([id,v])=>({id,pf:1,date:v.date,created:v.created,kind:(TASKS[v.type]||TASKS.sonst).l,text:pflText(v)}))).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
+  $('loglist').innerHTML='<h3>Verlauf</h3>'+(ls.length?ls.map(l=>{const ein=S.meta.einfahrStart;const d=ein?dayDiff(ein,l.date):null;
+    return `<div class="ent"><div class="d">${fmtD(l.date)}${d!=null&&d>=0?`<small>Tag ${d}</small>`:''}</div><div><span class="kind">${esc(l.kind)}</span> <button class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">×</button><p>${esc(l.text)}</p>${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div></div>`}).join(''):'<p class="mut">Noch keine Einträge. Halte hier fest, was du am Becken machst.</p>');
+}
+let rq=0;
+function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;$('bar').firstElementChild.style.width=progress()+'%';$('pct').textContent=progress()+' %';renderUeb();renderUebPfl();renderInv();renderPfl();renderWer();renderTag();sync3D();photoUrls().catch(()=>{})})}
+
+/* ---------- Ereignisse rechts ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));if(b.dataset.t==='wer')drawChart()});
+$('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const i=S.items[st.dataset.st],ns=((+i.status||0)+1)%3;put('items',st.dataset.st,{...i,status:ns,since:ns===2?(i.since||today()):''});return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
+$('newItem').onclick=()=>openEd(null,'pflanze');
+$('invq').addEventListener('input',renderInv);
+$('invf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;invF=b.dataset.f;document.querySelectorAll('#invf button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInv()});
+$('invlist').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){zu[t.dataset.tg]=!zu[t.dataset.tg];try{localStorage.setItem('becken85-zu',JSON.stringify(zu))}catch(err){}renderInv();return}
+  const a=e.target.closest('[data-gadd]');if(a){const g=GROUPS.find(x=>x.k===a.dataset.gadd);openEd(null,g.add[0],g.add[1])}},true);
+$('einfahr').addEventListener('change',e=>putMeta({einfahrStart:e.target.value||null}));
+$('einfahrClr').onclick=()=>putMeta({einfahrStart:null});
+document.querySelectorAll('[data-farbe]').forEach(b=>b.onclick=()=>putMeta({farbe:b.dataset.farbe}));
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){ptab=b.dataset.p;renderWer()}});
+$('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const w=S.werte[b.dataset.wdel];if(w&&w.used)Object.entries(w.used).forEach(([id,n])=>{const it=S.items[id];if(it&&restOf(it)!=null)put('items',id,{...it,rest:Math.min(+it.vol,restOf(it)+(+n||0))})});del('werte',b.dataset.wdel)});
+$('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b)del('log',b.dataset.ldel)});
+$('w_date').value=today();$('l_date').value=today();$('pf_date').value=today();
+function goTab(t){document.querySelector(`#tabs [data-t=${t}]`).click()}
+function startDo(k){if(k==='messen'){goTab('wer');$('w_no2').focus();return}goTab('pfl');pflType=k;$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?Math.round(volL()*.3):'';pflForm(true);$('pform').scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-do]');if(d)startDo(d.dataset.do)});
+$('pf_type').addEventListener('change',()=>{pflType=$('pf_type').value;if(pflType==='wasserwechsel'&&!$('pf_l').value)$('pf_l').value=Math.round(volL()*.3);pflForm(true)});
+$('pf_item').addEventListener('change',()=>{const it=S.items[$('pf_item').value];const L=$('pf_type').value==='wasserwechsel'?+$('pf_l').value||0:volL();$('pf_ml').value=doseFor(it,L);pflForm(false)});
+$('pf_l').addEventListener('input',()=>{const it=S.items[$('pf_item').value];$('pf_ml').value=doseFor(it,+$('pf_l').value||0);pflForm(false)});
+$('pform').addEventListener('submit',e=>{e.preventDefault();const k=$('pf_type').value,t=TASKS[k];
+  const o={date:$('pf_date').value||today(),type:k,created:Date.now(),note:$('pf_note').value.trim(),liters:k==='wasserwechsel'?(+$('pf_l').value||0):'',item:t.prod?$('pf_item').value:'',ml:t.prod?(+$('pf_ml').value||0):0,deducted:0};
+  const it=S.items[o.item],r=restOf(it);
+  if(it&&o.ml>0&&r!=null){o.deducted=Math.min(r,o.ml);put('items',o.item,{...it,rest:Math.round((r-o.deducted)*10)/10})}
+  put('pflege',uid(),o);$('pf_note').value='';$('pf_date').value=today();flash(t.l+' gespeichert')});
+function delPfl(id){const p=S.pflege[id];if(!p)return;const it=S.items[p.item];if(it&&+p.deducted>0){const r=restOf(it);if(r!=null)put('items',p.item,{...it,rest:Math.min(+it.vol,Math.round((r+ +p.deducted)*10)/10)})}del('pflege',id)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b)delPfl(b.dataset.pdel);const v=e.target.closest('[data-voll]');if(v){const it=S.items[v.dataset.voll];put('items',v.dataset.voll,{...it,rest:+it.vol||''})}const ed=e.target.closest('[data-edit]');if(ed)openEd(ed.dataset.edit)});
+$('ivals').addEventListener('change',e=>{const i=e.target.closest('[data-iv]');if(!i)return;putMeta({iv:{...(S.meta.iv||{}),[i.dataset.iv]:Math.max(0,parseInt(i.value)||0)}})});
+$('pf_vol').addEventListener('change',e=>{const v=parseInt(e.target.value);if(v>0)putMeta({vol:v})});
+$('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_date').value||today(),created:Date.now()};let any=false;
+  Object.keys(PARAMS).forEach(k=>{const v=$('w_'+k).value;o[k]=v===''?'':+v;if(v!=='')any=true});
+  if(!any){flash('Mindestens einen Wert eintragen');return}
+  o.used={};const msg=[];
+  Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort((a,b)=>restOf(a)-restOf(b))[0];
+    if(t){const r=restOf(t);o.used[t.id]=1;put('items',t.id,{...S.items[t.id],rest:r-1});if(r-1<=5)msg.push(t.name+': nur noch '+(r-1));if(expState(t)==='ab')msg.push(t.name+' ist abgelaufen, Wert evtl. ungenau')}});
+  put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
+  const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const text=$('l_text').value.trim(),f=$('l_photo').files[0];if(!text&&!f)return;
+  const o={date:$('l_date').value||today(),kind:$('l_kind').value,text,created:Date.now()};
+  if(f&&sb&&me){$('l_sub').textContent='Foto wird hochgeladen …';try{o.photo=await uploadPhoto(f)}catch(err){flash('Foto konnte nicht hochgeladen werden: '+(err.message||err.code))}$('l_sub').textContent='Eintrag speichern'}
+  put('log',uid(),o);$('l_text').value='';$('l_photo').value=''});
+
+/* ---------- Editor ---------- */
+let edId=null,edBackup=null;
+$('e_cat').innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
+function fillForms(cat,val){const f=CATS[cat].forms;$('e_form_l').style.visibility=f?'visible':'hidden';$('e_form').innerHTML=f?Object.entries(f).map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'';if(f)$('e_form').value=val&&f[val]?val:Object.keys(f)[0];
+  $('e_geo').style.display=['stein','wurzel','pflanze'].includes(cat)?'grid':'none';liqVis()}
+function liqVis(){const c=$('e_cat').value,f=$('e_form').value;$('e_exp_l').style.display=c==='zubehoer'?'block':'none';$('e_param_l').style.display=c==='zubehoer'&&f==='test'?'block':'none';$('e_liq').style.display=c==='zubehoer'&&f!=='sonst'?'grid':'none';$('e_dose').style.display=c==='zubehoer'&&f==='fluessig'?'grid':'none';document.querySelectorAll('.e_u').forEach(u=>u.textContent=f==='test'?'(Tests)':'(ml)')}
+function defaults(cat){return{name:'',cat,status:0,qty:1,price:'',src:'neu',color:CATS[cat].col,size:1,rot:0,x:0,z:0,note:'',form:CATS[cat].forms?Object.keys(CATS[cat].forms)[0]:''}}
+function openEd(id,cat,form){
+  edId=id||uid();if(!id&&!pendingPos)pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};const it=id?{...S.items[id]}:{...defaults(cat||'pflanze'),...(form?{form}:{})};edBackup=id?{...S.items[id]}:null;
+  $('edh').textContent=id?'Bearbeiten':'Neu: '+({becken:'Becken',technik:'Technik',boden:'Bodengrund',stein:'Stein',wurzel:'Wurzel',pflanze:'Pflanze',fisch:'Fisch',garnele:'Garnele',zubehoer:'Zubehör'})[it.cat];
+  $('e_name').value=it.name||'';$('e_cat').value=it.cat;fillForms(it.cat,it.form);$('e_status').value=+it.status||0;$('e_src').value=it.src||'neu';
+  $('e_qty').value=it.qty||1;$('e_price').value=it.price??'';$('e_color').value=/^#[0-9a-f]{6}$/i.test(it.color)?it.color:CATS[it.cat].col;$('e_size').value=it.size||1;$('e_rot').value=it.rot||0;$('e_note').value=it.note||'';$('e_since').value=it.since||'';sinceVis();$('e_vol').value=it.vol??'';$('e_rest').value=it.rest??'';$('e_doseMl').value=it.doseMl??'';$('e_doseL').value=it.doseL??'';$('e_param').value=it.param||'';$('e_exp').value=it.exp||'';liqVis();
+  $('e_size_v').textContent=Math.round((it.size||1)*100)+' %';$('e_rot_v').textContent=(it.rot||0)+'°';
+  $('e_del').style.visibility=id?'visible':'hidden';$('ed').classList.add('on');select(edId);preview();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('e_name').focus(),30);
+}
+function edRead(){const base=S.items[edId]||defaults($('e_cat').value);return{...base,name:$('e_name').value.trim()||CATS[$('e_cat').value].l,cat:$('e_cat').value,form:$('e_form').value||'',status:+$('e_status').value,src:$('e_src').value,qty:Math.max(1,parseInt($('e_qty').value)||1),price:$('e_price').value===''?'':+$('e_price').value,color:$('e_color').value,size:+$('e_size').value,rot:+$('e_rot').value,note:$('e_note').value.trim(),since:+$('e_status').value===2?($('e_since').value||today()):'',...liqRead()}}
+function sinceVis(){$('e_since_l').style.display=$('e_status').value==='2'?'block':'none'}
+$('e_status').addEventListener('change',()=>{if($('e_status').value==='2'&&!$('e_since').value)$('e_since').value=today();sinceVis()});
+function liqRead(){const n=i=>$(i).value===''?'':+$(i).value;let vol=n('e_vol'),rest=n('e_rest');if(vol!==''&&rest!==''&&rest>vol)rest=vol;return{vol,rest,doseMl:n('e_doseMl'),doseL:n('e_doseL'),exp:$('e_cat').value==='zubehoer'?$('e_exp').value:'',param:$('e_form').value==='test'?$('e_param').value:''}}
+$('e_param').innerHTML+=Object.entries(PARAMS).filter(([k])=>k!=='temp').map(([k,p])=>`<option value="${k}">${p.l}</option>`).join('');
+function preview(){const it=edRead();previewItem=it;sync3D()}
+$('e_cat').onchange=()=>{const c=$('e_cat').value;fillForms(c);$('e_color').value=CATS[c].col;preview()};
+['e_form','e_color','e_status','e_qty','e_vol','e_rest'].forEach(i=>$(i).addEventListener('input',preview));$('e_form').addEventListener('change',liqVis);
+$('e_size').oninput=()=>{$('e_size_v').textContent=Math.round($('e_size').value*100)+' %';preview()};
+$('e_rot').oninput=()=>{$('e_rot_v').textContent=$('e_rot').value+'°';preview()};
+function closeEd(){$('ed').classList.remove('on');previewItem=null;edId=null;sync3D()}
+$('edc').addEventListener('submit',e=>{e.preventDefault();const it=edRead();if(!S.items[edId]&&['stein','wurzel','pflanze'].includes(it.cat)&&pendingPos){it.x=pendingPos.x;it.z=pendingPos.z}put('items',edId,it);pendingPos=null;closeEd()});
+$('e_cancel').onclick=()=>{pendingPos=null;closeEd()};
+$('e_del').onclick=()=>{const id=edId;closeEd();select(null);del('items',id)};
+$('ed').addEventListener('pointerdown',e=>{if(e.target===$('ed')){pendingPos=null;closeEd()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ed').classList.contains('on')){pendingPos=null;closeEd()}});
+let pendingPos=null,previewItem=null;
+
+/* ---------- 3D ---------- */
+let scene,cam,ren,ctl,ray,tankG,lidG,waterM,sandG,selRing,ledMats=[],sunL,bubbles=[];
+const groups={};let pick=[];
+const TX=24.4,TZ=17.4;
+const sandY=z=>3+(TZ-z)/(2*TZ)*4.5;
+function rng(seed){let h=1779033703;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function mat(color,o={}){return new THREE.MeshStandardMaterial({color,roughness:o.r??.85,metalness:o.m??0,flatShading:!!o.flat,transparent:!!o.ghost||!!o.t,opacity:o.ghost?.28:(o.op??1),depthWrite:!o.ghost,side:o.side||THREE.FrontSide,emissive:o.em||0x000000,emissiveIntensity:o.ei??1})}
+
+function init3D(){
+  const cv=$('cv');
+  ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setClearColor(0x000000,0);
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1d24,180,420);
+  cam=new THREE.PerspectiveCamera(34,1,1,1000);
+  ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=45;ctl.maxDistance=260;ctl.maxPolarAngle=Math.PI*.52;ctl.target.set(0,19,0);
+  ray=new THREE.Raycaster();
+  scene.add(new THREE.HemisphereLight(0xcfe8ee,0x1a2a2e,.45));
+  const room=new THREE.DirectionalLight(0xffffff,.35);room.position.set(-60,80,120);scene.add(room);
+  sunL=new THREE.DirectionalLight(0xfff6e8,1.1);sunL.position.set(4,70,6);sunL.target.position.set(0,0,0);scene.add(sunL.target);
+  sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);Object.assign(sunL.shadow.camera,{left:-30,right:30,top:25,bottom:-25,near:20,far:90});sunL.shadow.bias=-.0015;scene.add(sunL);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(260,48),mat(0x0f2a32,{r:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-96;scene.add(fl);
+  buildTank();
+  selRing=new THREE.Mesh(new THREE.RingGeometry(5,5.8,40),new THREE.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:.9,depthWrite:false}));selRing.rotation.x=-Math.PI/2;selRing.visible=false;scene.add(selRing);
+  const ro=new ResizeObserver(resize);ro.observe($('stage'));resize();
+  setView('front',true);
+  hookPointer();
+  $('loadmsg').remove();
+  requestAnimationFrame(loop);
+}
+function resize(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();ctl.maxDistance=260*Math.max(1,1.08/cam.aspect);const c=Math.round(Math.min(2.2,Math.max(1,1.08/cam.aspect))*10);if(aspCls!==null&&c!==aspCls&&!camAnim)setView(curView,true);aspCls=c}
+const VIEWS={front:{p:[0,24,118],t:[0,19,0]},schraeg:{p:[78,58,92],t:[0,19,0]},oben:{p:[0,140,1],t:[0,8,0]},schrank:{p:[0,-34,150],t:[0,-52,0]}};
+let camAnim=null;
+let curView='front',aspCls=null;
+function setView(v,instant){curView=v;const tg=VIEWS[v].t,f=Math.min(2.2,Math.max(1,1.08/(cam.aspect||1))),p=VIEWS[v].p.map((x,i)=>tg[i]+(x-tg[i])*f);document.querySelectorAll('#views [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v==='oben'&&!lidOff)toggleLid(true);
+  if(instant){cam.position.set(...p);ctl.target.set(...tg);ctl.update();return}
+  camAnim={from:cam.position.clone(),to:new THREE.Vector3(...p),tf:ctl.target.clone(),tt:new THREE.Vector3(...tg),t:0}}
+let doorOpen=false,doorAng=0,shelfG=null,shelfSig=null,cabLight=null;
+function toggleCab(open){doorOpen=open??!doorOpen;$('cabbtn').setAttribute('aria-pressed',doorOpen);$('tip').style.display='none';$('shelf').hidden=!doorOpen;$('stage').classList.toggle('cabon',doorOpen);setView(doorOpen?'schrank':'front')}
+let lidOff=false;
+function toggleLid(off){lidOff=off??!lidOff;if(lidG)lidG.visible=!lidOff;$('lidbtn').setAttribute('aria-pressed',lidOff)}
+
+function buildTank(){
+  if(tankG){scene.remove(tankG);tankG.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+  tankG=new THREE.Group();scene.add(tankG);
+  const white=(S.meta.farbe||'schwarz')==='weiss',fc=white?0xf1f1ee:0x1c1e21;
+  // Unterschrank
+  const cm=mat(fc,{r:.55}),inm=mat(white?0xe4e2dc:0x2c2f33,{r:.8});
+  const P=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;tankG.add(b);return b};
+  P(50,1.6,36,0,-1.1,0,cm);P(50,1.6,36,0,-94.1,0,inm);P(1.6,94.4,36,-24.2,-47.6,0,cm);P(1.6,94.4,36,24.2,-47.6,0,cm);P(47,92,1.2,0,-47.6,-17.4,inm);P(46.8,1.2,33,0,-47.6,-.6,inm);
+  const doors=[-1,1].map(sd=>{const pv=new THREE.Group();pv.position.set(sd*25,-47.6,18);const d=new THREE.Mesh(new THREE.BoxGeometry(24.8,93.4,1.6),cm);d.position.set(-sd*12.45,0,-.8);pv.add(d);pv.userData.id='__door';tankG.add(pv);return pv});
+  tankG.userData.doors=doors;
+  if(!cabLight){cabLight=new THREE.PointLight(0xfff4e0,0,90,1.5);cabLight.position.set(0,-25,8);scene.add(cabLight)}
+  [-21,21].forEach(x=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,1.2,16),mat(0xb8bcc0,{r:.3,m:.8}));f.position.set(x,-95.2,14);tankG.add(f)});
+  // Glas
+  const gm=new THREE.MeshStandardMaterial({color:0xd8f0f4,transparent:true,opacity:.07,roughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
+  const box=new THREE.BoxGeometry(50,42,36);box.translate(0,21,0);
+  const glass=new THREE.Mesh(box,gm);glass.renderOrder=5;tankG.add(glass);
+  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(box),new THREE.LineBasicMaterial({color:0xbfe2e6,transparent:true,opacity:.55}));tankG.add(edges);
+  const bottom=new THREE.Mesh(new THREE.BoxGeometry(50,.6,36),mat(0x22343a,{r:.4}));bottom.position.y=-.3;tankG.add(bottom);
+  // Blenden (Bodengrund- und Wasserlinie)
+  const strip=mat(fc,{r:.5});
+  [[50,4.5,.3,0,2.25,18.15],[50,3.2,.3,0,40.4,18.15],[.3,4.5,36,-25.15,2.25,0],[.3,4.5,36,25.15,2.25,0],[.3,3.2,36,-25.15,40.4,0],[.3,3.2,36,25.15,40.4,0]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],a[2]),strip);m.position.set(a[3],a[4],a[5]);tankG.add(m)});
+  // Wasser
+  waterM=new THREE.Mesh(new THREE.BoxGeometry(49.2,38.5,35.2),new THREE.MeshStandardMaterial({color:0x4fb8cc,transparent:true,opacity:.14,roughness:.1,depthWrite:false}));waterM.position.y=19.6;waterM.renderOrder=4;tankG.add(waterM);
+  // Deckel mit LEDs
+  lidG=new THREE.Group();tankG.add(lidG);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(50.6,3,36.6),mat(fc,{r:.35,t:true,op:.92}));lid.position.y=43.6;lidG.add(lid);
+  ledMats=[];[-6,6].forEach(z=>{const lm=new THREE.MeshStandardMaterial({color:0x333333,emissive:0xffffff,emissiveIntensity:0});ledMats.push(lm);const l=new THREE.Mesh(new THREE.BoxGeometry(40,.6,2.4),lm);l.position.set(0,41.9,z);lidG.add(l)});
+  lidG.visible=!lidOff;
+  // Filter (BioPlus Thermo, Eckfilter hinten links)
+  const fg=new THREE.Group();fg.name='filter';
+  const fb=new THREE.Mesh(new THREE.BoxGeometry(7,30,7),mat(0x2b3033,{r:.6}));fb.position.set(-20.5,22,-14);fg.add(fb);
+  const out=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,4,12),mat(0x2b3033));out.rotation.x=Math.PI/2;out.position.set(-20.5,35,-10);fg.add(out);
+  tankG.add(fg);tankG.userData.filter=fg;
+  // Bläschen
+  bubbles=[];for(let i=0;i<14;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.22+Math.random()*.2,8,6),new THREE.MeshBasicMaterial({color:0xe8fbff,transparent:true,opacity:.6}));b.userData.p=Math.random();tankG.add(b);bubbles.push(b)}
+  // Sand-Platzhalter (blanker Boden)
+  tankG.userData.fc=fc;
+}
+
+/* Objekt-Erzeuger */
+function mkSand(it,ghost){
+  const g=new THREE.Group(),m=mat(it.color||'#e8dcc0',{r:1,ghost});
+  const top=new THREE.PlaneGeometry(49.2,35.2,36,26);top.rotateX(-Math.PI/2);const r=rng(it.id||'s'),p=top.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,sandY(z)+Math.sin(x*.6+r()*2)*Math.cos(z*.8)*.18+(r()-.5)*.12)}top.computeVertexNormals();
+  const tm=new THREE.Mesh(top,m);tm.receiveShadow=true;g.add(tm);
+  const front=new THREE.Mesh(new THREE.PlaneGeometry(49.2,sandY(17.6)),m);front.position.set(0,sandY(17.6)/2,17.6);g.add(front);
+  const sh=new THREE.Shape();sh.moveTo(-17.6,0);sh.lineTo(17.6,0);sh.lineTo(17.6,sandY(17.6));sh.lineTo(-17.6,sandY(-17.6));
+  const sm=m.clone();sm.side=THREE.DoubleSide;[-24.6,24.6].forEach(x=>{const s=new THREE.Mesh(new THREE.ShapeGeometry(sh),sm);s.rotation.y=-Math.PI/2;s.position.x=x;g.add(s)});
+  return g;
+}
+function mkStone(it,ghost){
+  const r=rng(it.id),geo=new THREE.IcosahedronGeometry(4,1),p=geo.attributes.position,v=new THREE.Vector3();
+  const sx=.9+r()*.6,sy=.7+r()*.9,sz=.7+r()*.5;
+  const nk={};for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const key=v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2);const n=nk[key]??(nk[key]=.78+r()*.4);v.multiplyScalar(n);v.x*=sx;v.y*=sy;v.z*=sz;if(v.y<-1)v.y=-1-(v.y+1)*.25;p.setXYZ(i,v.x,v.y,v.z)}
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,mat(it.color||'#3b3331',{r:1,flat:true,ghost}));m.castShadow=!ghost;m.receiveShadow=true;m.position.y=2.2*sy;
+  const g=new THREE.Group();g.add(m);
+  // Poren der Lava
+  const pm=new THREE.MeshBasicMaterial({color:0x140f0e,transparent:ghost,opacity:ghost?.3:1});
+  for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.CircleGeometry(.18+r()*.25,6),pm);const a=r()*Math.PI*2,b=r()*.9;d.position.set(Math.cos(a)*3.6*sx*.9,2.2*sy+(b-.2)*3*sy,Math.sin(a)*3.3*sz*.9);d.lookAt(d.position.clone().multiplyScalar(2));g.add(d)}
+  return g;
+}
+function mkWood(it,ghost){
+  const r=rng(it.id),g=new THREE.Group(),m=mat(it.color||'#6b4a2f',{r:.95,flat:true,ghost});
+  const branch=(from,dir,len,rad,depth)=>{const to=from.clone().add(dir.clone().multiplyScalar(len));const c=new THREE.Mesh(new THREE.CylinderGeometry(rad*.55,rad,len,7,1),m);c.position.copy(from).add(to).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());c.castShadow=!ghost;g.add(c);
+    const k=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,6,5),m);k.position.copy(to);g.add(k);
+    if(depth>0)for(let i=0;i<2;i++){const nd=dir.clone().add(new THREE.Vector3((r()-.5)*1.4,.3+r()*.5,(r()-.5)*1)).normalize();branch(to,nd,len*(.55+r()*.2),rad*.6,depth-1)}};
+  branch(new THREE.Vector3(-6,1,0),new THREE.Vector3(1,.35,(r()-.5)*.4).normalize(),10,1.3,2);
+  branch(new THREE.Vector3(-4,1,1),new THREE.Vector3(.6,1,.1).normalize(),9,1,2);
+  return g;
+}
+function mkPlant(it,ghost){
+  const r=rng(it.id),g=new THREE.Group(),col=new THREE.Color(it.color||'#4f9e3a'),form=it.form||'stengel';
+  const lm=mat(col,{r:.7,ghost,side:THREE.DoubleSide}),dummy=new THREE.Object3D();
+  if(form==='stengel'){
+    const stems=9,per=13,leaf=new THREE.PlaneGeometry(.55,1.9);leaf.translate(0,.95,0);
+    const im=new THREE.InstancedMesh(leaf,lm,stems*per*2);let n=0;
+    const sm=mat(col.clone().multiplyScalar(.7),{ghost});
+    for(let s=0;s<stems;s++){const ox=(r()-.5)*5,oz=(r()-.5)*4,h=18+r()*12,lean=(r()-.5)*.25;
+      const st=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,h,4),sm);st.position.set(ox+lean*h/2,h/2,oz);st.rotation.z=-lean;g.add(st);
+      for(let k=0;k<per;k++){const y=2+k/per*(h-2),x=ox+lean*y;for(let j=0;j<2;j++){dummy.position.set(x,y,oz);dummy.rotation.set(0,k*1.3+j*Math.PI,1.1+r()*.3);dummy.scale.setScalar(.6+k/per*.6);dummy.updateMatrix();im.setMatrixAt(n++,dummy.matrix)}}}
+    im.castShadow=!ghost;g.add(im);
+  }else if(form==='busch'){
+    const leaf=new THREE.PlaneGeometry(1.6,12,1,4);const p=leaf.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+6;p.setY(i,y);p.setZ(i,-(y*y)*.025);p.setX(i,p.getX(i)*Math.sin(Math.min(1,y/12)*Math.PI)*1.3)}leaf.computeVertexNormals();
+    const cnt=22,im=new THREE.InstancedMesh(leaf,lm,cnt);
+    for(let k=0;k<cnt;k++){dummy.position.set((r()-.5)*1.5,0,(r()-.5)*1.5);dummy.rotation.set(0,r()*Math.PI*2,0);dummy.rotateX(-.15-r()*.5);dummy.scale.setScalar(.6+r()*.6);dummy.updateMatrix();im.setMatrixAt(k,dummy.matrix)}
+    im.castShadow=!ghost;g.add(im);
+  }else{
+    const blade=new THREE.PlaneGeometry(.25,1.6);blade.translate(0,.8,0);const cnt=420,im=new THREE.InstancedMesh(blade,lm,cnt);
+    for(let k=0;k<cnt;k++){const a=r()*Math.PI*2,d=Math.sqrt(r())*7;dummy.position.set(Math.cos(a)*d,0,Math.sin(a)*d*.75);dummy.rotation.set((r()-.5)*.5,r()*Math.PI,(r()-.5)*.5);dummy.scale.setScalar(.6+r()*.7);dummy.updateMatrix();im.setMatrixAt(k,dummy.matrix)}
+    g.add(im);g.userData.carpet=true;
+  }
+  return g;
+}
+const fishGeo=(()=>{const b=new THREE.SphereGeometry(1,12,8);b.scale(.32,.55,1.5);const t=new THREE.ConeGeometry(.55,1.1,4);t.rotateX(-Math.PI/2);t.scale(.25,1,1);t.translate(0,0,-1.8);return[b,t]})();
+function mkFish(it,ghost){
+  const g=new THREE.Group(),r=rng(it.id),n=Math.min(40,Math.max(1,+it.qty||1)),col=new THREE.Color(it.color||'#ff4a1c');
+  const bm=mat(col,{r:.4,ghost,em:col,ei:.18}),tm=mat(col.clone().multiplyScalar(.8),{r:.5,ghost,side:THREE.DoubleSide});
+  g.userData.fish=[];
+  for(let i=0;i<n;i++){const f=new THREE.Group();f.add(new THREE.Mesh(fishGeo[0],bm));const t=new THREE.Mesh(fishGeo[1],tm);f.add(t);f.scale.setScalar(.9+r()*.25);g.add(f);
+    g.userData.fish.push({f,t,ox:(r()-.5)*12,oy:(r()-.5)*7,oz:(r()-.5)*9,ph:r()*6.28,sp:.85+r()*.3})}
+  g.userData.swim=true;g.userData.seed=r()*100;
+  return g;
+}
+function mkShrimp(it,ghost){
+  const g=new THREE.Group(),r=rng(it.id),n=Math.min(40,Math.max(1,+it.qty||1)),col=new THREE.Color(it.color||'#2f6bff');
+  const m=mat(col,{r:.35,ghost,em:col,ei:.15});
+  const body=new THREE.SphereGeometry(1,10,6);body.scale(.35,.35,1);
+  g.userData.shrimp=[];
+  for(let i=0;i<n;i++){const s=new THREE.Group();const b=new THREE.Mesh(body,m);s.add(b);const tail=new THREE.Mesh(new THREE.SphereGeometry(.28,6,4),m);tail.position.set(0,.15,-1);s.add(tail);
+    const ant=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.6,3),m);ant.rotation.x=1.1;ant.position.set(0,.4,1.2);s.add(ant);
+    g.add(s);g.userData.shrimp.push({s,bx:(r()-.5)*40,bz:(r()-.5)*28,ph:r()*6.28,sp:.15+r()*.15})}
+  return g;
+}
+function disposeG(g){g.traverse(o=>{if(o.geometry&&!fishGeo.includes(o.geometry))o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>m.dispose())}})}
+
+let tankColor=null,sandSig=null,sandObj=null;
+function sync3D(){
+  if(!scene)return;
+  const fc=S.meta.farbe||'schwarz';if(fc!==tankColor){tankColor=fc;buildTank()}
+  let list=items();
+  if(previewItem){list=list.filter(i=>i.id!==edId);list.push({...previewItem,id:edId,...(S.items[edId]?{x:S.items[edId].x,z:S.items[edId].z}:pendingPos||{})})}
+  const tt=S.tt,plan=S.plan&&!tt,atT=i=>+i.status===2&&(!tt||!i.since||i.since<=tt);
+  // Bodengrund
+  const sand=list.filter(i=>i.cat==='boden').sort((a,b)=>(b.status||0)-(a.status||0))[0];
+  const ssig=sand&&(plan||atT(sand))?JSON.stringify([sand.id,sand.color,atT(sand)]):'none';
+  if(ssig!==sandSig){sandSig=ssig;if(sandObj){scene.remove(sandObj);disposeG(sandObj);sandObj=null}if(sand&&ssig!=='none'){sandObj=mkSand(sand,!atT(sand));scene.add(sandObj)}}
+  // Technik
+  const tech=list.filter(i=>i.cat==='technik');
+  const on=(f)=>tech.some(i=>i.form===f&&atT(i));
+  const licht=on('licht'),filt=on('filter');
+  ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.95:.4;
+  if(tankG.userData.filter)tankG.userData.filter.visible=filt||(plan&&tech.some(i=>i.form==='filter'));
+  const wet=!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
+  bubbles.forEach(b=>b.visible=filt&&wet);
+  // Objekte
+  const seen=new Set();pick=[];
+  list.forEach(it=>{
+    if(!['stein','wurzel','pflanze','fisch','garnele'].includes(it.cat))return;
+    const placed=atT(it);if(!placed&&!plan)return;
+    seen.add(it.id);
+    const sig=JSON.stringify([it.cat,it.form,it.color,it.qty,it.size,it.rot,placed]);
+    let g=groups[it.id];
+    if(!g||g.userData.sig!==sig){if(g){scene.remove(g);disposeG(g)}
+      g=({stein:mkStone,wurzel:mkWood,pflanze:mkPlant,fisch:mkFish,garnele:mkShrimp})[it.cat](it,!placed);
+      g.userData.sig=sig;g.userData.id=it.id;g.userData.cat=it.cat;groups[it.id]=g;scene.add(g)}
+    if(['stein','wurzel','pflanze'].includes(it.cat)){
+      if(dragId!==it.id){const x=+it.x||0,z=+it.z||0;g.position.set(x,sandY(z)-.4,z)}
+      const s=+it.size||1;g.scale.setScalar(s);g.rotation.y=(+it.rot||0)*Math.PI/180;pick.push(g)}
+    else pick.push(g);
+  });
+  Object.keys(groups).forEach(id=>{if(!seen.has(id)){scene.remove(groups[id]);disposeG(groups[id]);delete groups[id]}});
+  syncShelf(list);
+  pick.push(...tankG.userData.doors);if(shelfG)pick.push(...shelfG.children);
+  placeRing();
+}
+function syncShelf(list){
+  const inv=list.filter(i=>i.cat==='zubehoer'||(+i.status===1&&!['becken','zubehoer','fisch','garnele','pflanze'].includes(i.cat)));
+  const ord=i=>i.cat!=='zubehoer'?3:isReag(i)?1:i.form==='test'?0:2;inv.sort((a,b)=>ord(a)-ord(b)||(a.name||'').localeCompare(b.name||''));
+  $('shelfl').innerHTML=inv.length?inv.map(i=>`<button data-id="${esc(i.id)}"><span class="sw" style="background:${esc(/^#[0-9a-f]{6}$/i.test(i.color)?i.color:'#9aa7ab')}"></span>${esc(i.name)}<small>${expState(i)==='ab'?'<span style="color:#ff8a8a">abgelaufen</span> · ':''}${restOf(i)!=null?num(restOf(i))+' '+unitOf(i):esc(i.cat==='zubehoer'?stLabel(i.cat,+i.status||0):CATS[i.cat].l)}</small></button>`).join(''):'<span class="mut" style="color:#8fb3b0">Leer. Zubehör und besorgte Deko oder Technik, die noch nicht im Becken ist, landen hier.</span>';
+  const sig=JSON.stringify(inv.map(i=>[i.id,i.name,i.cat,i.color,+i.status,i.form,i.vol,i.rest,i.param,expState(i)]))+(S.meta.farbe||'');
+  if(sig===shelfSig&&shelfG)return;shelfSig=sig;
+  if(shelfG){scene.remove(shelfG);disposeG(shelfG)}shelfG=new THREE.Group();scene.add(shelfG);
+  let cx=-22,lvl=0;
+  inv.forEach(it=>{const w=isReag(it)?3.3:6.5;if(cx+w>22.2){lvl++;cx=-22}if(lvl>1)return;const x=cx+w/2;cx+=w;const y=lvl?-93.3:-47,ghost=!(+it.status>=1),g=new THREE.Group();
+    const col=/^#[0-9a-f]{6}$/i.test(it.color)&&it.color!=='#9aa7ab'?it.color:null,nm=it.name||'';
+    if(isReag(it)){const r=restOf(it),f=r==null?1:Math.max(0,Math.min(1,r/(+it.vol))),h=4.6,rad=1.15;
+      const shell=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,20),new THREE.MeshStandardMaterial({color:0x6b4a36,transparent:true,opacity:ghost?.15:.4,roughness:.2,depthWrite:false}));shell.position.y=h/2;shell.renderOrder=3;g.add(shell);
+      if(f>0.005){const lq=new THREE.Mesh(new THREE.CylinderGeometry(rad*.86,rad*.86,(h-.4)*f,20),mat('#e9dcc0',{r:.3,ghost}));lq.position.y=.2+(h-.4)*f/2;g.add(lq)}
+      const lb=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.03,rad*1.03,1.6,20,1,true),mat(TCOL[it.param]||'#888',{r:.5,ghost,side:THREE.DoubleSide}));lb.position.y=h*.45;g.add(lb);
+      const nk=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,.8,14),mat('#f2f2f2',{r:.5,ghost}));nk.position.y=h+.4;g.add(nk);const cp=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,1.6,14),mat(expState(it)==='ab'?'#e03a3a':'#f7f7f5',{r:.4,ghost}));cp.position.y=h+1.6;g.add(cp);
+      if(r!=null){const mk=new THREE.Mesh(new THREE.TorusGeometry(rad*1.05,.1,6,24),new THREE.MeshBasicMaterial({color:f<.2?0xdd3333:0xffffff}));mk.rotation.x=Math.PI/2;mk.position.y=.2+(h-.4)*f;g.add(mk)}}
+    else if(it.cat==='zubehoer'&&(it.form==='test'||(!it.form&&/test|koffer|set/i.test(nm)))){const b=new THREE.Mesh(new THREE.BoxGeometry(5.6,8,4.5),mat(col||'#f0c419',{r:.5,ghost}));b.position.y=4;g.add(b);const l=new THREE.Mesh(new THREE.BoxGeometry(5.65,2.4,4.55),mat('#1d4f9c',{r:.5,ghost}));l.position.y=5.5;g.add(l)}
+    else if(isLiq(it)){const v=+it.vol||250,h=v>=1000?15:v>=500?12.5:10,rad=v>=1000?2.5:v>=500?2.2:1.9,lc=col||(/d[üu]ng|tropica|nutri/i.test(nm)?'#2e9e5b':'#2f7fd0'),r=restOf(it),f=r==null?1:Math.max(0,Math.min(1,r/(+it.vol)));
+      const shell=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,24),new THREE.MeshStandardMaterial({color:0xf4f8f8,transparent:true,opacity:ghost?.12:.28,roughness:.15,depthWrite:false}));shell.position.y=h/2;shell.renderOrder=3;g.add(shell);
+      if(f>0.005){const lq=new THREE.Mesh(new THREE.CylinderGeometry(rad*.9,rad*.9,(h-.6)*f,24),mat(lc,{r:.25,ghost,em:lc,ei:.12}));lq.position.y=.3+(h-.6)*f/2;g.add(lq)}
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(rad*.5,rad*.5,1.8,14),mat('#222',{r:.5,ghost}));c.position.y=h+.9;g.add(c);
+      const lb=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.02,rad*1.02,h*.18,24,1,true),mat('#f4f4f0',{r:.6,ghost,side:THREE.DoubleSide}));lb.position.y=h*.72;g.add(lb);
+      if(r!=null){const mk=new THREE.Mesh(new THREE.TorusGeometry(rad*1.03,.12,6,28),new THREE.MeshBasicMaterial({color:f<.2?0xdd3333:0xffffff}));mk.rotation.x=Math.PI/2;mk.position.y=.3+(h-.6)*f;g.add(mk)}}
+    else if(it.cat==='zubehoer'){const b=new THREE.Mesh(new THREE.BoxGeometry(5.6,4,5),mat(col||'#8a959a',{r:.7,ghost}));b.position.y=2;g.add(b)}
+    else if(it.cat==='boden'){const b=new THREE.Mesh(new THREE.SphereGeometry(3,14,10),mat(col||'#d9cdb0',{r:1,ghost}));b.scale.set(1,1.5,.75);b.position.y=4.2;g.add(b)}
+    else{const b=new THREE.Mesh(new THREE.BoxGeometry(5.6,5,5.6),mat('#c79a63',{r:.9,ghost}));b.position.y=2.5;g.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(5.65,1,5.65),mat(col||CATS[it.cat].col,{r:.6,ghost}));t.position.y=3.8;g.add(t)}
+    g.position.set(x,y,4);g.userData.id=it.id;g.userData.cat='schrank';g.traverse(o=>{o.castShadow=!ghost});shelfG.add(g)});
+}
+function placeRing(){const g=S.sel&&groups[S.sel];if(g&&['stein','wurzel','pflanze'].includes(g.userData.cat)){selRing.visible=true;selRing.position.set(g.position.x,sandY(g.position.z)+.25,g.position.z);selRing.scale.setScalar((g.scale.x||1)*1.1)}else selRing.visible=false}
+function select(id){S.sel=id;placeRing();document.querySelectorAll('.it').forEach(e=>e.classList.toggle('sel',e.dataset.id===id))}
+
+/* Zeiger */
+let dragId=null,downAt=null,moved=0;const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-5),hitP=new THREE.Vector3(),ndc=new THREE.Vector2();
+function setNdc(e){const r=$('cv').getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
+function hitItem(){const hs=ray.intersectObjects(pick,true);for(const h of hs){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o)return o}return null}
+function hookPointer(){
+  const cv=$('cv'),tip=$('tip');
+  cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;setNdc(e);const g=hitItem();downAt={x:e.clientX,y:e.clientY,g,th:e.pointerType==='mouse'?4:10};moved=0;tip.style.display='none';
+    if(g&&!S.tt&&['stein','wurzel','pflanze'].includes(g.userData.cat)){dragId=g.userData.id;ctl.enabled=false;cv.setPointerCapture(e.pointerId);select(dragId)}});
+  cv.addEventListener('pointermove',e=>{setNdc(e);
+    if(downAt)moved=Math.max(moved,Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y));
+    if(dragId){plane.constant=-sandY(groups[dragId].position.z);if(ray.ray.intersectPlane(plane,hitP)){const g=groups[dragId],m=3*(g.scale.x||1)*.6;const x=Math.max(-TX+m,Math.min(TX-m,hitP.x)),z=Math.max(-TZ+m,Math.min(TZ-m,hitP.z));g.position.set(x,sandY(z)-.4,z);placeRing()}cv.style.cursor='grabbing';tip.style.display='none';return}
+    if(e.pointerType!=='mouse')return;
+    const g=hitItem();if(g&&g.userData.id==='__door'){cv.style.cursor='pointer';const r=$('stage').getBoundingClientRect();tip.textContent=doorOpen?'Schrank schließen':'Schrank öffnen';tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px'}else if(g){const it=S.items[g.userData.id];cv.style.cursor=['stein','wurzel','pflanze'].includes(g.userData.cat)?'grab':'pointer';const r=$('stage').getBoundingClientRect();tip.textContent=(it?it.name+fillTxt(it):'')+(it&&+it.status!==2&&it.cat!=='zubehoer'?' · '+STL[+it.status||0]:'');tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px'}else{cv.style.cursor='';tip.style.display='none'}});
+  const up=e=>{if(!downAt)return;const g=downAt.g;
+    if(dragId){const id=dragId;dragId=null;ctl.enabled=true;const gg=groups[id],it=S.items[id];
+      if(moved>downAt.th&&it){put('items',id,{...it,x:+gg.position.x.toFixed(2),z:+gg.position.z.toFixed(2)})}else if(it)openEd(id)}
+    else if(moved<downAt.th){if(g&&g.userData.id==='__door')toggleCab();else if(g&&S.items[g.userData.id])openEd(g.userData.id);else select(null)}
+    downAt=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dragId=null;downAt=null;ctl.enabled=true;refresh()});
+  cv.addEventListener('pointerleave',()=>{tip.style.display='none'});
+}
+document.querySelectorAll('#views [data-v]').forEach(b=>b.onclick=()=>{if(doorOpen){doorOpen=false;$('cabbtn').setAttribute('aria-pressed',false);$('shelf').hidden=true;$('stage').classList.remove('cabon')}setView(b.dataset.v)});
+$('lidbtn').onclick=()=>toggleLid();
+$('cabbtn').onclick=()=>toggleCab();
+$('shelfl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openEd(b.dataset.id)});
+$('planbtn').onclick=()=>{S.plan=!S.plan;$('planbtn').setAttribute('aria-pressed',S.plan);sync3D()};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const c=b.dataset.add;const n=Object.values(S.items).filter(i=>i.cat===c).length;pendingPos={x:+((Math.random()-.5)*24).toFixed(1),z:+((Math.random()-.5)*10-3).toFixed(1)};openEd(null,c);$('e_name').value=({stein:'Lavastein',wurzel:'Wurzel',pflanze:'Pflanze'})[c]+' '+(n+1);preview()});
+
+/* Zeitreise */
+let ttDays=[];
+function ttDates(){const d=[];items().forEach(i=>i.since&&d.push(i.since));S.meta.einfahrStart&&d.push(S.meta.einfahrStart);['werte','log','pflege'].forEach(c=>Object.values(S[c]).forEach(x=>x.date&&d.push(x.date)));return d.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&x<=today()).sort()}
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtL=s=>pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+function ttOpen(on){
+  const st=$('stage');
+  if(!on){S.tt=null;$('tt').hidden=true;st.classList.remove('tton');$('ttbtn').setAttribute('aria-pressed',false);sync3D();return}
+  const ds=ttDates();const start=ds[0]||today(),n=Math.max(0,dayDiff(start,today()));
+  ttDays=Array.from({length:n+1},(_,k)=>addDays(start,k));
+  $('ttr').max=n;$('ttr').value=n;$('tt0').textContent=fmtD(start);$('tt1').textContent='heute';
+  $('tt').hidden=false;st.classList.add('tton');$('ttbtn').setAttribute('aria-pressed',true);
+  if(n===0){$('ttd').textContent='Noch keine Vergangenheit';$('tti').textContent='Sobald Dinge ein Einsetz-Datum haben oder du Messungen und Pflege einträgst, kannst du hier zurückspulen.';S.tt=today();sync3D();return}
+  ttSet(n);
+}
+function ttSet(k){
+  const d=ttDays[k]||today();S.tt=d;
+  const ein=S.meta.einfahrStart,dn=ein&&ein<=d?dayDiff(ein,d):null;
+  $('ttd').textContent=(d===today()?'Heute, ':'')+fmtL(d)+(dn!=null?' · Tag '+dn:'');
+  const inT=items().filter(i=>+i.status===2&&(!i.since||i.since<=d)&&['stein','wurzel','pflanze','fisch','garnele'].includes(i.cat));
+  const cnt=c=>inT.filter(i=>i.cat===c).reduce((a,i)=>a+(['fisch','garnele'].includes(c)?(+i.qty||1):1),0);
+  const w=Object.values(S.werte).filter(x=>x.date<=d&&x.no2!==''&&x.no2!=null).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const parts=[];if(cnt('pflanze'))parts.push(cnt('pflanze')+' Pflanzen');if(cnt('stein')+cnt('wurzel'))parts.push(cnt('stein')+cnt('wurzel')+' Steine und Wurzeln');if(cnt('fisch'))parts.push(cnt('fisch')+' Fische');if(cnt('garnele'))parts.push(cnt('garnele')+' Garnelen');
+  if(!ein||ein>d)parts.push('noch ohne Wasser');if(w)parts.push('Nitrit '+String(w.no2).replace('.',',')+' ('+fmtD(w.date)+')');
+  $('tti').textContent=parts.join(' · ')||'Becken noch leer';
+  sync3D();
+}
+$('ttbtn').onclick=()=>ttOpen(!S.tt);$('ttx').onclick=()=>ttOpen(false);
+$('ttr').addEventListener('input',e=>ttSet(+e.target.value));
+
+/* Backup & Export */
+let downloads=null;const assets=null;
+const stamp=()=>today();
+async function offer(filename,text,btn){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:filename.endsWith('.csv')?'text/csv;charset=utf-8':'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('bk_msg').textContent=filename+' heruntergeladen.';return}
+  catch(e){if(e&&e.code==='declined'){$('bk_msg').textContent='Speichern abgebrochen.';return}if(e&&!['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e.code)){$('bk_msg').textContent='Speichern ging nicht: '+(e.message||e.code);return}}
+  try{await navigator.clipboard.writeText(text);$('bk_msg').textContent='Herunterladen geht hier nicht, deshalb liegt der Inhalt jetzt in der Zwischenablage. Füg ihn in eine Textdatei ein ('+filename+').'}catch(e){$('bk_msg').textContent='Weder Herunterladen noch Kopieren ist hier möglich.'}
+}
+const csvCell=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const dec=v=>v===''||v==null?'':String(v).replace('.',',');
+$('bk_dl').onclick=()=>offer('becken85-backup-'+stamp()+'.json',JSON.stringify({app:'becken85',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
+$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?-1:1);offer('becken85-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>dec(w[k]))].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('becken85-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,(TASKS[p.type]||TASKS.sonst).l,dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
+let pendingImport=null;
+const COLS=['items','werte','log','pflege'],okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
+$('bk_in').onclick=()=>$('bk_file').click();
+$('bk_file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let o;try{o=JSON.parse(await f.text())}catch(err){$('bk_msg').textContent='Die Datei ist kein gültiges Backup.';return}
+  if(!o||typeof o!=='object'||!COLS.some(c=>o[c]&&typeof o[c]==='object')){$('bk_msg').textContent='In der Datei stehen keine Becken-Daten.';return}
+  const clean={meta:o.meta&&typeof o.meta==='object'&&!Array.isArray(o.meta)?o.meta:{}};
+  COLS.forEach(c=>{clean[c]={};Object.entries(o[c]||{}).forEach(([id,v])=>{if(okId(id)&&v&&typeof v==='object'&&!Array.isArray(v))clean[c][id]=v})});
+  const n=c=>Object.keys(c.items).length+Object.keys(c.werte).length+Object.keys(c.log).length+Object.keys(c.pflege).length;
+  pendingImport=clean;$('bk_ctext').textContent=`Das Backup ersetzt alle aktuellen Daten (${n(S)} Einträge) durch ${n(clean)} Einträge aus der Datei. Das lässt sich nicht rückgängig machen, lad vorher am besten ein aktuelles Backup herunter.`;$('bk_conf').hidden=false});
+$('bk_no').onclick=()=>{pendingImport=null;$('bk_conf').hidden=true};
+$('bk_yes').onclick=async()=>{const o=pendingImport;if(!o)return;pendingImport=null;$('bk_conf').hidden=true;
+  if(!(sb&&me)){COLS.forEach(c=>S[c]=o[c]);S.meta=o.meta;saveLocal();refresh();$('bk_msg').textContent='Backup eingespielt.';return}
+  try{for(const c of COLS){$('bk_msg').textContent='Spiele ein: '+c+' …';ok(await sb.from(c).delete().eq('owner',me.id));const rows=Object.entries(o[c]).map(([id,data])=>({owner:me.id,id,data}));for(let i=0;i<rows.length;i+=200)ok(await sb.from(c).insert(rows.slice(i,i+200)))}
+    ok(await sb.from('meta').upsert({owner:me.id,data:o.meta},{onConflict:'owner'}));await loadAll();refresh();$('bk_msg').textContent='Backup eingespielt.'}
+  catch(e){$('bk_msg').textContent='Einspielen abgebrochen: '+(e.message||e)}
+  return;
+  let done=0,total=COLS.reduce((a,c)=>a+Object.keys(o[c]).length+Object.keys(S[c]).filter(id=>!o[c][id]).length,0)+1;
+  try{for(const c of COLS){for(const id of Object.keys(S[c]))if(!o[c][id]){await db.collection(c).doc(id).delete();$('bk_msg').textContent=`Spiele ein … ${++done}/${total}`}
+      for(const [id,v] of Object.entries(o[c])){await db.collection(c).doc(id).set(v);$('bk_msg').textContent=`Spiele ein … ${++done}/${total}`}}
+    await db.doc('meta/main').set(o.meta);$('bk_msg').textContent='Backup eingespielt.'}
+  catch(e){$('bk_msg').textContent='Einspielen abgebrochen bei '+done+'/'+total+': '+(e.message||e.code)}};
+
+/* Animation */
+const clock=new THREE.Clock(),tmpV=new THREE.Vector3();
+function loop(){
+  requestAnimationFrame(loop);
+  if(document.hidden)return;
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  if(camAnim){camAnim.t=Math.min(1,camAnim.t+dt*1.6);const k=1-Math.pow(1-camAnim.t,3);cam.position.lerpVectors(camAnim.from,camAnim.to,k);ctl.target.lerpVectors(camAnim.tf,camAnim.tt,k);if(camAnim.t>=1)camAnim=null}
+  ctl.update();
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Object.values(groups).forEach(g=>{
+    if(g.userData.fish){const s=g.userData.seed;const cx=Math.sin(t*.13+s)*12,cy=19+Math.sin(t*.21+s)*5,cz=Math.sin(t*.09+s*2)*6;
+      g.userData.fish.forEach(F=>{const tt=still?0:t*F.sp;const p=(T)=>tmpV.set(cx+F.ox+Math.sin(T*.7+F.ph)*3.5,cy+F.oy+Math.sin(T*.9+F.ph)*1.5,cz+F.oz+Math.cos(T*.6+F.ph)*3);
+        const a=p(tt).clone();a.x=Math.max(-22,Math.min(22,a.x));a.y=Math.max(sandY(a.z)+3,Math.min(36,a.y));a.z=Math.max(-15,Math.min(15,a.z));
+        F.f.position.copy(a);const nx=p(tt+.15);F.f.lookAt(nx.x,nx.y,nx.z);F.t.rotation.y=Math.sin(t*12+F.ph)*.45})}
+    if(g.userData.shrimp)g.userData.shrimp.forEach(H=>{const tt=still?0:t*H.sp;const x=Math.max(-22,Math.min(22,H.bx+Math.sin(tt+H.ph)*4)),z=Math.max(-15,Math.min(15,H.bz+Math.cos(tt*.8+H.ph)*3));H.s.position.set(x,sandY(z)+.35,z);H.s.rotation.y=Math.atan2(Math.cos(tt+H.ph),-Math.sin(tt*.8+H.ph)*.8)});
+  });
+  doorAng+=((doorOpen?1.75:0)-doorAng)*Math.min(1,dt*(still?60:5));if(tankG&&tankG.userData.doors){tankG.userData.doors[0].rotation.y=-doorAng;tankG.userData.doors[1].rotation.y=doorAng}if(cabLight)cabLight.intensity=doorAng/1.75*.55;
+  if(!still)bubbles.forEach(b=>{if(!b.visible)return;b.userData.p=(b.userData.p+dt*.18)%1;const p=b.userData.p;b.position.set(-20.5+Math.sin(p*20+b.id)*.6,4+p*34,-9.5+Math.cos(p*17)*.5)});
+  ren.render(scene,cam);
+}
+
+/* Start */
+if(matchMedia('(pointer:coarse)').matches)$('hint').innerHTML='Steine, Wurzeln und Pflanzen mit dem Finger verschieben · Antippen zum Bearbeiten<br>Wischen dreht die Ansicht · Zwei Finger zoomen';
+function start(){
+  if(window.THREE&&THREE.OrbitControls){try{init3D()}catch(e){$('loadmsg').textContent='3D konnte nicht starten: '+e.message}}
+  else $('loadmsg').textContent='3D-Bibliothek konnte nicht geladen werden.';
+  refresh();initStore();
+}
+start();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
