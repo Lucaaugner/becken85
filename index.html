@@ -304,6 +304,10 @@ td.ok{color:var(--leaf);font-weight:700}td.wa{color:#b57f00;font-weight:700}td.b
     <div class="card" id="pushcard"><h3>Benachrichtigungen</h3><p class="mut" id="pu_txt" style="margin-top:0">Lädt …</p>
       <div class="row" style="flex-wrap:wrap;align-items:end"><button class="btn fire" id="pu_on" type="button" hidden>Aktivieren</button><label id="pu_hl" hidden style="flex:1;min-width:140px">Täglich um<select id="pu_hour"></select></label><button class="btn ghost" id="pu_test" type="button" hidden>Test senden</button><button class="btn ghost" id="pu_off" type="button" hidden>Ausschalten</button></div>
       <p class="mut" id="pu_msg" aria-live="polite" style="margin-bottom:0"></p></div>
+    <div class="card" id="alexacard"><h3>Alexa</h3><p class="mut" style="margin-top:0">Mit dem AquaPlug-Skill kannst du per Sprache eintragen und abfragen. Der Skill braucht dafür diesen Schlüssel. Behandle ihn wie ein Passwort.</p>
+      <div id="ax_box" hidden><label>Alexa-Schlüssel<input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,monospace;font-size:14px"></label></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn fire" id="ax_new" type="button">Schlüssel erzeugen</button><button class="btn ghost" id="ax_copy" type="button" hidden>Kopieren</button></div>
+      <p class="mut" id="ax_msg" aria-live="polite" style="margin-bottom:0"></p></div>
     <div class="card"><h3>Daten sichern</h3><p class="mut" style="margin-top:0">Lade ab und zu ein Backup herunter. Fotos liegen getrennt in der App und sind nicht in der Datei.</p>
       <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="bk_dl" type="button">Backup herunterladen</button><button class="btn ghost" id="bk_csv" type="button">Wasserwerte als CSV</button><button class="btn ghost" id="bk_pcsv" type="button">Pflege als CSV</button><button class="btn ghost" id="bk_in" type="button">Backup einspielen</button><input type="file" id="bk_file" accept=".json,application/json" hidden></div>
       <p class="mut" id="bk_msg" aria-live="polite"></p>
@@ -458,7 +462,7 @@ async function loadAll(){
 }
 async function startData(user){
   me=user;$('login').classList.remove('on');$('logout').hidden=false;$('acct').textContent='Angemeldet als '+(user.email||'');flash('Lädt …');
-  try{await loadAll();setMode('cloud');refresh();pushInit()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
+  try{await loadAll();setMode('cloud');refresh();pushInit();loadAx()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('becken85');
   COLL.forEach(c=>chan.on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete S[c][p.old.id]}else if(p.new&&p.new.id)S[c][p.new.id]=p.new.data||{};refresh()}));
@@ -514,6 +518,15 @@ $('pu_on').onclick=async()=>{if(pushBusy)return;pushBusy=true;$('pu_msg').textCo
 $('pu_off').onclick=async()=>{try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe().catch(()=>{});await sb.from('push_subs').delete().eq('endpoint',ep)}pushSub=null;$('pu_msg').textContent='Auf diesem Gerät ausgeschaltet.'}catch(e){$('pu_msg').textContent='Ausschalten ging nicht: '+(e.message||e)}renderPush()};
 $('pu_test').onclick=async()=>{$('pu_msg').textContent='Sende …';try{const {data,error}=await sb.functions.invoke('push-faellig',{body:{action:'test'}});if(error)throw error;$('pu_msg').textContent=data&&data.sent?'Gesendet. Die Nachricht sollte gleich kommen.':'Es wurde nichts gesendet. Schalte aus und wieder an.'}catch(e){$('pu_msg').textContent='Test ging nicht: '+(e.message||e)}};
 $('pu_hour').addEventListener('change',e=>{putMeta({pushHour:+e.target.value});$('pu_msg').textContent='Gespeichert: täglich um '+e.target.value+':00 Uhr.'});
+
+/* Alexa-Verbindung */
+let axTok='';
+function renderAx(){$('ax_box').hidden=!axTok;$('ax_copy').hidden=!axTok;$('ax_tok').value=axTok;$('ax_new').textContent=axTok?'Neuen Schlüssel erzeugen':'Schlüssel erzeugen';$('ax_new').className=axTok?'btn ghost':'btn fire';$('alexacard').hidden=!(sb&&me)}
+async function loadAx(){if(!(sb&&me))return renderAx();const {data}=await sb.from('alexa_tokens').select('token').maybeSingle();axTok=data&&data.token||'';renderAx()}
+$('ax_new').onclick=async()=>{if(axTok&&!confirm('Der alte Schlüssel funktioniert dann nicht mehr und muss im Skill ersetzt werden. Weiter?'))return;
+  const t=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{ok(await sb.from('alexa_tokens').upsert({owner:me.id,token:t},{onConflict:'owner'}));axTok=t;renderAx();$('ax_msg').textContent='Neuer Schlüssel ist aktiv. Kopier ihn in den Skill-Code.'}catch(e){$('ax_msg').textContent='Ging nicht: '+(e.message||e)}};
+$('ax_copy').onclick=async()=>{try{await navigator.clipboard.writeText(axTok);$('ax_msg').textContent='Kopiert.'}catch(e){$('ax_tok').select();$('ax_msg').textContent='Markiert, jetzt mit Kopieren übernehmen.'}};
 
 /* Fotos (privat in Supabase Storage) */
 const urlCache={};
