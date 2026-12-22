@@ -162,7 +162,11 @@ label,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transpa
 .stk .refill label{font-size:13px;color:var(--mut);flex:1}.stk .refill input{display:block;width:100%;background:#fff;border:0;border-radius:10px;padding:0 10px;min-height:44px;margin-top:4px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
 /* Wasser */
 #nowv{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}#nowv b{font-size:32px;font-weight:700;letter-spacing:-.025em}
-#chart{width:100%;height:210px;display:block}
+#chart{width:100%;height:232px;display:block;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#chartbox{position:relative}
+#chtip{position:absolute;top:0;left:0;display:flex;align-items:baseline;gap:8px;background:var(--ink);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;white-space:nowrap;pointer-events:none}#chtip[hidden]{display:none}#chtip b{font-size:15px}#chtip span{opacity:.8}
+.ms+.ms{border-top:1px solid var(--line)}.ms .end .ic{width:18px;height:18px;color:#8e8e93;transition:transform .2s}.ms.on .end .ic{transform:rotate(180deg)}
+.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 14px 14px}.mg>div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.mg small{display:block;color:var(--mut);font-size:12px;line-height:1.35}.mg b{display:block;font-size:17px;font-weight:700}
+.ms .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-top:1px solid var(--line);font-weight:600;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-weight:500;color:var(--mut);font-size:12.5px}
 th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -170,7 +174,6 @@ tbody tr:last-child td{border:0}
 th:first-child,td:first-child{text-align:left}
 td.ok{color:var(--ok);font-weight:600}td.wa{color:var(--warn);font-weight:600}td.ba{color:var(--bad);font-weight:600}
 .x{width:40px;height:40px;border-radius:50%;color:#8e8e93;display:inline-grid;place-items:center;flex:none}.x .ic{width:18px;height:18px}.x:hover{background:#ffe9e7;color:var(--bad)}
-#wtab th:last-child,#wtab td:last-child{position:sticky;right:0;background:var(--card);width:40px;padding:0}
 /* Verlauf */
 .day{font-size:13.5px;font-weight:600;color:var(--mut);margin:18px 4px 8px}
 .li img{max-width:100%;border-radius:14px;margin-top:8px;display:block}
@@ -295,9 +298,9 @@ body:not([data-tab=ueb]) #stage{display:none}
   </section>
   <section class="pane" id="p-wer">
     <div class="pills" id="ptabs" role="group" aria-label="Messwert"></div>
-    <div class="card"><div id="nowv"></div><div id="chartbox"><svg id="chart"></svg></div></div>
+    <div class="card"><div id="nowv"></div><div id="chartbox"><svg id="chart" role="img" aria-label="Verlauf des gewählten Werts, alle Zahlen stehen unter Alle Messungen"></svg><div id="chtip" hidden></div></div></div>
     <div class="sec"><h2>Alle Messungen</h2></div>
-    <div class="card" style="padding:8px 12px"><div style="overflow-x:auto"><table id="wtab"></table></div></div>
+    <div id="wtab"></div>
   </section>
   <section class="pane" id="p-tag">
     <div class="pills" id="tagf" role="group" aria-label="Filter"><button type="button" data-tf="alle" aria-pressed="true">Alles</button><button type="button" data-tf="pf" aria-pressed="false">Pflege</button><button type="button" data-tf="log" aria-pressed="false">Notizen und Fotos</button></div>
@@ -695,25 +698,45 @@ let ptab='no2';
 function renderWer(){
   $('ptabs').innerHTML=Object.entries(PARAMS).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="${k===ptab}">${p.l}</button>`).join('');
   const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?1:-1);
-  $('wtab').innerHTML='<thead><tr><th>Datum</th>'+Object.values(PARAMS).map(p=>`<th>${p.l==='Temperatur'?'°C':p.l}</th>`).join('')+'<th></th></tr></thead><tbody>'+
-   (ws.length?ws.map(w=>`<tr><td>${fmtD(w.date)}</td>${Object.keys(PARAMS).map(k=>`<td class="${judge(k,w[k])}">${w[k]===''||w[k]==null?'–':esc(String(w[k]).replace('.',','))}</td>`).join('')}<td><button class="x" data-wdel="${esc(w.id)}" aria-label="Messung löschen" title="Messung löschen">${ic('trash')}</button></td></tr>`).join(''):'<tr><td colspan="8" class="mut">Noch keine Messungen.</td></tr>')+'</tbody>';
+  renderMess(ws);
   const lv=ws.find(w=>w[ptab]!==''&&w[ptab]!=null),pp=PARAMS[ptab],j=lv?judge(ptab,lv[ptab]):'';
   $('nowv').innerHTML=lv?`<b>${de(lv[ptab])}</b><span class="mut">${pp.u}</span><span class="t-${j}" style="font-weight:600;font-size:15px">${({ok:'Gut',wa:'Beachten',ba:'Kritisch'})[j]}</span><span class="mut" style="margin-left:auto">${fmtD(lv.date)}</span>`:`<b>–</b><span class="mut">${pp.l}</span>`;
   drawChart();
 }
+let mOpen=null,mAlle=false,CH=null,tipT=0;
+const fmtW=s=>pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}),fmtM2=s=>pd(s).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+const hat=(w,k)=>w[k]!==''&&w[k]!=null;
+function messRow(w){const ks=Object.keys(PARAMS).filter(k=>hat(w,k)),au=ks.filter(k=>judge(k,w[k])!=='ok'),ba=au.some(k=>judge(k,w[k])==='ba'),on=mOpen===w.id;
+  return `<div class="ms${on?' on':''}"><button type="button" class="li" data-mo="${esc(w.id)}" aria-expanded="${on}">${tic(!au.length?['ok','#30a14e']:['warn',ba?'#ff3b30':'#f0a000'])}<span class="tx"><b>${fmtW(w.date)}</b><small class="${!au.length?'':ba?'t-ba':'t-wa'}">${au.length?au.map(k=>PARAMS[k].l+' '+de(w[k])).join(' · '):'Alles gut'}</small></span><span class="end">${ic('down')}</span></button>${on?`<div class="mg">${ks.map(k=>`<div><small>${PARAMS[k].l}</small><b class="t-${judge(k,w[k])}">${de(w[k])}</b><small>${PARAMS[k].u||'&nbsp;'}</small></div>`).join('')}</div><button type="button" class="fb del" data-wdel="${esc(w.id)}">Messung löschen</button>`:''}</div>`}
+function renderMess(ws){const n=mAlle?ws.length:5;let m='',h='';
+  ws.slice(0,n).forEach(w=>{const x=fmtM2(w.date);if(x!==m){h+=(m?'</div>':'')+`<p class="day">${x}</p><div class="list">`;m=x}h+=messRow(w)});
+  $('wtab').innerHTML=ws.length?h+'</div>'+(ws.length>5?`<button type="button" class="btn" id="malle" style="width:100%">${mAlle?'Weniger anzeigen':`Alle ${ws.length} Messungen anzeigen`}</button>`:''):'<div class="list"><div class="empty">Noch keine Messungen. Tipp oben auf das Plus.</div></div>'}
+$('wtab').addEventListener('click',e=>{const o=e.target.closest('[data-mo]');if(o){mOpen=mOpen===o.dataset.mo?null:o.dataset.mo;renderWer()}if(e.target.closest('#malle')){mAlle=!mAlle;renderWer()}});
+function tipOff(){clearTimeout(tipT);$('chtip').hidden=true;const g=$('chsel');if(g)g.remove()}
+function tipAt(e){if(!CH)return;clearTimeout(tipT);const r=$('chart').getBoundingClientRect(),x=(e.clientX-r.left)*CH.W/r.width;let b=0;CH.pts.forEach((p,i)=>{if(Math.abs(CH.X(p.d)-x)<Math.abs(CH.X(CH.pts[b].d)-x))b=i});
+  const p=CH.pts[b],px=CH.X(p.d),py=CH.Y(p.v),j=judge(ptab,p.v),c={ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'}[j];let g=$('chsel');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='chsel';$('chart').append(g)}
+  g.innerHTML=`<line x1="${px}" x2="${px}" y1="30" y2="${CH.H-26}" stroke="#1c1c1e" stroke-width="1.5" opacity=".35"/><circle cx="${px}" cy="${py}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+  const t=$('chtip');t.innerHTML=`<b>${de(p.v)}${PARAMS[ptab].u?' '+PARAMS[ptab].u:''}</b><span>${fmtL(p.d)}</span>`;t.hidden=false;const w=t.offsetWidth,s=r.width/CH.W;t.style.left=Math.max(0,Math.min(r.width-w,px*s-w/2))+'px'}
+{const c=$('chart');let zieh=false;
+c.addEventListener('pointerdown',e=>{zieh=true;try{c.setPointerCapture(e.pointerId)}catch(x){}tipAt(e)});
+c.addEventListener('pointermove',e=>{if(zieh||e.pointerType==='mouse')tipAt(e)});
+c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!zieh)tipOff()});
+const aus=()=>{zieh=false;clearTimeout(tipT);tipT=setTimeout(tipOff,2500)};c.addEventListener('pointerup',aus);c.addEventListener('pointercancel',aus)}
+function ticks(lo,hi){const g=Math.pow(10,Math.floor(Math.log10((hi-lo)/3))),st=[1,2,2.5,5,10].map(f=>f*g).find(x=>(hi-lo)/x<=4)||10*g,o=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
 function drawChart(){
-  const svg=$('chart'),W=svg.clientWidth||380,H=210,p=PARAMS[ptab];
+  tipOff();CH=null;
+  const svg=$('chart'),W=svg.clientWidth||380,H=232,p=PARAMS[ptab];
   const pts=Object.values(S.werte).filter(w=>w[ptab]!==''&&w[ptab]!=null).map(w=>({d:w.date,v:+w[ptab]})).sort((a,b)=>a.d<b.d?-1:1);
   if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Noch keine Werte für ${p.l}</text>`;return}
-  const L=36,R=8,T=10,B=26;
+  const L=36,R=8,T=38,B=26;
   let lo=Math.min(p.ok[0],...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
   const t0=pd(pts[0].d).getTime(),t1=Math.max(pd(pts[pts.length-1].d).getTime(),t0+864e5);
   const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
-  const fmt=v=>(Math.abs(v)<1?v.toFixed(2):v.toFixed(1)).replace('.',',');
+  const fmt=v=>String(+v.toFixed(3)).replace('.',',');CH={pts,X,Y,W,H};
   let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" rx="6" fill="#34c759" opacity=".12"/>`;
-  [lo,(lo+hi)/2,hi].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
+  ticks(lo,hi).forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
   if(pts.length>1)s+=`<polyline fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
-  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"><title>${fmtD(x.d)}: ${fmt(x.v)} ${p.u}</title></circle>`).join('');
+  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"/>`).join('');
   s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[0].d)}</text>`;
   if(pts.length>1)s+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[pts.length-1].d)}</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;

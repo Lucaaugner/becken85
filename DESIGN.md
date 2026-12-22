@@ -77,6 +77,8 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Kopfzeile:** großer Titel, rechts Zahnrad (Einstellungen) und Plus (Neues eintragen).
 - **Liste:** Symbol, Titel, Nebentext, rechts Status, Haken oder Pfeil.
 - **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
+- **Diagramm:** Mit dem Finger drüberfahren zeigt oben in einer dunklen Pille Wert und Datum des nächsten Punkts.
+- **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.
 - **Kachel:** Gerät mit Zustand, zwei nebeneinander.
 - **Fenster:** jede Eingabe öffnet ein Fenster mit „Abbrechen“, Titel und „Sichern“.
 - **Menü:** Auswahl am angetippten Element, mit Symbol und Haken bei der aktuellen Wahl.
