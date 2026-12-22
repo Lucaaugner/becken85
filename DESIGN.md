@@ -81,6 +81,8 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.
 - **Formauswahl:** waagerechte Reihe mit 3D-Vorschaubildern in der gewählten Farbe, Auswahl mit orangem Rand.
 - **Packungen:** Füllstände stehen nur im Inventar. „Neu gekauft“ legt eine neue Packung mit eigenem Preis und eigener Haltbarkeit an. Leer heißt weg, mit Rest bleiben beide, die leerste wird zuerst verbraucht. Aufgebrauchtes steht grau im Verlauf und lässt sich zurückholen.
+- **Rückfrage:** nur, wenn es Tieren schaden kann oder viele Daten betrifft (zu früher Besatz, Stand zurückholen). Sonst gilt Rückgängig.
+- **Neue Version:** dunkle Pille oben mit „Jetzt laden“, nie automatisch neu laden.
 - **Kachel:** Gerät mit Zustand, zwei nebeneinander.
 - **Fenster:** jede Eingabe öffnet ein Fenster mit „Abbrechen“, Titel und „Sichern“.
 - **Menü:** Auswahl am angetippten Element, mit Symbol und Haken bei der aktuellen Wahl.
