@@ -79,6 +79,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
 - **Diagramm:** Mit dem Finger drüberfahren zeigt oben in einer dunklen Pille Wert und Datum des nächsten Punkts.
 - **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.
+- **Formauswahl:** waagerechte Reihe mit 3D-Vorschaubildern in der gewählten Farbe, Auswahl mit orangem Rand.
 - **Kachel:** Gerät mit Zustand, zwei nebeneinander.
 - **Fenster:** jede Eingabe öffnet ein Fenster mit „Abbrechen“, Titel und „Sichern“.
 - **Menü:** Auswahl am angetippten Element, mit Symbol und Haken bei der aktuellen Wahl.
@@ -87,6 +88,25 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 ## 3D-Becken
 
 Heller, bläulich-grauer Hintergrund mit Verlauf und weichem Schatten statt Boden. Geplantes ist durchscheinend, Eingesetztes voll sichtbar. Das Licht im Modell folgt den eingestellten LED-Zeiten.
+
+**Ein Baukasten für alles.** Jede Form entsteht aus denselben Bausteinen (Blatt, Rohr, Brocken, Rumpf, Flosse) und demselben Material. Neue Formen nur daraus bauen, keine fertigen Modelle einfügen.
+
+- **Stil:** natürliche Umrisse, leicht vereinfacht, matt. Keine Fotos als Oberfläche.
+- **Farbe:** Man wählt eine Farbe, der Rest leitet sich ab. Pflanzen unten dunkel, Spitzen heller. Tiere mit dunklem Rücken und hellem Bauch. Steine und Holz unten dunkler.
+- **Augen:** heller Ring, dunkle Pupille, kleiner Lichtpunkt, bei allen Fischen gleich.
+- **Bewegung:** ruhig. Pflanzen wiegen in der Strömung, Bodentiere machen Pausen, Fische weichen Steinen aus. Bei „Bewegung reduzieren“ steht alles still.
+- **Wasser:** nach unten und hinten bläulicher, Lichtflecken und Strahlen nur bei eingeschaltetem Licht.
+- **Grenzen:** Nichts ragt durch Glas, Boden oder Wasseroberfläche.
+- **Neutral benennen:** Formen heißen nach ihrer Gestalt („Schwarmfisch“), nicht nach einer Art, damit jede Art hineinpasst.
+
+| Kategorie | Formen |
+|---|---|
+| Bodengrund | Sand, Kies, Soil |
+| Steine | Lavastein, Kantiger Fels, Schiefer, Kiesel, Höhle |
+| Wurzeln | Verzweigt, Fingerwurzel, Moorwurzel, Bogen |
+| Pflanzen | Stängelpflanze, Rosette, Langes Gras, Anubias, Farn, Moos, Bodendecker, Schwimmpflanze |
+| Fische | Schwarmfisch, Schleierflosse, Hochrückig, Barsch, Bodenfisch |
+| Garnelen und Schnecken | Garnele, Gestreifte Garnele, Schnecke |
 
 ## Status
 
