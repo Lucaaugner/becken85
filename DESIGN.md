@@ -79,6 +79,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
 - **Diagramm:** Mit dem Finger drüberfahren zeigt oben in einer dunklen Pille Wert und Datum des nächsten Punkts.
 - **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.
+- **Leitungswasser:** eigener Umschalter unter Wasser, EVF-Analyse und eigene Messung nebeneinander, ohne Bewertung. Zählt nie als Beckenmessung. Im Becken-Diagramm eine blaue gestrichelte Linie „Leitung“.
 - **Formauswahl:** waagerechte Reihe mit 3D-Vorschaubildern in der gewählten Farbe, Auswahl mit orangem Rand.
 - **Packungen:** Füllstände stehen nur im Inventar. „Neu gekauft“ legt eine neue Packung mit eigenem Preis und eigener Haltbarkeit an. Leer heißt weg, mit Rest bleiben beide, die leerste wird zuerst verbraucht. Aufgebrauchtes steht grau im Verlauf und lässt sich zurückholen.
 - **Rückfrage:** nur, wenn es Tieren schaden kann oder viele Daten betrifft (zu früher Besatz, Stand zurückholen). Sonst gilt Rückgängig.
