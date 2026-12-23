@@ -116,3 +116,13 @@ Heller, bläulich-grauer Hintergrund mit Verlauf und weichem Schatten statt Bode
 
 - Pflanzen, Steine, Sand, Technik, Tiere: geplant, besorgt, im Becken
 - Flüssigkeiten, Tests, Zubehör: geplant, vorhanden
+- Becken: geplant, besorgt, aufgestellt
+- Bodengrund: Menge in kg, sonst Stückzahl. Der Preis ist immer der Gesamtpreis.
+
+## Gemeinsame Regeln (App, Alexa, Push, Widget)
+
+- **Erinnerungen** starten mit dem Einfülldatum. Was noch nie erledigt wurde, zählt ab diesem Tag.
+- **Fast leer** heißt unter 20 %. Eine abgelaufene Packung zählt nicht als Reserve.
+- **Geplantes** wird nie verbraucht oder für die Pflege vorgeschlagen.
+- **Eingefahren** heißt mindestens 3 Wochen und Nitrit zweimal hintereinander bei 0.
+- **Pflege** wird nur unter Pflege eingetragen, nicht als Notiz, sonst läuft die Erinnerung weiter.
