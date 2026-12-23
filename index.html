@@ -175,6 +175,9 @@ label,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transpa
 .ms+.ms{border-top:1px solid var(--line)}.ms .end .ic{width:18px;height:18px;color:#8e8e93;transition:transform .2s}.ms.on .end .ic{transform:rotate(180deg)}
 .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 14px 14px}.mg>div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}.mg small{display:block;color:var(--mut);font-size:12px;line-height:1.35}.mg b{display:block;font-size:17px;font-weight:700}
 .ms .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-top:1px solid var(--line);font-weight:600;color:var(--bad)}
+#wq{margin:4px 0 12px}#wq button{flex:1}
+.lt{table-layout:fixed}.lt td,.lt th{padding:9px 4px}.lt td{font-size:15.5px}.lt td:first-child{font-weight:600}.lt td small{color:var(--mut);font-size:12.5px}.lt th small{display:block;font-size:12px}.lt .leer{color:#a0a0a6}
+.mn{font-size:13px;color:var(--mut);padding:0 14px 12px}#ltgv{margin:-4px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-weight:500;color:var(--mut);font-size:12.5px}
 th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -305,10 +308,14 @@ body:not([data-tab=ueb]) #stage{display:none}
     <button type="button" class="btn" style="width:100%;margin-top:8px" data-go="inv">Vorräte im Inventar ansehen</button>
   </section>
   <section class="pane" id="p-wer">
+    <div class="seg" id="wq" role="group" aria-label="Welches Wasser"><button type="button" data-wq="becken">Becken</button><button type="button" data-wq="leitung">Leitungswasser</button></div>
+    <div id="wbecken">
     <div class="pills" id="ptabs" role="group" aria-label="Messwert"></div>
-    <div class="card"><div id="nowv"></div><div id="chartbox"><svg id="chart" role="img" aria-label="Verlauf des gewählten Werts, alle Zahlen stehen unter Alle Messungen"></svg><div id="chtip" hidden></div></div></div>
+    <div class="card"><div id="nowv"></div><p id="ltgv" class="mut" hidden></p><div id="chartbox"><svg id="chart" role="img" aria-label="Verlauf des gewählten Werts, alle Zahlen stehen unter Alle Messungen"></svg><div id="chtip" hidden></div></div></div>
     <div class="sec"><h2>Alle Messungen</h2></div>
     <div id="wtab"></div>
+    </div>
+    <div id="wleitung" hidden></div>
   </section>
   <section class="pane" id="p-tag">
     <div class="pills" id="tagf" role="group" aria-label="Filter"><button type="button" data-tf="alle" aria-pressed="true">Alles</button><button type="button" data-tf="pf" aria-pressed="false">Pflege</button><button type="button" data-tf="log" aria-pressed="false">Notizen und Fotos</button></div>
@@ -358,16 +365,16 @@ body:not([data-tab=ueb]) #stage{display:none}
 
 <div class="sheet" id="sh_wer" role="dialog" aria-modal="true" aria-labelledby="h_wer"><form id="wform">
   <div class="shh"><button type="button" data-close>Abbrechen</button><h2 id="h_wer">Neue Messung</h2><button type="submit">Sichern</button></div>
-  <div class="fg"><div class="fgi"><label>Datum<input type="date" id="w_date" required></label></div></div>
+  <div class="fg"><div class="fgi"><div class="fr"><span style="flex:1">Wasser</span><div class="seg" id="w_wo" role="group" aria-label="Welches Wasser"><button type="button" data-wo="becken">Becken</button><button type="button" data-wo="leitung">Leitung</button></div></div><label id="w_q_l">Quelle<select id="w_q"><option value="selbst">Selbst gemessen</option><option value="evf">EVF-Analyse</option></select></label><label>Datum<input type="date" id="w_date" required></label></div></div>
   <div class="fg"><div class="fgi">
     <label>Nitrit NO₂ <span class="u">mg/l</span><input id="w_no2" type="number" step="0.005" min="0" inputmode="decimal" placeholder="–"></label>
     <label>Nitrat NO₃ <span class="u">mg/l</span><input id="w_no3" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
     <label>pH<input id="w_ph" type="number" step="0.1" min="4" max="10" inputmode="decimal" placeholder="–"></label>
     <label>KH <span class="u">°dH</span><input id="w_kh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
     <label>GH <span class="u">°dH</span><input id="w_gh" type="number" step="0.5" min="0" inputmode="decimal" placeholder="–"></label>
-    <label>Temperatur <span class="u">°C</span><input id="w_temp" type="number" step="0.1" inputmode="decimal" placeholder="–"></label>
+    <label id="w_temp_l">Temperatur <span class="u">°C</span><input id="w_temp" type="number" step="0.1" inputmode="decimal" placeholder="–"></label>
     <label>Eisen Fe <span class="u">mg/l</span><input id="w_fe" type="number" step="0.01" min="0" inputmode="decimal" placeholder="–"></label></div></div>
-  <p class="fh">Trag nur ein, was du gemessen hast. Pro Wert wird ein Test abgezogen.</p>
+  <p class="fh" id="w_hint"></p>
 </form></div>
 
 <div class="sheet" id="sh_tag" role="dialog" aria-modal="true" aria-labelledby="h_tag"><form id="lform">
@@ -633,7 +640,7 @@ $('mback').addEventListener('pointerdown',e=>{e.preventDefault();closeMenu()});
 function openSheet(id){closeMenu();$(id).classList.add('on');document.documentElement.style.overflow='hidden';const f=$(id).querySelector('form');f.scrollTop=0}
 function closeSheet(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));document.documentElement.style.overflow='';if(document.activeElement)document.activeElement.blur()}
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('pointerdown',e=>{if(e.target===s){e.preventDefault();closeSheet()}}));
-document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const g=e.target.closest('[data-go]');if(g){if(g.dataset.pt)ptab=g.dataset.pt;goTab(g.dataset.go);renderWer()}const o=e.target.closest('[data-open]');if(o)openEd(o.dataset.open);if(e.target.closest('[data-messen]'))openSheet('sh_wer')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const g=e.target.closest('[data-go]');if(g){if(g.dataset.pt)ptab=g.dataset.pt;goTab(g.dataset.go);renderWer()}const o=e.target.closest('[data-open]');if(o)openEd(o.dataset.open);const m=e.target.closest('[data-messen]');if(m)openWer(m.dataset.messen==='leitung'?'leitung':'becken')});
 
 /* ---------- Übersicht ---------- */
 function waterState(){const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?1:-1);const r={ba:[],wa:[],n:0};Object.keys(PARAMS).forEach(k=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);if(!w)return;r.n++;const j=judge(k,w[k]);if(j!=='ok')r[j].push(PARAMS[k].l)});return r}
@@ -736,13 +743,36 @@ function renderInv(){
     return `<section class="grp${closed?' zu':''}"><div class="gh"><button type="button" class="gt" data-tg="${g.k}" aria-expanded="${!closed}"><b>${g.l}${ic('down')}</b><small>${its.length?`${done} von ${its.length} ${g.word}`:''}</small></button><button type="button" class="gadd" data-gadd="${g.k}" aria-label="${g.l}: neuen Eintrag anlegen">${ic('plus')}</button></div><div class="gb"><div class="list">${its.length?sorted.map(itRow).join(''):'<div class="empty">Noch nichts eingetragen</div>'}</div></div></section>`}).join('');
   $('invlist').innerHTML=html||'<div class="list"><div class="empty">Nichts gefunden</div></div>';
 }
-let ptab='no2';
+let ptab='no2',wq='becken',wo='becken',lOpen=null;
+/* Leitungswasser: liegt in meta.leitung, damit es nie als Beckenmessung zählt (Aufgaben, Besatz, Widget). kl = Werte unter der Nachweisgrenze */
+const QL={evf:'EVF-Analyse',selbst:'Selbst gemessen'},LPAR=Object.keys(PARAMS).filter(k=>k!=='temp');
+const leitung=()=>Object.entries(S.meta.leitung||{}).map(([id,v])=>({id,...v})).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
+function putLtg(id,d){const l={...(S.meta.leitung||{})};if(d)l[id]=d;else delete l[id];return putMeta({leitung:l})}
+const ltgZ=(w,k)=>((w.kl||[]).includes(k)?'&lt; ':'')+de(w[k]);
+const ltgAkt=(k,q)=>leitung().find(w=>hat(w,k)&&(!q||w.quelle===q));
+const ltgBest=k=>ltgAkt(k,'selbst')||ltgAkt(k);
+function renderLtg(){const ls=leitung(),da=LPAR.filter(k=>ltgAkt(k)),neu=q=>{const w=ls.find(x=>x.quelle===q);return w?`<small>${fmtL(w.date).replace(/^\S+ /,'')}</small>`:''};
+  const z=(k,q)=>{const w=ltgAkt(k,q);return w?`${ltgZ(w,k)}${PARAMS[k].u?` <small>${PARAMS[k].u}</small>`:''}`:'<span class="leer">–</span>'};
+  $('wleitung').innerHTML=(da.length?`<div class="card"><table class="lt"><thead><tr><th scope="col">Wert</th><th scope="col">EVF${neu('evf')}</th><th scope="col">Selbst${neu('selbst')}</th></tr></thead><tbody>${da.map(k=>`<tr><td>${PARAMS[k].l}</td><td>${z(k,'evf')}</td><td>${z(k,'selbst')}</td></tr>`).join('')}</tbody></table></div>`:'')
+    +'<div class="sec"><h2>Alle Messungen</h2><button type="button" class="lnk" data-messen="leitung">Messen</button></div>'
+    +(ls.length?'<div class="list">'+ls.map(w=>{const on=lOpen===w.id,ks=LPAR.filter(k=>hat(w,k));return `<div class="ms${on?' on':''}"><button type="button" class="li" data-lo="${esc(w.id)}" aria-expanded="${on}">${tic(w.quelle==='evf'?['note','#0a84ff']:['flask','#8e5bd8'])}<span class="tx"><b>${QL[w.quelle]||QL.selbst}</b><small>${fmtL(w.date)}</small></span><span class="end">${ic('down')}</span></button>${on?`<div class="mg">${ks.map(k=>`<div><small>${PARAMS[k].l}</small><b>${ltgZ(w,k)}</b><small>${PARAMS[k].u||'&nbsp;'}</small></div>`).join('')}</div>${w.note?`<p class="mn">${esc(w.note)}</p>`:''}<button type="button" class="fb del" data-ldl="${esc(w.id)}">Messung löschen</button>`:''}</div>`}).join('')+'</div>':'<div class="list"><div class="empty">Noch keine Werte vom Leitungswasser. Tipp auf „Messen“, um welche einzutragen.</div></div>')}
+$('wleitung').addEventListener('click',e=>{const o=e.target.closest('[data-lo]');if(o){lOpen=lOpen===o.dataset.lo?null:o.dataset.lo;return renderLtg()}
+  const b=e.target.closest('[data-ldl]');if(!b)return;const id=b.dataset.ldl,w=(S.meta.leitung||{})[id];if(!w)return;const us=Object.entries(w.used||{}).filter(([k])=>S.items[k]),u=snap(us.map(([k])=>['items',k]));zurueck(Object.fromEntries(us));putLtg(id,null);toast('Messung gelöscht','Rückgängig',()=>{putLtg(id,w);u()})});
+$('wq').addEventListener('click',e=>{const b=e.target.closest('[data-wq]');if(b){wq=b.dataset.wq;renderWer()}});
+function wForm(){const l=wo==='leitung',evf=l&&$('w_q').value==='evf';document.querySelectorAll('#w_wo button').forEach(b=>{const on=b.dataset.wo===wo;b.classList.toggle('fire',on);b.setAttribute('aria-pressed',on)});
+  $('w_q_l').hidden=!l;$('w_temp_l').hidden=l;Object.keys(PARAMS).forEach(k=>{const i=$('w_'+k);i.dataset.st=i.dataset.st||i.step;i.step=evf?'any':i.dataset.st});
+  $('w_hint').textContent=evf?'Übernimm die Werte aus der Analyse. Es werden keine Tests abgezogen.':'Trag nur ein, was du gemessen hast. Pro Wert wird ein Test abgezogen.'}
+function openWer(w){wo=w||'becken';$('w_q').value='selbst';$('w_date').value=today();wForm();openSheet('sh_wer')}
+$('w_wo').addEventListener('click',e=>{const b=e.target.closest('[data-wo]');if(b){wo=b.dataset.wo;wForm()}});$('w_q').addEventListener('change',wForm);
 function renderWer(){
+  document.querySelectorAll('#wq button').forEach(b=>{const on=b.dataset.wq===wq;b.classList.toggle('fire',on);b.setAttribute('aria-pressed',on)});
+  $('wbecken').hidden=wq!=='becken';$('wleitung').hidden=wq!=='leitung';renderLtg();
   $('ptabs').innerHTML=Object.entries(PARAMS).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="${k===ptab}">${p.l}</button>`).join('');
   const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?1:-1);
   renderMess(ws);
   const lv=ws.find(w=>w[ptab]!==''&&w[ptab]!=null),pp=PARAMS[ptab],j=lv?judge(ptab,lv[ptab]):'';
   $('nowv').innerHTML=lv?`<b>${de(lv[ptab])}</b><span class="mut">${pp.u}</span><span class="t-${j}" style="font-weight:600;font-size:15px">${({ok:'Gut',wa:'Beachten',ba:'Kritisch'})[j]}</span><span class="mut" style="margin-left:auto">${fmtD(lv.date)}</span>`:`<b>–</b><span class="mut">${pp.l}</span>`;
+  const lw=ptab!=='temp'&&ltgBest(ptab);$('ltgv').hidden=!lw;if(lw)$('ltgv').innerHTML=`Leitungswasser: ${ltgZ(lw,ptab)}${pp.u?' '+pp.u:''} (${lw.quelle==='evf'?'EVF':'selbst gemessen'})`;
   drawChart();
 }
 let mOpen=null,mAlle=false,CH=null,tipT=0;
@@ -771,12 +801,14 @@ function drawChart(){
   const pts=Object.values(S.werte).filter(w=>w[ptab]!==''&&w[ptab]!=null).map(w=>({d:w.date,v:+w[ptab]})).sort((a,b)=>a.d<b.d?-1:1);
   if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Noch keine Werte für ${p.l}</text>`;return}
   const L=36,R=8,T=38,B=26;
-  let lo=Math.min(p.ok[0],...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
+  const lw=ptab!=='temp'&&ltgBest(ptab),lv=lw?[+lw[ptab]]:[];
+  let lo=Math.min(p.ok[0],...lv,...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...lv,...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
   const t0=pd(pts[0].d).getTime(),t1=Math.max(pd(pts[pts.length-1].d).getTime(),t0+864e5);
   const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
   const fmt=v=>String(+v.toFixed(3)).replace('.',',');CH={pts,X,Y,W,H};
   let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" rx="6" fill="#34c759" opacity=".12"/>`;
   ticks(lo,hi).forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
+  if(lw)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(lv[0])}" y2="${Y(lv[0])}" stroke="#0a84ff" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-R-2}" y="${Y(lv[0])-6}" text-anchor="end" font-size="11" font-weight="600" fill="#0a6fd6">Leitung</text>`;
   if(pts.length>1)s+=`<polyline fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
   s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"/>`).join('');
   s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[0].d)}</text>`;
@@ -833,7 +865,7 @@ function goTab(t){const ch=t!==tab;tab=t;document.body.dataset.tab=t;document.qu
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)});
 $('setbtn').onclick=()=>goTab(tab==='set'?'ueb':'set');
 document.addEventListener('click',e=>{if(e.target.closest('[data-set]'))goTab('set');if(e.target.closest('#fillnow'))putMeta({einfahrStart:today()})});
-const newNote=()=>{$('l_date').value=today();openSheet('sh_tag')},newVal=()=>{$('w_date').value=today();openSheet('sh_wer')},newCare=()=>{pflType='wasserwechsel';startDo('wasserwechsel')};
+const newNote=()=>{$('l_date').value=today();openSheet('sh_tag')},newVal=()=>openWer(tab==='wer'?wq:'becken'),newCare=()=>{pflType='wasserwechsel';startDo('wasserwechsel')};
 $('actbtn').onclick=()=>({inv:()=>openEd(null,'pflanze'),pfl:newCare,wer:newVal,tag:newNote,ueb:()=>menu($('actbtn'),[{i:'care',t:'Pflege eintragen',f:newCare},{i:'flask',t:'Wasser messen',f:newVal},{i:'note',t:'Notiz oder Foto',f:newNote},{i:'box',t:'Neuer Gegenstand',f:()=>openEd(null,'pflanze')}])})[tab]();
 $('invlist').addEventListener('click',e=>{const st=e.target.closest('[data-st]');if(st){const id=st.dataset.st,i=S.items[id];menu(st,(grp(i)?[{i:'plus',t:+i.status>=1?'Neu gekauft':'Gekauft',f:()=>openNeu(id)},+i.status>=1&&{i:'x',t:'Aufgebraucht oder entsorgt',f:()=>wegtun(id)}]:[]).concat(stSet(i.cat).map(n=>({i:['cal','box','ok'][n],t:stLabel(i.cat,n),on:stOf(i)===n,f:()=>{if(stOf(i)===n)return;besatz({...i,status:n,since:''},i,()=>{const u=snap([['items',id]]);put('items',id,{...S.items[id],status:n,since:n===2?(i.since||today()):i.cat==='zubehoer'&&n?i.since||'':''});toast(i.name+': '+stLabel(i.cat,n),'Rückgängig',u)})}}))));return}const it=e.target.closest('[data-id]');if(it)openEd(it.dataset.id)});
 $('invq').addEventListener('input',renderInv);
@@ -847,7 +879,7 @@ $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 $('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const id=b.dataset.wdel,w=S.werte[id];if(!w)return;const us=Object.entries(w.used||{}).filter(([k])=>S.items[k]),u=snap([['werte',id]].concat(us.map(([k])=>['items',k])));zurueck(Object.fromEntries(us));del('werte',id);toast('Messung gelöscht','Rückgängig',u)});
 $('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b){const u=snap([['log',b.dataset.ldel]]);del('log',b.dataset.ldel);toast('Notiz gelöscht','Rückgängig',u)}});
 $('w_date').value=today();$('l_date').value=today();$('pf_date').value=today();
-function startDo(k){if(k==='messen')return newVal();
+function startDo(k){if(k==='messen')return openWer('becken');
   if(['scheiben','schneiden','mulm','filter'].includes(k)&&!$('sh_pfl').classList.contains('on')){const id=uid();put('pflege',id,{date:today(),type:k,created:Date.now(),note:'',liters:'',item:'',ml:0,deducted:0});toast(TASKS[k].l+' erledigt','Rückgängig',()=>delPfl(id,true));return}
   pflType=k;$('pf_date').value=today();$('pf_note').value='';$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?Math.round(volL()*.3):'';pflForm(true);openSheet('sh_pfl')}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-do]');if(d)startDo(d.dataset.do)});
@@ -862,13 +894,13 @@ function delPfl(id,quiet){const p=S.pflege[id];if(!p)return;const us=benutzt(p),
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b)delPfl(b.dataset.pdel);});
 $('ivals').addEventListener('change',e=>{const i=e.target.closest('[data-iv]');if(!i)return;putMeta({iv:{...(S.meta.iv||{}),[i.dataset.iv]:Math.max(0,parseInt(i.value)||0)}})});
 $('pf_vol').addEventListener('change',e=>{const v=parseInt(e.target.value);if(v>0)putMeta({vol:v})});
-$('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_date').value||today(),created:Date.now()};let any=false;
-  Object.keys(PARAMS).forEach(k=>{const v=$('w_'+k).value;o[k]=v===''?'':+v;if(v!=='')any=true});
+$('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_date').value||today(),created:Date.now()},l=wo==='leitung',evf=l&&$('w_q').value==='evf';let any=false;
+  Object.keys(PARAMS).forEach(k=>{const v=l&&k==='temp'?'':$('w_'+k).value;o[k]=v===''?'':+v;if(v!=='')any=true});
   if(!any){flash('Mindestens einen Wert eintragen');return}
   o.used={};const msg=[];
-  Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort(zuerst)[0];
+  if(!evf)Object.keys(PARAMS).forEach(k=>{if(o[k]==='')return;const t=items().filter(i=>isReag(i)&&i.param===k&&+i.status>=1&&(restOf(i)??0)>0).sort(zuerst)[0];
     if(t){Object.assign(o.used,verbrauch(t.id,1));const r=items().filter(i=>+i.status>=1&&grp(i)===grp(t)).reduce((a,i)=>a+(restOf(i)??0),0);if(r<=5)msg.push(t.name+': nur noch '+r);if(expState(t)==='ab')msg.push(t.name+' ist abgelaufen, Wert evtl. ungenau')}});
-  put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
+  if(l){o.quelle=evf?'evf':'selbst';putLtg(uid(),o);wq='leitung'}else put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
   closeSheet();const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const text=$('l_text').value.trim(),f=$('l_photo').files[0];if(!text&&!f){toast('Schreib etwas oder wähl ein Foto');return}
   const o={date:$('l_date').value||today(),kind:$('l_kind').value,text,created:Date.now()};
@@ -1373,7 +1405,7 @@ async function offer(filename,text,btn){
 const csvCell=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const dec=v=>v===''||v==null?'':String(v).replace('.',',');
 $('bk_dl').onclick=()=>offer('aquaplug-backup-'+stamp()+'.json',JSON.stringify({app:'aquaplug',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
-$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>dec(w[k]))].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).concat(leitung()).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l;Wasser'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>((w.kl||[]).includes(k)?'<':'')+dec(w[k])),w.quelle?`Leitung (${QL[w.quelle]})`:'Becken'].map(csvCell).join(';'))).join('\r\n'))};
 $('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,(TASKS[p.type]||TASKS.sonst).l+(p.skip?' (übersprungen)':''),dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
 let pendingImport=null;
 const COLS=['items','werte','log','pflege'],okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
@@ -1436,7 +1468,7 @@ function renderSich(){const l=sichL||[];$('si_box').hidden=!sichL;if(!sichL)retu
 $('si_auf').onclick=()=>{sichAuf=!sichAuf;renderSich()};
 $('si_list').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;const x=sichL.find(y=>String(y.id)===b.dataset.si);frage('Stand zurückholen?',`<p>Die App springt auf den Stand von <b>${fmtZ(x.erstellt)}</b> zurück. Alles, was danach dazukam, verschwindet.</p><p class="mut">Dein jetziger Stand wird vorher gesichert, du kannst also wieder zurück.</p>`,'Zurückholen',async()=>{toast('Wird zurückgeholt …',null,null,true);try{await Promise.all(Object.values(queues));const r=ok(await sb.rpc('sicherung_einspielen',{p_id:x.id}));await loadAll();refresh();await loadSich();toast(`${r.data} Einträge zurückgeholt`)}catch(err){flash('Zurückholen fehlgeschlagen: '+(err.message||err))}},'Abbrechen',true)});
 /* Hinweis auf neue Version */
-const BAU='364a0d6546';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
+const BAU='8bf22fea89';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
 document.addEventListener('visibilitychange',bauCheck);setInterval(bauCheck,600000);setTimeout(bauCheck,3000);
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 start();
