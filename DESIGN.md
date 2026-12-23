@@ -82,6 +82,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Leitungswasser:** eigener Umschalter unter Wasser, EVF-Analyse und eigene Messung nebeneinander, ohne Bewertung. Zählt nie als Beckenmessung. Im Becken-Diagramm eine blaue gestrichelte Linie „Leitung“.
 - **Formauswahl:** waagerechte Reihe mit 3D-Vorschaubildern in der gewählten Farbe, Auswahl mit orangem Rand.
 - **Packungen:** Füllstände stehen nur im Inventar. „Neu gekauft“ legt eine neue Packung mit eigenem Preis und eigener Haltbarkeit an. Leer heißt weg, mit Rest bleiben beide, die leerste wird zuerst verbraucht. Aufgebrauchtes steht grau im Verlauf und lässt sich zurückholen.
+- **Einkaufen:** Umschalter im Inventar, „Vorhanden“ und „Einkaufen“. Oben Anzahl und Summe, darunter Nachkaufen und Geplant. Kreis antippen heißt gekauft (Preis bestätigen), Zeile antippen ändert Preis und Shop-Link. Das Plus setzt dort etwas auf die Liste. In der Übersicht steht nur eine Zeile.
 - **Rückfrage:** nur, wenn es Tieren schaden kann oder viele Daten betrifft (zu früher Besatz, Stand zurückholen). Sonst gilt Rückgängig.
 - **Neue Version:** dunkle Pille oben mit „Jetzt laden“, nie automatisch neu laden.
 - **Kachel:** Gerät mit Zustand, zwei nebeneinander.
@@ -123,6 +124,7 @@ Heller, bläulich-grauer Hintergrund mit Verlauf und weichem Schatten statt Bode
 
 - **Erinnerungen** starten mit dem Einfülldatum. Was noch nie erledigt wurde, zählt ab diesem Tag.
 - **Fast leer** heißt unter 20 %. Eine abgelaufene Packung zählt nicht als Reserve.
+- **Einkaufsliste** ist alles Geplante, dazu Mittel und Tests, die fast leer oder abgelaufen sind und keinen Ersatz haben. Pro Mittel oder Test ein Eintrag. Beim Nachkauf verschwindet eine abgelaufene Packung.
 - **Geplantes** wird nie verbraucht oder für die Pflege vorgeschlagen.
 - **Eingefahren** heißt mindestens 3 Wochen und Nitrit zweimal hintereinander bei 0.
 - **Pflege** wird nur unter Pflege eingetragen, nicht als Notiz, sonst läuft die Erinnerung weiter.
