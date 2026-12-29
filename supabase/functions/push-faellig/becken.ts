@@ -63,3 +63,19 @@ export function grenze(meta: R, k: string): { ok: number[]; wa: number[] } | nul
   const paar = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every((n) => typeof n === "number" && isFinite(n)) && x[0] <= x[1];
   return paar(g[k]?.ok) && paar(g[k]?.wa) ? { ok: g[k].ok, wa: g[k].wa } : undefined;
 }
+
+// Mehrere Becken: Angaben weiterer Becken stehen in meta als „kennung:feld“, ihre Einträge tragen die Kennung in bk.
+// Ohne Kennung ist es das erste Becken. Vorräte (Zubehör) und die Angaben in KONTO gelten für alle
+const KONTO = ["pushHour", "leitung"];
+export const bkListe = (m: R): string[] => [""].concat(Object.keys(m).filter((k) => /^[a-z0-9]{6,24}:becken$/.test(k) && m[k] && typeof m[k] === "object").map((k) => k.slice(0, -7)).sort());
+export function bkMeta(m: R, id: string): R {
+  const o: R = {};
+  for (const [k, v] of Object.entries(m)) {
+    const i = k.indexOf(":");
+    if (i < 0) { if (!id || KONTO.includes(k)) o[k] = v; } else if (id && k.slice(0, i) === id) o[k.slice(i + 1)] = v;
+  }
+  return o;
+}
+export const bkFeld = (id: string, k: string) => (!id || KONTO.includes(k) ? k : id + ":" + k);
+export const bkPasst = (d: R, id: string, ids: string[]) => d.cat === "zubehoer" || (ids.includes(d.bk) ? d.bk : "") === id;
+export const bkName = (m: R, id: string) => String(obj(m[bkFeld(id, "becken")]).name || "").trim() || (id ? "Becken " + (bkListe(m).indexOf(id) + 1) : "Mein Becken");

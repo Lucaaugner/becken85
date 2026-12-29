@@ -77,6 +77,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Kopfzeile:** großer Titel, rechts Zahnrad (Einstellungen) und Plus (Neues eintragen).
 - **Liste:** Symbol, Titel, Nebentext, rechts Status, Haken oder Pfeil.
 - **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
+- **Becken wechseln:** Der Name oben ist in der Übersicht der Titel, sonst die kleine Zeile darunter. Antippen öffnet die Liste mit fälligen Aufgaben und „Neues Becken“. Vorräte sind für alle Becken gemeinsam. Hat ein anderes Becken etwas fällig, steht es unten in der Übersicht.
 - **Becken einrichten:** eine Frage pro Seite, ein oranger Knopf unten, danach Vorschläge mit Grund. Jede Zahl ist änderbar, Neues und Geändertes steht orange dabei. Ein Look ändert nie still eine Aufgabe, die App fragt nach.
 - **Diagramm:** Mit dem Finger drüberfahren zeigt oben in einer dunklen Pille Wert und Datum des nächsten Punkts.
 - **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.

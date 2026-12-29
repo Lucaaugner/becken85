@@ -1,6 +1,6 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { aufgaben, faellig } from "./becken.ts";
+import { aufgaben, bkListe, bkMeta, bkName, bkPasst, faellig } from "./becken.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = {
@@ -40,14 +40,33 @@ async function rows(table: string, owner: string) {
 // gleiche Logik wie in der App
 async function summary(owner: string) {
   const [metaRows, pflege, werte, items] = await Promise.all([rows("meta", owner), rows("pflege", owner), rows("werte", owner), rows("items", owner)]);
-  return zusammen(metaRows[0] || {}, pflege, werte, items, berlinDay());
+  return alleBecken(metaRows[0] || {}, pflege, werte, items, berlinDay());
 }
 
+const nachricht = (tasks: number, all: string[]) => all.length ? { title: tasks ? `AquaPlug: ${tasks} ${tasks === 1 ? "Aufgabe" : "Aufgaben"} fällig` : "AquaPlug: Vorräte prüfen", body: all.join(" · ") } : null;
+
+// Bei mehreren Becken steht der Name vor den Aufgaben, die gemeinsamen Vorräte kommen einmal am Schluss
+export function alleBecken(meta: any, pflege: any[], werte: any[], items: any[], today: string) {
+  const ids = bkListe(meta);
+  if (ids.length < 2) return zusammen(meta, pflege, werte, items, today);
+  let tasks = 0;
+  const all: string[] = [];
+  for (const id of ids) {
+    const t = teile(bkMeta(meta, id), pflege.filter((p) => bkPasst(p, id, ids)), werte.filter((w) => bkPasst(w, id, ids)), [], today);
+    tasks += t.lines.length;
+    if (t.lines.length) all.push(`${bkName(meta, id).replace(/ · /g, " ")}: ${t.lines.join(", ")}`);
+  }
+  return nachricht(tasks, all.concat(teile({}, [], [], items, today).extra));
+}
 export function zusammen(meta: any, pflege: any[], werte: any[], items: any[], today: string) {
+  const { lines, extra } = teile(meta, pflege, werte, items, today);
+  return nachricht(lines.length, lines.concat(extra));
+}
+
+function teile(meta: any, pflege: any[], werte: any[], items: any[], today: string) {
   // Reihenfolge wie in der Aufgabenliste. Aufgabennamen sind frei wählbar, das Trennzeichen der Nachricht darf nicht darin vorkommen
   const folge = Object.keys(aufgaben(meta));
   const lines = faellig(meta, pflege, werte, today).filter((d) => d.left <= 0).sort((a, b) => folge.indexOf(a.k) - folge.indexOf(b.k)).map(({ l, left }) => `${l.replace(/ · /g, " ")} (${left === 0 ? "heute" : `${-left} ${left === -1 ? "Tag" : "Tage"} überfällig`})`);
-  const tasks = lines.length;
   const extra: string[] = [];
   const da = items.filter((i) => !i.weg), rest = (i: any) => i.rest === "" || i.rest == null ? +i.vol : +i.rest;
   const abgelaufen = (i: any) => !!i.exp && /^\d{4}-\d{2}-\d{2}$/.test(i.exp) && dayDiff(today, i.exp) < 0;
@@ -61,10 +80,7 @@ export function zusammen(meta: any, pflege: any[], werte: any[], items: any[], t
     if (r / +i.vol < 0.2 && !reserve(i)) extra.push(r > 0 ? `${i.name} fast leer (${num(r)} ${unit})` : `${i.name} leer`);
     if (abgelaufen(i)) extra.push(`${i.name} abgelaufen`);
   }
-  const all = lines.concat(extra);
-  if (!all.length) return null;
-  const title = tasks ? `AquaPlug: ${tasks} ${tasks === 1 ? "Aufgabe" : "Aufgaben"} fällig` : "AquaPlug: Vorräte prüfen";
-  return { title, body: all.join(" · ") };
+  return { lines, extra };
 }
 
 async function sendTo(owner: string, msg: { title: string; body: string }) {

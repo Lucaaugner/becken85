@@ -2,7 +2,7 @@
 // Gibt NUR Aufgaben mit Fälligkeit, die letzten Wasserwerte und die Lichtzeiten aus. Kein Name, keine Preise, Notizen, Fotos oder Kennungen.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { berlinDay, dueList, offenerName, offenesKuerzel, PARAMS, type DB, type Rec } from "./core.ts";
-import { grenze } from "./becken.ts";
+import { bkListe, bkMeta, bkPasst, grenze } from "./becken.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const addDay = (s: string, n: number) => new Date(Date.parse(s + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -23,6 +23,16 @@ export function auszug(db: DB, today: string) {
   return { aufgaben, werte, licht: led && zeit(led.on) && zeit(led.off) ? { an: zeit(led.on), aus: zeit(led.off) } : null };
 }
 
+// Mehrere Becken: Aufgaben aller Becken mit „Becken 2:“ davor, weil Namen privat bleiben. Werte und Licht zeigen das erste Becken
+export function alleBecken(db: DB, today: string) {
+  const ids = bkListe(db.meta);
+  if (ids.length < 2) return auszug(db, today);
+  const teil = (o: Record<string, Rec>, id: string) => Object.fromEntries(Object.entries(o).filter(([, d]) => bkPasst(d, id, ids)));
+  const je = ids.map((id) => auszug({ items: teil(db.items, id), werte: teil(db.werte, id), pflege: teil(db.pflege, id), log: {}, meta: bkMeta(db.meta, id) }, today));
+  const aufgaben = je.flatMap((x, n) => x.aufgaben.map((a) => ({ ...a, k: n ? a.k + "_" + (n + 1) : a.k, l: `Becken ${n + 1}: ${a.l}` }))).sort((a, b) => ((a.am || "") < (b.am || "") ? -1 : (a.am || "") > (b.am || "") ? 1 : 0));
+  return { ...je[0], aufgaben };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "GET") return new Response("{}", { status: 405, headers: head });
   try {
@@ -36,7 +46,7 @@ Deno.serve(async (req) => {
         for (const r of data || []) db[t][r.id] = r.data;
       }
     }
-    return new Response(JSON.stringify(auszug(db, berlinDay())), { headers: head });
+    return new Response(JSON.stringify(alleBecken(db, berlinDay())), { headers: head });
   } catch (e) {
     console.error(e);
     return new Response("{}", { status: 500, headers: head });
