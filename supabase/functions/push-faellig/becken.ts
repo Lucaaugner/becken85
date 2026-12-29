@@ -2,7 +2,8 @@
 // Dieselbe Datei liegt bei alexa, push-faellig und widget, die App hat dieselben Regeln in index.html. Der Test prüft beides.
 // Fehlt meta.becken, gilt alles wie vor dem Einrichten.
 type R = Record<string, any>;
-export type Aufgabe = { l: string; iv: number };
+// ab: Tag, an dem die Aufgabe dazukam. Nie Erledigtes zählt frühestens ab dann
+export type Aufgabe = { l: string; iv: number; ab?: string };
 export const STANDARD: Record<string, Aufgabe> = {
   wasserwechsel: { l: "Wasserwechsel", iv: 7 }, duengen: { l: "Düngen", iv: 7 }, messen: { l: "Wasserwerte messen", iv: 7 },
   scheiben: { l: "Scheiben putzen", iv: 7 }, schneiden: { l: "Pflanzen schneiden", iv: 14 }, mulm: { l: "Mulm absaugen", iv: 14 }, filter: { l: "Filter reinigen", iv: 30 },
@@ -21,7 +22,7 @@ export function aufgaben(meta: R): Record<string, Aufgabe> {
   for (const [k, v] of Object.entries(da)) {
     if (!/^[a-z][a-z0-9_]{0,39}$/.test(k) || k === "sonst" || !v || typeof v !== "object") continue;
     const s = eigen(STANDARD, k) ? STANDARD[k] : null;
-    out[k] = { l: String(v.l || s?.l || "Aufgabe").replace(/\s+/g, " ").trim().slice(0, 60), iv: v.an === false ? 0 : tage(v.iv) ?? s?.iv ?? 0 };
+    out[k] = { l: String(v.l || s?.l || "Aufgabe").replace(/\s+/g, " ").trim().slice(0, 60), iv: v.an === false ? 0 : tage(v.iv) ?? s?.iv ?? 0, ...(tag(v.ab) && { ab: v.ab }) };
   }
   // Der in der App oder über Alexa geänderte Rhythmus geht vor, schaltet aber nichts ein, was beim Becken aus ist
   for (const k of Object.keys(out)) { const n = eigen(iv, k) ? tage(iv[k]) : null; if (n !== null && !(eingerichtet && (!eigen(da, k) || da[k]?.an === false))) out[k].iv = n; }
@@ -36,13 +37,13 @@ export function beginn(meta: R): string | null {
 export function faellig(meta: R, pflege: R[], werte: R[], today: string) {
   const start = beginn(meta), ein = tag(meta.einfahrStart);
   if (!start) return [];
-  return Object.entries(aufgaben(meta)).filter(([, a]) => a.iv > 0).map(([k, { l, iv }]) => {
+  return Object.entries(aufgaben(meta)).filter(([, a]) => a.iv > 0).map(([k, { l, iv, ab: neu }]) => {
     let ds = pflege.filter((p) => p.type === k && !p.skip).map((p) => p.date);
     if (k === "messen") ds = ds.concat(werte.map((w) => w.date));
     const last: string | null = ds.filter(Boolean).sort().pop() || null;
     // Übersprungene zählen für den Termin, aber nicht als erledigt
     const sk = pflege.filter((p) => p.type === k && p.skip && (!last || p.date > last));
-    const ab = sk.map((p) => p.ab || p.date).concat(last || [], last ? ein || [] : start).sort().pop();
+    const ab = sk.map((p) => p.ab || p.date).concat(last || [], last ? ein || [] : neu && neu > start ? neu : start).sort().pop();
     let left = iv - dayDiff(ab, today);
     const sp = tag(eigen(obj(meta.later), k) ? meta.later[k] : null);
     if (sp && sp > today) left = Math.max(left, dayDiff(today, sp));

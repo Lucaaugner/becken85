@@ -21,6 +21,7 @@ export const BECKEN = {
   'läuft seit 2 Jahren': { einfahrStart: '2024-12-29', vol: 100, becken: { v: 1, stand: 'laeuft', start: '2026-12-25', aufgaben: std } },
   'läuft, Datum unbekannt': { einfahrStart: null, vol: 100, becken: { v: 1, stand: 'laeuft', start: '2026-12-20', aufgaben: std } },
   'noch geplant': { einfahrStart: null, vol: 100, becken: { v: 1, stand: 'geplant', aufgaben: std } },
+  'neue Aufgabe beim laufenden Becken': { einfahrStart: '2026-09-01', vol: 65, becken: { v: 1, stand: 'laeuft', aufgaben: { ...std, filter: a(90), schlauch: { ...a(90, 'Schläuche prüfen'), ab: '2026-12-28' }, co2: { ...a(30, 'CO₂-Flasche prüfen'), ab: 'gestern' } } } },
   'kaputte Angaben': { einfahrStart: '2026-10-01', iv: { mulm: 'abc', filter: -5 }, becken: { v: 1, start: 'morgen', aufgaben: { 'Böse Taste': a(3), constructor: a(5, 'Eigene · Aufgabe'), co2: null, filter: { iv: 'x' }, mulm: { iv: 1e9 } }, grenzen: { ph: { ok: [9, 1] }, kh: 'x' } } },
 };
 let s = 9; const r = () => (s = s * 16807 % 2147483647) / 2147483647, tag = n => new Date(Date.parse(HEUTE) - n * 864e5).toISOString().slice(0, 10);
@@ -70,3 +71,19 @@ const g = BECKEN['Garnelen 30 l, Schwammfilter']; X.stand({ meta: g }); assert.e
 const wd = m => W.auszug({ meta: m, pflege: {}, werte: { w: { date: HEUTE, ph: 8.4, fe: 0 } }, items: {}, log: {} }, HEUTE).werte; assert.deepEqual(wd(g)[0].ok, [6.5, 8.5]); assert.equal(wd({})[0].ok, undefined); assert.equal(wd(BECKEN['Aufzucht ohne Pflanzen'])[1].ok, null);
 assert.match(A.context({ meta: g, pflege: {}, werte: {}, items: {}, log: {} }, HEUTE), /pH gut von 6.5 bis 8.5/);
 console.log('OK Grenzwerte: eigene, übliche und bewusst keine');
+
+// Vorschläge beim Einrichten: Ergebnis wie bestätigt speichern und durch alle vier Teile rechnen
+const V = q => X.vorschlag({ filter: [{ id: 'a', art: 'innen' }], ...q }), sp = v => ({ becken: { v: 1, stand: 'laeuft', start: '2026-12-20', aufgaben: v.aufgaben, grenzen: v.grenzen }, vol: 50 }), plan = v => Object.fromEntries(Object.entries(v.aufgaben).map(([k, x]) => [k, x.iv]));
+const wie = V({ boden: 'sand', fische: true }); assert.deepEqual({ ...plan(wie) }, Object.fromEntries(Object.entries(std).map(([k, x]) => [k, x.iv]))); for (const [k, p] of Object.entries(X.PARAMS)) assert.deepEqual([[...wie.grenzen[k].ok], [...wie.grenzen[k].wa]], [[...p.ok], [...p.wa]]);
+for (const [q, soll, fehlt] of [
+  [{ filter: [{ id: 'a', art: 'aussen' }] }, { filter: 90, schlauch: 90 }, ['nachfuellen', 'co2']],
+  [{ filter: [{ id: 'a', art: 'schwamm' }] }, { filter: 30 }, ['schlauch']],
+  [{ filter: [{ id: 'a', art: 'kein' }], pflanzen: false }, { mulm: 14 }, ['filter', 'duengen', 'schneiden']],
+  [{ filter: [{ id: 'a', art: 'unbekannt' }], boden: 'soil' }, { filter: 30 }, ['mulm']],
+  [{ filter: [{ id: 'a', art: 'aussen', name: 'Groß' }, { id: 'b7', art: 'innen', name: 'Klein' }], co2: 'flasche', offen: true }, { filter: 90, schlauch: 90, filter_b7: 30, co2: 30, nachfuellen: 7 }, []],
+]) { const v = V(q), h = plan(v); for (const k in soll) assert.equal(h[k], soll[k], k); for (const k of fehlt) assert(!(k in h), k);
+  const db = { meta: JSON.parse(JSON.stringify(sp(v))), pflege: {}, werte: {}, items: {}, log: {} }; X.stand(db); assert.deepEqual([...X.dueList()].map(d => [d.k, d.l, d.left]), A.dueList(db, HEUTE).map(d => [d.k, d.l, d.left])); assert.equal(W.auszug(db, HEUTE).aufgaben.length, Object.keys(h).length); }
+assert.equal(V({ pflanzen: false }).grenzen.fe, null); assert.deepEqual([...V({ boden: 'soil' }).grenzen.kh.ok], [0, 12]); assert.deepEqual([...V({ garnelen: 'neo' }).grenzen.no3.ok], [0, 35]); assert.deepEqual([...V({ garnelen: 'neo', fische: true }).grenzen.ph.ok], [6.5, 7.8]);
+const kf = V({ garnelen: 'biene', fische: true }); assert.deepEqual([...kf.konflikt], ['KH']); assert.equal(kf.grenzen.kh, null);
+assert.equal(due(BECKEN['neue Aufgabe beim laufenden Becken']).find(d => d.k === 'schlauch').left, 89);
+console.log('OK Vorschläge: wie heute beim bisherigen Becken, passend je Filter, Boden, CO₂ und Tieren, überall gleich');

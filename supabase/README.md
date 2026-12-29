@@ -14,8 +14,10 @@ Fehlt `meta.becken`, rechnet alles wie bisher.
 
 ## Neue Felder in `meta`
 
-`becken: {v, name, stand: geplant|neu|laeuft, start, aufgaben: {kürzel: {l, iv, an}}, grenzen: {wert: {ok, wa} | null}}`
+`becken: {v, name, stand: geplant|neu|laeuft, start, aufgaben: {kürzel: {l, iv, an, ab, eig}}, grenzen: {wert: {ok, wa} | null}}`
 
 - Sind Aufgaben eingetragen, gelten nur diese. `iv` in `meta` geht beim Rhythmus vor.
 - `start`: ab wann nie Erledigtes zählt, für Becken, die schon länger laufen.
 - Ist `becken` da, aber `vol` nicht, wird keine Dosis vorgeschlagen.
+- `ab` bei einer Aufgabe: Tag, an dem sie dazukam. Nie Erledigtes zählt frühestens ab dann. `eig`: Zahl kommt von Hand, neue Vorschläge ersetzen sie nicht.
+- Nur für die App: `mass {b, t, h}` in cm, `look`, `pflanzen`, `boden`, `co2`, `garnelen`, `ohneFilter`. Die Filterart steht als `art` beim Filter im Inventar.

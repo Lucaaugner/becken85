@@ -77,6 +77,7 @@ Eingabefelder nie kleiner als 16 px, sonst zoomt das iPhone hinein.
 - **Kopfzeile:** großer Titel, rechts Zahnrad (Einstellungen) und Plus (Neues eintragen).
 - **Liste:** Symbol, Titel, Nebentext, rechts Status, Haken oder Pfeil.
 - **Aufgabe:** Kreis antippen heißt erledigt, Zeile antippen öffnet Erledigt, Überspringen und (wenn fällig) Morgen erinnern. Übersprungenes steht im Verlauf grau.
+- **Becken einrichten:** eine Frage pro Seite, ein oranger Knopf unten, danach Vorschläge mit Grund. Jede Zahl ist änderbar, Neues und Geändertes steht orange dabei. Ein Look ändert nie still eine Aufgabe, die App fragt nach.
 - **Diagramm:** Mit dem Finger drüberfahren zeigt oben in einer dunklen Pille Wert und Datum des nächsten Punkts.
 - **Messung:** eine Zeile pro Datum mit Bewertung, antippen klappt alle Werte auf. Fünf sichtbar, der Rest auf Knopfdruck.
 - **Leitungswasser:** eigener Umschalter unter Wasser, EVF-Analyse und eigene Messung nebeneinander, ohne Bewertung. Zählt nie als Beckenmessung. Im Becken-Diagramm eine blaue gestrichelte Linie „Leitung“.
