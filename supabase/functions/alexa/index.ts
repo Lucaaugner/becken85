@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { berlinDay, context, finalWrites, undoOps, type DB, type Rec } from "./core.ts";
-import { applyAlle, leitungText } from "./leitung.ts";
+import { berlinDay, finalWrites, undoOps, type DB, type Rec } from "./core.ts";
+import { applyBecken, rueckfrage, stand } from "./mehrere.ts";
 import { frage, GRENZE } from "./claude.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -122,7 +122,7 @@ async function talk(tok: string, textIn: string, sess: Rec) {
     const today = berlinDay();
     const db = await loadDB(owner);
     let r: Rec;
-    try { r = await askClaude("AKTUELLER STAND\n" + context(db, today) + leitungText(db), history, text, pending, start); }
+    try { r = await askClaude("AKTUELLER STAND\n" + stand(db, today), history, text, pending, start); }
     catch (e) {
       const m = (e as Error).message;
       console.error("claude-fehler", (e as Error).name, m === "NOKEY" || m === "BADKEY" || m.startsWith("API ") || m.startsWith("nach ") ? m.slice(0, 400) : "netzwerk");
@@ -133,12 +133,14 @@ async function talk(tok: string, textIn: string, sess: Rec) {
     let acts: Rec[] = Array.isArray(r.actions) ? r.actions : [];
     if (r.confirm_pending && pending.length) acts = [...pending, ...acts];
     let speech = String(r.speech || "Okay.");
+    const offen: Rec[] = r.confirm_pending ? [] : Array.isArray(r.pending_actions) ? r.pending_actions : [], welches = rueckfrage(db, [...acts, ...offen]);
+    if (welches) return out(welches, false, r.confirm_pending ? pending : offen);
     if (acts.some((a) => a.op === "undo")) {
       speech = await undo(owner);
       acts = acts.filter((a) => a.op !== "undo");
     }
     if (acts.length) {
-      const res = applyAlle(db, acts, today);
+      const res = applyBecken(db, acts, today);
       if (res.errors.length) console.error("apply", res.errors);
       if (res.changes.length) {
         for (const c of finalWrites(res.changes)) await write(owner, c.t, c.id, c.next);
@@ -147,9 +149,7 @@ async function talk(tok: string, textIn: string, sess: Rec) {
       if (res.errors.length && !res.changes.length) speech = "Das konnte ich leider nicht eintragen. Sag es bitte nochmal etwas anders.";
       else if (res.errors.length) speech += " Ein Teil hat aber nicht geklappt, schau am besten kurz in der App nach.";
     }
-    const nextPending = r.confirm_pending ? [] : Array.isArray(r.pending_actions) ? r.pending_actions : [];
-    const end = nextPending.length ? false : !!r.end_session;
-    return out(speech, end, nextPending);
+    return out(speech, offen.length ? false : !!r.end_session, offen);
   } catch (e) {
     console.error(e);
     return out("Da ist gerade etwas schiefgelaufen. Versuch es bitte nochmal.", true);

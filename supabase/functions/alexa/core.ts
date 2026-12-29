@@ -94,35 +94,43 @@ export function zuFrueh(db: DB, today: string): string[] {
   return g;
 }
 
-export function context(db: DB, today: string) {
+// Eine Zeile Inventar. Bei gemeinsamen Vorräten steht die Reichweite je Becken dabei
+export function inventarZeile(db: DB, id: string, i: Rec, je: [string, DB][] = [["", db]]) {
+  const d: string[] = [];
+  if (i.cat === "boden") { if (+i.qty > 1) d.push(`${i.qty} kg`); }
+  else if (+i.qty > 1 || ["fisch", "garnele"].includes(i.cat)) d.push(`${i.qty || 1} Stück`);
+  if (i.price !== "" && i.price != null) d.push(`Preis gesamt ${i.price} €`);
+  if (Array.isArray(i.buys) && i.buys.length) d.push(`${i.buys.length}× nachgekauft`);
+  const r = restOf(i);
+  if (r != null) d.push(`${isReag(i) ? "noch " + r1(r) + " von " + i.vol + " Messungen" : r1(r) + " von " + i.vol + " ml"}`);
+  if (+i.doseMl > 0) {
+    d.push(`Dosis ${i.doseMl} ml je ${i.doseL} l`);
+    for (const [name, x] of je) {
+      const ww = TASKS.wasserwechsel.rx!.test(i.name || ""), L = ww ? wwL(x) : volL(x), ds = doseFor(i, L);
+      if (ds && r != null) d.push(`REICHWEITE${name}: ${ds} ml pro ${ww ? "Wasserwechsel mit " + L + " l" : "Dosis fürs ganze Becken (" + L + " l)"}, reicht noch für etwa ${Math.floor(r / ds)} Mal`);
+    }
+  }
+  const pk = packs(db, i);
+  if (pk.length > 1) d.push(pk[0][0] === id ? `wird zuerst verbraucht, zusammen ${vorrat(db, i)}` : "Reserve");
+  if (i.param) d.push(`misst ${PARAMS[i.param] || i.param}`);
+  if (i.exp) d.push(`haltbar bis ${i.exp}`);
+  if (i.form === "licht") d.push(i.on && i.off ? `an ${i.on}–${i.off}` : "keine Zeiten");
+  if (i.since) d.push(`seit ${i.since}`);
+  if (i.src && i.src !== "neu") d.push(i.src === "uebernommen" ? "übernommen" : i.src);
+  if (i.note) d.push(`Notiz: ${i.note}`);
+  return `${id} | ${i.name} | ${i.cat}${i.form ? "/" + i.form : ""} | ${stText(i)} | ${d.join(", ")}`;
+}
+
+// teil: ein Becken von mehreren. Vorräte und Einkaufsliste stehen dann gesammelt in mehrere.ts
+export function context(db: DB, today: string, teil = false) {
   const wd = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long" }).format(new Date(pd(today) + 12 * 3600e3));
-  const L: string[] = [`Heute: ${wd}, ${today}. ${volL(db) == null ? "Füllmenge des Beckens unbekannt: nenne keine Dosis fürs ganze Becken, sondern bitte darum, die Liter zu sagen (einstellung mit vol)" : `Wasser im Becken netto: ${volL(db)} Liter`}. Wasser eingefüllt am: ${db.meta.einfahrStart || "noch nicht eingetragen"}. Benachrichtigung täglich um ${db.meta.pushHour ?? 18} Uhr.${beckenText(db)}`];
+  const L: string[] = [`${teil ? "" : `Heute: ${wd}, ${today}. `}${volL(db) == null ? "Füllmenge des Beckens unbekannt: nenne keine Dosis fürs ganze Becken, sondern bitte darum, die Liter zu sagen (einstellung mit vol)" : `Wasser im Becken netto: ${volL(db)} Liter`}. Wasser eingefüllt am: ${db.meta.einfahrStart || "noch nicht eingetragen"}.${teil ? "" : ` Benachrichtigung täglich um ${db.meta.pushHour ?? 18} Uhr.`}${beckenText(db)}`];
   L.push("\nINVENTAR (id | Name | Kategorie/Art | Status | Details):");
   for (const [id, i] of Object.entries(db.items)) {
-    if (i.weg) continue;
-    const d: string[] = [];
-    if (i.cat === "boden") { if (+i.qty > 1) d.push(`${i.qty} kg`); }
-    else if (+i.qty > 1 || ["fisch", "garnele"].includes(i.cat)) d.push(`${i.qty || 1} Stück`);
-    if (i.price !== "" && i.price != null) d.push(`Preis gesamt ${i.price} €`);
-    if (Array.isArray(i.buys) && i.buys.length) d.push(`${i.buys.length}× nachgekauft`);
-    const r = restOf(i);
-    if (r != null) d.push(`${isReag(i) ? "noch " + r1(r) + " von " + i.vol + " Messungen" : r1(r) + " von " + i.vol + " ml"}`);
-    if (+i.doseMl > 0) {
-      d.push(`Dosis ${i.doseMl} ml je ${i.doseL} l`);
-      const ww = TASKS.wasserwechsel.rx!.test(i.name || ""), L = ww ? wwL(db) : volL(db), ds = doseFor(i, L);
-      if (ds && r != null) d.push(`REICHWEITE: ${ds} ml pro ${ww ? "Wasserwechsel mit " + L + " l" : "Dosis fürs ganze Becken (" + L + " l)"}, reicht noch für etwa ${Math.floor(r / ds)} Mal`);
-    }
-    const pk = packs(db, i);
-    if (pk.length > 1) d.push(pk[0][0] === id ? `wird zuerst verbraucht, zusammen ${vorrat(db, i)}` : "Reserve");
-    if (i.param) d.push(`misst ${PARAMS[i.param] || i.param}`);
-    if (i.exp) d.push(`haltbar bis ${i.exp}`);
-    if (i.form === "licht") d.push(i.on && i.off ? `an ${i.on}–${i.off}` : "keine Zeiten");
-    if (i.since) d.push(`seit ${i.since}`);
-    if (i.src && i.src !== "neu") d.push(i.src === "uebernommen" ? "übernommen" : i.src);
-    if (i.note) d.push(`Notiz: ${i.note}`);
-    L.push(`${id} | ${i.name} | ${i.cat}${i.form ? "/" + i.form : ""} | ${stText(i)} | ${d.join(", ")}`);
+    if (i.weg || (teil && i.cat === "zubehoer")) continue;
+    L.push(inventarZeile(db, id, i));
   }
-  L.push("\nEINKAUFSLISTE (id | Name | Grund | Preis gesamt):\n" + einkaufText(db, today));
+  if (!teil) L.push("\nEINKAUFSLISTE (id | Name | Grund | Preis gesamt):\n" + einkaufText(db, today));
   const due = dueList(db, today);
   L.push("\nFÄLLIGKEITEN (left = Tage bis fällig, negativ = überfällig):");
   L.push(due.length ? due.map((d) => `${d.k} (${d.l}): left ${d.left}, zuletzt erledigt ${d.last || "nie"}, alle ${d.iv} Tage${d.sk ? `, seitdem ${d.sk}× übersprungen` : ""}`).join("\n") : "Noch keine Erinnerungen (kein Wasser eingetragen).");
@@ -194,12 +202,12 @@ export function einkauf(db: DB, today: string) {
   const alle = nach.concat(plan), preise = alle.map(([, i]) => ekPreis(i));
   return { alle, sum: Math.round(preise.reduce((a: number, p) => a + (p || 0), 0) * 100) / 100, ohne: preise.filter((p) => p == null).length };
 }
-function einkaufText(db: DB, today: string) {
+export function einkaufText(db: DB, today: string, zusatz = (_i: Rec) => "") {
   const e = einkauf(db, today);
   if (!e.alle.length) return "leer";
   return `${e.alle.length} ${e.alle.length === 1 ? "Sache" : "Sachen"}, zusammen etwa ${Math.round(e.sum)} Euro${e.ohne ? `, bei ${e.ohne} fehlt der Preis` : ""}\n` + e.alle.map(([id, i]) => {
     const p = ekPreis(i), q = +i.qty || 1, da = +i.status >= 1;
-    return `${id} | ${!da && q > 1 ? q + (i.cat === "boden" ? " kg " : " × ") : ""}${i.name} | ${da ? (abgelaufen(i, today) ? "abgelaufen" : (restOf(i) ?? 0) > 0 ? "fast leer" : "leer") : "geplant"} | ${p == null ? "kein Preis" : "etwa " + p + " €"}`;
+    return `${id} | ${!da && q > 1 ? q + (i.cat === "boden" ? " kg " : " × ") : ""}${i.name} | ${da ? (abgelaufen(i, today) ? "abgelaufen" : (restOf(i) ?? 0) > 0 ? "fast leer" : "leer") : "geplant"} | ${p == null ? "kein Preis" : "etwa " + p + " €"}${zusatz(i)}`;
   }).join("\n");
 }
 const vorrat = (db: DB, i: Rec) => r1(packs(db, i).reduce((a, [, x]) => a + (restOf(x) ?? 0), 0));

@@ -234,6 +234,8 @@ input::-webkit-date-and-time-value{text-align:center;margin:0;line-height:38px}
 /* Menü */
 #menu{position:fixed;z-index:35;min-width:230px;max-width:290px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 12px 44px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08)}
 #menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;text-align:left;font-size:16px}#menu button+button{border-top:1px solid rgba(0,0,0,.07)}
+#menu button:has(small){padding-top:9px;padding-bottom:9px}#menu small{display:block;margin-top:1px;font-size:13px;color:var(--mut)}#menu small.t-wa{color:#a85100}#menu span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#top>div{min-width:0}.bkb{display:inline-flex;align-items:center;gap:6px;max-width:100%;position:relative;font:inherit;letter-spacing:inherit;color:inherit;text-align:left}.bkb::after{content:'';position:absolute;inset:-8px -6px}.bkb>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.1em;margin-bottom:-.1em}.bkb .ic{flex:none;width:.72em;height:.72em;color:var(--mut)}#ttl_s .bkb .ic{width:14px;height:14px}
 #menu button:hover{background:rgba(0,0,0,.04)}#menu .ic:last-child{margin-left:auto;color:var(--acc)}#menu span+.ic{margin-left:auto}
 #mback{position:fixed;inset:0;z-index:34}
 /* Meldung */
@@ -345,13 +347,14 @@ body:not([data-tab=ueb]) #stage{display:none}
     <p class="fh" id="pu_msg" aria-live="polite"></p>
     <p class="ft">Pflege-Rhythmus in Tagen</p>
     <div class="fg"><div class="fgi" id="ivals"></div></div><p class="fh">0 heißt: keine Erinnerung.</p>
-    <p class="ft">Becken</p>
+    <p class="ft" id="beft">Becken</p>
     <div class="list" id="bebox"></div>
     <div class="fg" id="bealt"><div class="fgi">
       <label>Eingefüllt am<input type="date" id="einfahr"></label>
       <label>Wasser im Becken <span class="u">Liter</span><input id="pf_vol" type="number" min="10" max="5000" step="1" inputmode="numeric"></label>
       <div class="fr"><span style="flex:1">Farbe</span><div class="seg"><button type="button" data-farbe="schwarz">Schwarz</button><button type="button" data-farbe="weiss">Weiß</button></div></div>
       <button class="fb del" id="einfahrClr" type="button">Einfülldatum löschen</button></div></div>
+    <div class="fg"><div class="fgi" id="bemehr"></div></div>
     <div id="alexacard"><p class="ft">Alexa</p>
     <div class="fg"><div class="fgi">
       <div id="ax_box" hidden><label class="big"><span class="u">Skill-Adresse (Endpoint)</span><input id="ax_tok" readonly spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></label></div>
@@ -572,24 +575,40 @@ function laterTask(k){const old=S.meta.later||{};putMeta({later:{...old,[k]:addD
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const k=b.dataset.dm,d=dueList().find(x=>x.k===k);if(!d)return;menu(b.nextElementSibling,[{i:'ok',t:'Erledigt',f:()=>startDo(k)},{i:'skip',t:'Überspringen',f:()=>skipTask(k)},d.left<=0&&{i:'later',t:'Morgen erinnern',f:()=>laterTask(k)}])});
 const dueTxt=d=>d.left<=-1e3?['late','noch nie erledigt']:d.left<0?['late',`${-d.left} ${-d.left===1?'Tag':'Tage'} überfällig`]:d.left===0?['soon','heute fällig']:d.left===1?['soon','morgen fällig']:d.left<=2?['soon',`fällig in ${d.left} Tagen`]:['okd',`in ${d.left} Tagen`];
 
+/* Mehrere Becken (gleich wie in becken.ts): Angaben weiterer Becken stehen in meta als „kennung:feld“, ihre Einträge tragen die Kennung in bk.
+   Ohne Kennung ist es das erste Becken. Vorräte (Zubehör) und die Angaben in KONTO gelten für alle */
+const KONTO=['pushHour','leitung'];
+const bkListe=m=>[''].concat(Object.keys(m).filter(k=>/^[a-z0-9]{6,24}:becken$/.test(k)&&m[k]&&typeof m[k]==='object').map(k=>k.slice(0,-7)).sort());
+const bkMeta=(m,id)=>{const o={};for(const [k,v] of Object.entries(m)){const i=k.indexOf(':');if(i<0){if(!id||KONTO.includes(k))o[k]=v}else if(id&&k.slice(0,i)===id)o[k.slice(i+1)]=v}return o};
+const bkFeld=(id,k)=>!id||KONTO.includes(k)?k:id+':'+k;
+const bkPasst=(d,id,ids)=>d.cat==='zubehoer'||(ids.includes(d.bk)?d.bk:'')===id;
+const bkName=(m,id)=>{const n=obj(m[bkFeld(id,'becken')]).name;return String(n||'').trim()||(id?'Becken '+(bkListe(m).indexOf(id)+1):'Mein Becken')};
+
 /* ---------- Daten ---------- */
+/* R hält alles, S nur das gerade gewählte Becken samt gemeinsamer Vorräte */
+const R={items:{},werte:{},log:{},pflege:{},meta:{}};
 const S={items:{},werte:{},log:{},pflege:{},meta:{},plan:true,sel:null};
+let bk='',bkNeu=null;
 const SB_URL='https://zzjlwrkqrrutksvkxthy.supabase.co',SB_KEY='sb_publishable_ftWeJzz02ascD1ipbeqrgA_6QFrDBxb';
 let sb=null,me=null,mode='laden';
 const COLL=['items','werte','log','pflege'];
 const LK='becken85-local';
-const saveLocal=()=>{if(mode!=='lokal')return;try{localStorage.setItem(LK,JSON.stringify({items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta}))}catch(e){}};
+const saveLocal=()=>{if(mode!=='lokal')return;try{localStorage.setItem(LK,JSON.stringify(R))}catch(e){}};
+function sicht(){const ids=bkListe(R.meta);if(bkNeu!==null)ids.push(bk);else if(!ids.includes(bk))bk='';S.meta=bkMeta(R.meta,bk);COLL.forEach(c=>{const o={};for(const id in R[c])if(bkPasst(R[c][id],bk,ids))o[id]=R[c][id];S[c]=o})}
+function alles(o){COLL.forEach(c=>R[c]=o[c]||{});R.meta=o.meta||{};if(bkNeu===null)try{bk=localStorage.getItem('becken85-bk')||''}catch(e){}sicht()}
+/* Kurz ein anderes Becken ausrechnen, ohne umzuschalten */
+function inBk(id,fn){if(id===bk)return fn();const a={bk,items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta};bk=id;sicht();try{return fn()}finally{bk=a.bk;delete a.bk;Object.assign(S,a)}}
 const queues={};
 function q(key,fn){const p=(queues[key]||Promise.resolve()).then(fn).catch(e=>{console.error(e);flash('Speichern fehlgeschlagen: '+(e&&e.message||e))});queues[key]=p;return p}
 const ok=r=>{if(r&&r.error)throw r.error;return r};
-function put(col,id,data){S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
-function del(col,id){delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
+function put(col,id,d,b=bk){const {bk:_,...data}=d;if(b&&!(col==='items'&&d.cat==='zubehoer'))data.bk=b;R[col][id]=data;if(b===bk||!data.bk)S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
+function del(col,id){delete R[col][id];delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
 /* Nur geänderte Felder speichern, sonst überschreiben sich zwei Geräte. Fehlt die Funktion auf dem Server noch, wie bisher alles speichern */
-function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.rpc('meta_aendern',{p_patch:patch}).then(r=>r.error&&r.error.code==='PGRST202'?sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}):r).then(ok));saveLocal();return Promise.resolve()}
+function putMeta(p){S.meta={...S.meta,...p};const patch=Object.fromEntries(Object.entries(p).map(([k,v])=>[bkFeld(bk,k),v]));R.meta={...R.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.rpc('meta_aendern',{p_patch:patch}).then(r=>r.error&&r.error.code==='PGRST202'?sb.from('meta').upsert({owner:me.id,data:R.meta},{onConflict:'owner'}):r).then(ok));saveLocal();return Promise.resolve()}
 function flash(t){toast(t,null,null,/fehlgeschlagen|konnte|konnten|nicht erreichbar|lokal/.test(t||''))}
 function setMode(m){mode=m;$('mode').textContent='';if(m==='lokal')toast('Nur in diesem Browser gespeichert')}
 
-function localMode(){setMode('lokal');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');Object.assign(S,{items:o.items||{},werte:o.werte||{},log:o.log||{},pflege:o.pflege||{},meta:o.meta||{}})}catch(e){}refresh()}
+function localMode(){setMode('lokal');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');alles(o)}catch(e){}refresh()}
 async function initStore(){
   if(!window.supabase||!supabase.createClient){localMode();flash('Server nicht erreichbar, nur lokal gespeichert');return}
   sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -599,17 +618,17 @@ async function initStore(){
 }
 let chan=null;
 async function loadAll(){
-  await Promise.all(Object.values(queues));
-  for(const c of COLL){const o={};for(let n=0;;n+=1000){const r=ok(await sb.from(c).select('id,data').order('id').range(n,n+999));(r.data||[]).forEach(x=>o[x.id]=x.data||{});if((r.data||[]).length<1000)break}S[c]=o}
-  const m=ok(await sb.from('meta').select('data').maybeSingle());S.meta=m.data&&m.data.data?m.data.data:{};
+  await Promise.all(Object.values(queues));const neu={};
+  for(const c of COLL){const o={};for(let n=0;;n+=1000){const r=ok(await sb.from(c).select('id,data').order('id').range(n,n+999));(r.data||[]).forEach(x=>o[x.id]=x.data||{});if((r.data||[]).length<1000)break}neu[c]=o}
+  const m=ok(await sb.from('meta').select('data').maybeSingle());neu.meta=m.data&&m.data.data?m.data.data:{};alles(neu);
 }
 async function startData(user){
   me=user;$('login').classList.remove('on');$('logout').hidden=false;$('acct').textContent='Angemeldet als '+(user.email||'');flash('Lädt …');
   try{await loadAll();setMode('cloud');refresh();pushInit();loadAx()}catch(e){flash('Daten konnten nicht geladen werden: '+(e.message||e));return}
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('becken85');
-  COLL.forEach(c=>chan.on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete S[c][p.old.id]}else if(p.new&&p.new.id)S[c][p.new.id]=p.new.data||{};refresh()}));
-  chan.on('postgres_changes',{event:'*',schema:'public',table:'meta'},p=>{if(p.new&&p.new.data){S.meta=p.new.data;refresh()}});
+  COLL.forEach(c=>chan.on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE'){if(p.old&&p.old.id)delete R[c][p.old.id]}else if(p.new&&p.new.id)R[c][p.new.id]=p.new.data||{};sicht();refresh()}));
+  chan.on('postgres_changes',{event:'*',schema:'public',table:'meta'},p=>{if(p.new&&p.new.data){R.meta=p.new.data;sicht();refresh()}});
   chan.subscribe();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&me)loadAll().then(refresh).catch(()=>{})});
@@ -618,7 +637,7 @@ $('lform2').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').tex
   if(error){$('lmsg').textContent=error.message==='Invalid login credentials'?'E-Mail oder Passwort stimmt nicht.':error.message==='Email not confirmed'?'Bitte bestätige zuerst die E-Mail, die Supabase dir geschickt hat.':'Anmelden ging nicht: '+error.message;return}
   $('li_pw').value='';$('lmsg').textContent='';startData(data.user)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ledset]');if(!b)return;if(b.dataset.ledset)openEd(b.dataset.ledset);else{openEd(null,'technik','licht');$('e_name').value='Oase LED (StyleLine 85)';$('e_status').value='2';$('e_status').dispatchEvent(new Event('change'))}setTimeout(()=>{$('e_led').scrollIntoView({block:'center'})},80)});
-$('logout').onclick=async()=>{await sb.auth.signOut();me=null;COLL.forEach(c=>S[c]={});S.meta={};refresh();$('logout').hidden=true};
+$('logout').onclick=async()=>{await sb.auth.signOut();me=null;alles({});refresh();$('logout').hidden=true};
 
 /* Push-Benachrichtigungen */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -679,7 +698,7 @@ async function uploadPhoto(f){const ext=(f.name.split('.').pop()||'jpg').toLower
 /* ---------- Ansicht rechts ---------- */
 const alleItems=()=>Object.entries(S.items).map(([id,v])=>({id,...v})),items=()=>alleItems().filter(i=>!i.weg);
 const costOf=i=>(+i.price||0)+(Array.isArray(i.buys)?i.buys.reduce((a,b)=>a+(+b.price||0),0):0);
-const ausgegeben=()=>alleItems().filter(i=>+i.status>=1).reduce((a,i)=>a+costOf(i),0);
+const ausgegeben=()=>Object.values(R.items).filter(i=>+i.status>=1).reduce((a,i)=>a+costOf(i),0);
 function phases(){
   const its=items(),by=c=>its.filter(i=>i.cat===c),all=(arr)=>arr.length>0&&arr.every(i=>+i.status===2);
   const ein=S.meta.einfahrStart,days=ein?dayDiff(ein,today()):null;
@@ -707,12 +726,12 @@ const de=v=>esc(String(v).replace('.',','));
 let toastT=0;
 function toast(t,act,fn,sticky){const m=$('mode');clearTimeout(toastT);m.textContent=t||'';if(act){const b=document.createElement('button');b.type='button';b.textContent=act;b.onclick=()=>{m.textContent='';fn()};m.append(b)}if(t&&!sticky)toastT=setTimeout(()=>{m.textContent=''},act?8000:4500)}
 function snap(list){const s=list.map(([c,id])=>[c,id,S[c][id]?JSON.parse(JSON.stringify(S[c][id])):null]);return()=>{s.forEach(([c,id,d])=>d?put(c,id,d):del(c,id));toast('Rückgängig gemacht')}}
-function menu(anchor,opts){const m=$('menu');m.innerHTML='';opts.filter(Boolean).forEach(o=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=ic(o.i)+`<span>${esc(o.t)}</span>`+(o.on?ic('check'):'');b.onclick=()=>{closeMenu();o.f()};m.append(b)});
-  m.hidden=false;$('mback').hidden=false;const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+'px';m.style.top=(r.bottom+8+h>innerHeight-10?Math.max(10,r.top-h-8):r.bottom+8)+'px'}
+function menu(anchor,opts,links){const m=$('menu');m.innerHTML='';opts.filter(Boolean).forEach(o=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=ic(o.i)+`<span>${esc(o.t)}${o.s?`<small${o.w?' class="t-wa"':''}>${esc(o.s)}</small>`:''}</span>`+(o.on?ic('check'):'');b.onclick=()=>{closeMenu();o.f()};m.append(b)});
+  m.hidden=false;$('mback').hidden=false;const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(10,Math.min(innerWidth-w-10,links?r.left:r.right-w))+'px';m.style.top=(r.bottom+8+h>innerHeight-10?Math.max(10,r.top-h-8):r.bottom+8)+'px'}
 function closeMenu(){$('menu').hidden=true;$('mback').hidden=true}
 $('mback').addEventListener('pointerdown',e=>{e.preventDefault();closeMenu()});
 function openSheet(id){closeMenu();$(id).classList.add('on');document.documentElement.style.overflow='hidden';const f=$(id).querySelector('form');f.scrollTop=0}
-function closeSheet(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));document.documentElement.style.overflow='';if(document.activeElement)document.activeElement.blur()}
+function closeSheet(){if(bkNeu!==null){bk=bkNeu;bkNeu=null;sicht();refresh()}document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));document.documentElement.style.overflow='';if(document.activeElement)document.activeElement.blur()}
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('pointerdown',e=>{if(e.target===s){e.preventDefault();closeSheet()}}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const g=e.target.closest('[data-go]');if(g){if(g.dataset.pt)ptab=g.dataset.pt;if(g.dataset.iw){invW=g.dataset.iw;renderKauf();if(tab==='inv'){$('side').scrollTop=0;scrollTo(0,0)}}goTab(g.dataset.go);renderWer()}const o=e.target.closest('[data-open]');if(o)openEd(o.dataset.open);const m=e.target.closest('[data-messen]');if(m)openWer(m.dataset.messen==='leitung'?'leitung':'becken')});
 
@@ -751,17 +770,34 @@ function renderUeb(){
   // Hinweise, Aufgaben und Einkauf
   const ek=einkauf();
   const soon=running()?dueList().filter(d=>d.left<=2):[],next=running()&&dueList()[0];
+  const an=andere().map(id=>[id,bkFaellig(id)]).filter(x=>x[1]);
   $('uebpfl').innerHTML=(running()?'<div class="sec"><h2>Steht an</h2></div><div class="list">'+(soon.length?soon.map(d=>pflRow(d)).join(''):`<div class="li">${tic(['ok','#30a14e'])}<span class="tx"><b>Alles erledigt</b><small>${next?`Als Nächstes: ${esc(next.l)} in ${next.left} Tagen`:'Keine Erinnerungen eingestellt'}</small></span></div>`)+'</div>':'')
     +(low.length||exp.length?'<div class="sec"><h2>Hinweise</h2></div><div class="list">'+low.map(i=>`<button type="button" class="li" data-neu="${esc(i.id)}">${tic(iconOf(i))}<span class="tx"><b>${esc(i.name)}</b><small class="t-ba">${restOf(i)>0?`Fast leer, noch ${num(restOf(i))} ${restOf(i)===1&&isReag(i)?'Test':unitOf(i)}`:'Leer'}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join('')+exp.filter(i=>!low.includes(i)).map(i=>`<button type="button" class="li" data-${grp(i)?'neu':'open'}="${esc(i.id)}">${tic(iconOf(i))}<span class="tx"><b>${esc(i.name)}</b><small>${expHtml(i)}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join('')+'</div>':'')
-    +(ek.n?`<div class="list"${running()||low.length||exp.length?'':' style="margin-top:18px"'}><button type="button" class="li" data-go="inv" data-iw="kauf">${tic(['cart','#e8541f'])}<span class="tx"><b>Einkaufen</b><small>${ekTxt(ek)}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button></div>`:'');
+    +(ek.n?`<div class="list"${running()||low.length||exp.length?'':' style="margin-top:18px"'}><button type="button" class="li" data-go="inv" data-iw="kauf">${tic(['cart','#e8541f'])}<span class="tx"><b>Einkaufen</b><small>${ekTxt(ek)}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button></div>`:'')
+    +(an.length?'<div class="sec"><h2>Andere Becken</h2></div><div class="list">'+an.map(([id,n])=>`<button type="button" class="li" data-bkw="${id}">${tic(['tank','#0a84ff'])}<span class="tx"><b>${esc(bkName(R.meta,id))}</b><small class="t-wa">${n} ${n===1?'Aufgabe':'Aufgaben'} fällig</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join('')+'</div>':'');
   // Einstellungen und Budget
   if(document.activeElement!==$('einfahr'))$('einfahr').value=ein||'';$('einfahrClr').hidden=!ein;
-  $('ttl_s').textContent=tab==='ueb'&&ein?dayDiff(ein,today())<1?'Heute eingefüllt':`Läuft seit ${dayDiff(ein,today())} ${dayDiff(ein,today())===1?'Tag':'Tagen'}`:'';
-  
-  $('budget').innerHTML=`<div><span class="mut">Ausgegeben</span><b>${eur(ausgegeben())}</b></div><div><span class="mut">Noch zu kaufen</span><b>${eur(ek.sum)}</b></div>`;
+  kopf(tab==='ueb'&&ein?dayDiff(ein,today())<1?'Heute eingefüllt':`Läuft seit ${dayDiff(ein,today())} ${dayDiff(ein,today())===1?'Tag':'Tagen'}`:'');
+  $('budget').innerHTML=`<div><span class="mut">Ausgegeben${andere().length?', alle Becken':''}</span><b>${eur(ausgegeben())}</b></div><div><span class="mut">Noch zu kaufen</span><b>${eur(ekAndere().reduce((a,x)=>a+x.sum,ek.sum))}</b></div>`;
   renderBecken();
   document.querySelectorAll('[data-farbe]').forEach(b=>b.classList.toggle('fire',(S.meta.farbe||'schwarz')===b.dataset.farbe));
 }
+/* Becken wechseln: Name oben antippen */
+const andere=()=>bkListe(R.meta).filter(id=>id!==bk);
+const bkFaellig=id=>inBk(id,()=>running()?dueList().filter(d=>d.left<=0).length:0);
+function kopf(s){const n=esc(bkName(R.meta,bk)),u=tab==='ueb',b=x=>`<button type="button" class="bkb" aria-haspopup="menu" aria-label="Becken wechseln, gerade ${n}"><span>${x}</span>${ic('down')}</button>`,
+  h=u?b(n):esc(TITLE[tab]),z=u?esc(s):andere().length&&tab!=='set'?b(n):tab==='set'&&andere().length?n:'';
+  if($('ttl').dataset.h!==h){$('ttl').innerHTML=h;$('ttl').dataset.h=h}if($('ttl_s').dataset.h!==z){$('ttl_s').innerHTML=z;$('ttl_s').dataset.h=z}}
+function wechsel(id){if(bkNeu!==null)return;toast('');closeMenu();closeSheet();if($('ed').classList.contains('on'))closeEd();if(S.tt)ttOpen(false);pendingPos=null;bk=id;try{localStorage.setItem('becken85-bk',id)}catch(e){}sicht();select(null);refresh()}
+function neuesBecken(){closeMenu();if(S.tt)ttOpen(false);toast('');bkNeu=bk;bk=uid();sicht();refresh();beStart(1)}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-bkw]');if(w){wechsel(w.dataset.bkw);scrollTo(0,0);$('side').scrollTop=0;return}
+  const b=e.target.closest('.bkb');if(b)menu(b,bkListe(R.meta).map(id=>{const n=bkFaellig(id);return{i:'tank',t:bkName(R.meta,id),s:n?`${n} ${n===1?'Aufgabe':'Aufgaben'} fällig`:'Nichts fällig',w:n>0,on:id===bk,f:()=>id!==bk&&wechsel(id)}}).concat({i:'plus',t:'Neues Becken',f:neuesBecken}),true)});
+async function bkWeg(){const id=bk;if(!id)return;const n=bkName(R.meta,id),felder=Object.keys(R.meta).filter(k=>k.startsWith(id+':'));
+  try{if(sb&&me){toast('Sichere den jetzigen Stand …',null,null,true);await sichern();
+      for(const c of COLL){const ids=Object.keys(R[c]).filter(k=>R[c][k].bk===id);for(let i=0;i<ids.length;i+=100)ok(await sb.from(c).delete().eq('owner',me.id).in('id',ids.slice(i,i+100)))}
+      ok(await sb.rpc('meta_aendern',{p_patch:Object.fromEntries(felder.map(k=>[k,null]))}))}
+    COLL.forEach(c=>Object.keys(R[c]).forEach(k=>{if(R[c][k].bk===id)delete R[c][k]}));felder.forEach(k=>{R.meta[k]=null});saveLocal();wechsel('');goTab('ueb');loadSich();toast(n+' ist gelöscht')}
+  catch(e){flash('Löschen fehlgeschlagen: '+(e.message||e));if(sb&&me)loadAll().then(refresh).catch(()=>{})}}
 const GROUPS=[
   {k:'becken',l:'Becken & Technik',cats:['becken','technik'],add:['technik','filter'],word:'bereit'},
   {k:'deko',l:'Bodengrund & Hardscape',cats:['boden','stein','wurzel'],add:['stein'],word:'im Becken'},
@@ -814,6 +850,8 @@ const ekPreis=i=>{const p=+i.status>=1&&i.kpreis!==''&&i.kpreis!=null?i.kpreis:i
 function einkauf(){const its=items(),plan=its.filter(i=>!+i.status),da=new Set(plan.map(grp).filter(Boolean)),nach=its.filter(i=>i.cat==='zubehoer'&&+i.status>=1&&(knapp(i)||expState(i)==='ab'&&!reserve(i))).sort(zuerst).filter(i=>{const g=grp(i);if(!g)return true;if(da.has(g))return false;da.add(g);return true});
   const gi=i=>GROUPS.findIndex(g=>inGroup(g,i));plan.sort((a,b)=>gi(a)-gi(b)||(a.name||'').localeCompare(b.name||''));
   const alle=nach.concat(plan);return{nach,plan,n:alle.length,sum:alle.reduce((a,i)=>a+(ekPreis(i)||0),0),ohne:alle.filter(i=>ekPreis(i)==null).length}}
+/* Weitere Becken mit ihren eigenen Plänen, die Vorräte stehen schon in der Liste */
+const ekAndere=()=>andere().map(id=>inBk(id,()=>{const p=einkauf().plan.filter(i=>i.cat!=='zubehoer');return{id,n:p.length,sum:p.reduce((a,i)=>a+(ekPreis(i)||0),0)}})).filter(x=>x.n);
 const ekTxt=e=>`${e.n} ${e.n===1?'Sache':'Sachen'}${e.sum?`, etwa ${Math.max(1,Math.round(e.sum)).toLocaleString('de-DE')} €`:''}`;
 const linkOf=t=>{t=String(t||'').trim();const m=/https?:\/\/[^\s<>"]+/i.exec(t);if(m)t=m[0];else if(/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(t))t='https://'+t;else return'';try{return new URL(t).href}catch(e){return''}};
 const shopOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return'Shop'}};
@@ -822,8 +860,8 @@ function ekRow(i){const p=ekPreis(i),q=+i.qty||1,da=+i.status>=1,l=linkOf(i.link
   return `<div class="li ek" data-ek="${esc(i.id)}" role="button" tabindex="0">${tic(iconOf(i))}<span class="tx"><b>${esc((i.cat!=='boden'&&(q>1||tier)&&!da?q+' × ':'')+i.name)}</b><small>${p==null?'Noch kein Preis':`<span class="pr">${eur(p)}</span>`}${i.cat==='boden'&&q>1?` · ${num(q)} kg`:''}</small>${da||alt?`<small class="t-ba">${grund(da?i:alt)}</small>`:''}${tier&&zuFrueh().length?'<small class="t-wa">Noch warten, das Becken ist nicht eingefahren</small>':''}${l?`<a class="lnk nk" href="${esc(l)}" target="_blank" rel="noopener noreferrer">Zum Shop: ${esc(shopOf(l))}</a>`:''}</span><button type="button" class="dt" data-ekok="${esc(i.id)}" aria-label="${esc(i.name)} gekauft"><span class="tick">${ic('check')}</span></button></div>`}
 let invW='da';
 function renderKauf(){document.querySelectorAll('#invw button').forEach(b=>{const on=b.dataset.iw===invW;b.classList.toggle('fire',on);b.setAttribute('aria-pressed',on)});$('invda').hidden=invW!=='da';$('invkauf').hidden=invW!=='kauf';if(invW!=='kauf')return;
-  const e=einkauf(),l=(t,x)=>x.length?`<div class="sec"><h2>${t}</h2></div><div class="list">${x.map(ekRow).join('')}</div>`:'';
-  $('invkauf').innerHTML=e.n?`<div class="card eks"><b>Noch ${ekTxt(e)}</b><p class="mut">${[e.ohne?`${e.ohne} ${e.ohne===1?'Preis fehlt':'Preise fehlen'} noch`:'',`Bisher ausgegeben: ${eur(ausgegeben())}`].filter(Boolean).join(' · ')}</p></div>`+l('Nachkaufen',e.nach)+l('Geplant',e.plan):`<div class="list"><div class="empty">Gerade ist nichts zu kaufen. Mit dem Plus oben setzt du etwas auf die Liste.</div></div>`}
+  const e=einkauf(),mehr=ekAndere().map(x=>`<button type="button" class="li" data-bkw="${x.id}">${tic(['tank','#0a84ff'])}<span class="tx"><b>${esc(bkName(R.meta,x.id))}</b><small>${ekTxt(x)} geplant</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`).join(''),l=(t,x)=>x.length?`<div class="sec"><h2>${t}</h2></div><div class="list">${x.map(ekRow).join('')}</div>`:'';
+  $('invkauf').innerHTML=e.n?`<div class="card eks"><b>Noch ${ekTxt(e)}</b><p class="mut">${[e.ohne?`${e.ohne} ${e.ohne===1?'Preis fehlt':'Preise fehlen'} noch`:'',`Bisher ausgegeben${andere().length?', alle Becken':''}: ${eur(ausgegeben())}`].filter(Boolean).join(' · ')}</p></div>`+l('Nachkaufen',e.nach)+l('Geplant',e.plan):`<div class="list"><div class="empty">Gerade ist nichts zu kaufen. Mit dem Plus oben setzt du etwas auf die Liste.</div></div>`;if(mehr)$('invkauf').innerHTML+=`<div class="sec"><h2>Andere Becken</h2></div><div class="list">${mehr}</div>`}
 $('invw').addEventListener('click',e=>{const b=e.target.closest('[data-iw]');if(b){invW=b.dataset.iw;renderKauf()}});
 $('invkauf').addEventListener('click',e=>{if(e.target.closest('a'))return;const o=e.target.closest('[data-ekok]');if(o){openNeu(o.dataset.ekok);return}const z=e.target.closest('[data-ek]');if(z)openEk(z.dataset.ek)});
 /* Schnell etwas auf die Liste setzen oder Preis und Link ändern */
@@ -979,7 +1017,7 @@ function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderPush();
 /* ---------- Ereignisse rechts ---------- */
 let tab='ueb';
 const TITLE={ueb:'Übersicht',inv:'Inventar',pfl:'Pflege',wer:'Wasser',tag:'Verlauf',set:'Einstellungen'};
-function goTab(t){const ch=t!==tab;tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$('setbtn').setAttribute('aria-pressed',t==='set');$('ttl').textContent=TITLE[t];$('actbtn').hidden=t==='set';if(ch){$('side').scrollTop=0;scrollTo(0,0)}renderUeb();if(t==='wer')drawChart();if(t==='set')loadSich()}
+function goTab(t){const ch=t!==tab;tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$('setbtn').setAttribute('aria-pressed',t==='set');$('actbtn').hidden=t==='set';if(ch){$('side').scrollTop=0;scrollTo(0,0)}renderUeb();if(t==='wer')drawChart();if(t==='set')loadSich()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)});
 $('setbtn').onclick=()=>goTab(tab==='set'?'ueb':'set');
 document.addEventListener('click',e=>{if(e.target.closest('[data-set]'))goTab('set');if(e.target.closest('#fillnow'))putMeta({einfahrStart:today()})});
@@ -1022,9 +1060,9 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();const o={date:$('w_d
   if(l){o.quelle=evf?'evf':'selbst';putLtg(uid(),o);wq='leitung'}else put('werte',uid(),o);Object.keys(PARAMS).forEach(k=>$('w_'+k).value='');
   closeSheet();const n=Object.keys(o.used).length;flash(n?`Messung gespeichert, ${n} ${n===1?'Test':'Tests'} abgezogen${msg.length?' · '+msg.join(', '):''}`:'Messung gespeichert')});
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const text=$('l_text').value.trim(),f=$('l_photo').files[0];if(!text&&!f){toast('Schreib etwas oder wähl ein Foto');return}
-  const o={date:$('l_date').value||today(),kind:$('l_kind').value,text,created:Date.now()};
+  const b=bk,o={date:$('l_date').value||today(),kind:$('l_kind').value,text,created:Date.now()};
   if(f&&sb&&me){$('l_sub').textContent='Lädt hoch …';try{o.photo=await uploadPhoto(f)}catch(err){flash('Foto konnte nicht hochgeladen werden: '+(err.message||err.code))}$('l_sub').textContent='Sichern'}
-  put('log',uid(),o);$('l_text').value='';$('l_photo').value='';closeSheet();toast('Notiz gespeichert')});
+  put('log',uid(),o,b);$('l_text').value='';$('l_photo').value='';closeSheet();toast('Notiz gespeichert')});
 
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.it,.ek')){e.preventDefault();if(e.target.dataset.ek)openEk(e.target.dataset.ek);else openEd(e.target.dataset.id)}});
 
@@ -1168,7 +1206,7 @@ function beNaechst(){const n=D.schritt;
   if(n===4&&D.datum&&(D.datum>today()||!tagZ(D.datum)))return toast('Das Datum liegt in der Zukunft.');if(n===4&&D.stand==='neu'&&!D.datum)return toast('Bitte trag das Einfülldatum ein.');
   if(D.edit)return n!==5&&beListe().anders?beWeiter(5):beFertig();
   return n<6?beWeiter(n+1):beFertig()}
-function beFertig(){const alt=obj(S.meta.becken),erst=!S.meta.becken,lief=running(),L=beListe(),t=today(),heute=aufgaben(),A={},G={},f=filterGer()[0],ga=[],vorher=Object.fromEntries(['becken','vol','iv','einfahrStart','farbe'].map(k=>[k,S.meta[k]??null]));
+function beFertig(){const alt=obj(S.meta.becken),erst=!S.meta.becken,lief=running(),L=beListe(),t=today(),heute=aufgaben(),A={},G={},f=filterGer()[0],ga=[],dazu=bkNeu!==null,vorher=Object.fromEntries(['becken','vol','iv','einfahrStart','farbe'].map(k=>[k,S.meta[k]??null]));
   L.A.forEach(a=>{const h=inS(heute,a.k),war=obj(inS(obj(alt.aufgaben),a.k)),ab=war.ab||(lief&&D.stand!=='geplant'&&(!h||!h.iv)?t:null);A[a.k]={l:a.l,iv:a.iv,...(ab&&{ab}),...(a.eig&&{eig:1})}});
   L.G.forEach(g=>{G[g.k]=g.g?{ok:g.g.ok,wa:g.g.wa,...(g.g.eig&&{eig:1})}:null});
   const st=D.stand||'geplant',ein=st==='geplant'?null:D.datum||null,start=st==='laeuft'?(tagZ(alt.start)||(lief?null:t)):null,m=massVon(D.mass)||{...MASS0};
@@ -1181,9 +1219,9 @@ function beFertig(){const alt=obj(S.meta.becken),erst=!S.meta.becken,lief=runnin
   beRaus(m).forEach(o=>neu.push([o.i.id,{...S.items[o.i.id],x:o.x,z:o.z}]));
   const u=snap(neu.map(([id])=>['items',id])),offenAlt=D.alt.look.abdeckung==='offen'&&!erst,offen=D.look.abdeckung==='offen';
   neu.forEach(([id,o])=>put('items',id,o));
-  const b={...alt,v:1,name:D.name.trim(),form:'rechteck',mass:m,stand:st,start,ohneFilter:D.filter==='kein',pflanzen:D.pflanzen,boden:D.boden,co2:D.co2,garnelen:D.garnelen,aufgaben:A,grenzen:G,look:D.look};
-  putMeta({becken:b,vol:D.vol>0?D.vol:null,iv:{},einfahrStart:ein,farbe:D.look.moebel==='weiss'?'weiss':'schwarz'});closeSheet();
-  toast(erst?'Becken ist eingerichtet':'Becken geändert','Rückgängig',()=>{putMeta(vorher);u()});
+  const b={...alt,v:1,name:D.name.trim()||(dazu?'Becken '+(bkListe(R.meta).length+1):''),form:'rechteck',mass:m,stand:st,start,ohneFilter:D.filter==='kein',pflanzen:D.pflanzen,boden:D.boden,co2:D.co2,garnelen:D.garnelen,aufgaben:A,grenzen:G,look:D.look};
+  putMeta({becken:b,vol:D.vol>0?D.vol:null,iv:{},einfahrStart:ein,farbe:D.look.moebel==='weiss'?'weiss':'schwarz'});if(dazu){bkNeu=null;try{localStorage.setItem('becken85-bk',bk)}catch(e){}goTab('ueb')}closeSheet();
+  toast(erst?'Becken ist eingerichtet':'Becken geändert','Rückgängig',()=>{u();putMeta(vorher);if(dazu)wechsel('');toast('Rückgängig gemacht')});
   // Ein Look ändert nie still eine Aufgabe
   const hat=obj(inS(A,'nachfuellen'));if(offen&&!offenAlt&&!(hat.iv>0))frage('Wasser nachfüllen einplanen?','<p>Aus einem offenen Becken verdunstet mehr Wasser. Die App kann dich alle 7 Tage ans Nachsehen erinnern.</p>','Ja, einplanen',()=>beNachf(7),'Nein',true);
   else if(!offen&&offenAlt&&hat.iv>0)frage('Nachfüllen weiter nötig?','<p>Mit Abdeckung verdunstet weniger Wasser. Soll die Erinnerung „Wasser nachfüllen“ weg?</p>','Ja, entfernen',()=>beNachf(0),'Behalten',true)}
@@ -1191,9 +1229,12 @@ function beNachf(iv){const b=S.meta.becken,A={...b.aufgaben};if(iv)A.nachfuellen
 function renderBecken(){const b=S.meta.becken,J=beJetzt(),L=look();$('bealt').hidden=!!b;$('stepbe').hidden=!!b;
   const z=(n,i,t,s)=>`<button type="button" class="li" data-be="${n}">${tic(i)}<span class="tx"><b>${t}</b><small>${s}</small></span>${ic('chev').replace('"ic"','"ic chev"')}</button>`,auf=aktiv().filter(([,a])=>a.iv>0).length;
   const h=!b?z(1,['tank','#0a84ff'],'Becken einrichten','Größe, Filter, Aufgaben und Aussehen'):z(1,['pen','#8e8e93'],'Name',esc(J.name||'Mein Becken'))+z(2,['tank','#0a84ff'],'Größe',cm(J.mass)+' · '+(J.vol==null?'Füllmenge fehlt':J.vol+' l'))+z(3,['fan','#32ade6'],'Filter',J.filter==='unbekannt'?'Art noch offen':FILTER[J.filter||'unbekannt'].l)+z(4,['water','#0a84ff'],'Stand',{geplant:'Noch geplant',neu:'Eingefüllt am '+fmtT(J.datum),laeuft:J.datum?'Läuft seit '+fmtT(J.datum):'Läuft schon länger'}[J.stand])+z(5,['care','#ff6b2c'],'Aufgaben und Wasserwerte',`${auf} ${auf===1?'Erinnerung':'Erinnerungen'}`)+z(6,['eye','#8e5bd8'],'Aussehen',`${LOOKT.rahmen.o[L.rahmen]} · ${LOOKT.moebel.o[L.moebel]}`);
+  $('bemehr').innerHTML=`<button type="button" class="fb" data-bkn="1">Neues Becken</button>`+(bk?'<button type="button" class="fb del" data-bkx="1">Dieses Becken löschen</button>':'');$('beft').textContent=andere().length?'Becken: '+bkName(R.meta,bk):'Becken';
   if($('bebox').dataset.h!==h){$('bebox').innerHTML=h;$('bebox').dataset.h=h}}
 const fmtT=s=>s?pd(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-be]');if(b)beStart(+b.dataset.be)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-be]');if(b)beStart(+b.dataset.be);
+  if(e.target.closest('[data-bkn]'))neuesBecken();
+  if(e.target.closest('[data-bkx]')){const n=COLL.reduce((a,c)=>a+Object.values(R[c]).filter(d=>d.bk===bk).length,0);frage(bkName(R.meta,bk)+' löschen?',`<p>Das Becken und seine ${n} ${n===1?'Eintrag':'Einträge'} verschwinden. Pflegemittel, Tests und Zubehör bleiben.</p><p class="mut">${sb&&me?'Der jetzige Stand wird vorher gesichert, du findest ihn unter „Früheren Stand zurückholen“.':'Das lässt sich nicht rückgängig machen.'}</p>`,'Löschen',bkWeg)}});
 
 /* ---------- 3D ---------- */
 let hemi,scene,cam,ren,ctl,ray,tankG,lidG,waterM,sandG,selRing,ledMats=[],sunL,bubbles=[];
@@ -1669,7 +1710,7 @@ $('ttx').onclick=()=>ttOpen(false);
 $('ttr').addEventListener('input',e=>ttSet(+e.target.value));
 
 /* Backup & Export */
-const stamp=()=>today();
+const stamp=()=>today(),bkDatei=()=>andere().length?bkName(R.meta,bk).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-':'';
 async function offer(filename,text,btn){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:filename.endsWith('.csv')?'text/csv;charset=utf-8':'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('bk_msg').textContent=filename+' heruntergeladen.';return}
   catch(e){if(e&&e.code==='declined'){$('bk_msg').textContent='Speichern abgebrochen.';return}if(e&&!['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e.code)){$('bk_msg').textContent='Speichern ging nicht: '+(e.message||e.code);return}}
@@ -1677,9 +1718,10 @@ async function offer(filename,text,btn){
 }
 const csvCell=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const dec=v=>v===''||v==null?'':String(v).replace('.',',');
-$('bk_dl').onclick=()=>offer('aquaplug-backup-'+stamp()+'.json',JSON.stringify({app:'aquaplug',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
-$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).concat(leitung()).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l;Wasser'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>((w.kl||[]).includes(k)?'<':'')+dec(w[k])),w.quelle?`Leitung (${QL[w.quelle]})`:'Becken'].map(csvCell).join(';'))).join('\r\n'))};
-$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,aufg(p.type).l+(p.skip?' (übersprungen)':''),dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_dl').onclick=()=>offer('aquaplug-backup-'+stamp()+'.json',JSON.stringify({app:'aquaplug',version:1,exportiert:new Date().toISOString(),...R},null,1));
+$('bk_csv').onclick=()=>{const ws=Object.values(S.werte).concat(leitung()).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+bkDatei()+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l;Wasser'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>((w.kl||[]).includes(k)?'<':'')+dec(w[k])),w.quelle?`Leitung (${QL[w.quelle]})`:'Becken'].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+bkDatei()+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,aufg(p.type).l+(p.skip?' (übersprungen)':''),dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
+async function sichern(){await Promise.all(Object.values(queues));const jetzt=ok(await sb.rpc('stand_lesen',{p_owner:me.id})).data;ok(await sb.from('sicherungen').insert({owner:me.id,art:'vorher',anzahl:COLS.reduce((a,c)=>a+Object.keys(jetzt[c]||{}).length,0),data:jetzt}));}
 let pendingImport=null;
 const COLS=['items','werte','log','pflege'],okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
 $('bk_in').onclick=()=>$('bk_file').click();
@@ -1689,11 +1731,11 @@ $('bk_file').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   const clean={meta:o.meta&&typeof o.meta==='object'&&!Array.isArray(o.meta)?o.meta:{}};
   COLS.forEach(c=>{clean[c]={};Object.entries(o[c]||{}).forEach(([id,v])=>{if(okId(id)&&v&&typeof v==='object'&&!Array.isArray(v))clean[c][id]=v})});
   const n=c=>Object.keys(c.items).length+Object.keys(c.werte).length+Object.keys(c.log).length+Object.keys(c.pflege).length;
-  pendingImport=clean;$('bk_ctext').textContent=`Das Backup ersetzt alle aktuellen Daten (${n(S)} Einträge) durch ${n(clean)} Einträge aus der Datei. ${sb&&me?'Dein jetziger Stand wird vorher gesichert, du findest ihn unter „Früheren Stand zurückholen“.':'Das lässt sich nicht rückgängig machen, lad vorher am besten ein aktuelles Backup herunter.'}`;$('bk_conf').hidden=false});
+  pendingImport=clean;$('bk_ctext').textContent=`Das Backup ersetzt alle aktuellen Daten${bkListe(R.meta).length>1?' aller Becken':''} (${n(R)} Einträge) durch ${n(clean)} Einträge aus der Datei. ${sb&&me?'Dein jetziger Stand wird vorher gesichert, du findest ihn unter „Früheren Stand zurückholen“.':'Das lässt sich nicht rückgängig machen, lad vorher am besten ein aktuelles Backup herunter.'}`;$('bk_conf').hidden=false});
 $('bk_no').onclick=()=>{pendingImport=null;$('bk_conf').hidden=true};
 $('bk_yes').onclick=async()=>{const o=pendingImport;if(!o)return;pendingImport=null;$('bk_conf').hidden=true;
-  if(!(sb&&me)){COLS.forEach(c=>S[c]=o[c]);S.meta=o.meta;saveLocal();refresh();$('bk_msg').textContent='Backup eingespielt.';return}
-  try{$('bk_msg').textContent='Sichere den jetzigen Stand …';await Promise.all(Object.values(queues));const jetzt=ok(await sb.rpc('stand_lesen',{p_owner:me.id})).data;ok(await sb.from('sicherungen').insert({owner:me.id,art:'vorher',anzahl:COLS.reduce((a,c)=>a+Object.keys(jetzt[c]||{}).length,0),data:jetzt}));
+  if(!(sb&&me)){alles(o);saveLocal();refresh();$('bk_msg').textContent='Backup eingespielt.';return}
+  try{$('bk_msg').textContent='Sichere den jetzigen Stand …';await sichern();
     for(const c of COLS){$('bk_msg').textContent='Spiele ein: '+c+' …';ok(await sb.from(c).delete().eq('owner',me.id));const rows=Object.entries(o[c]).map(([id,data])=>({owner:me.id,id,data}));for(let i=0;i<rows.length;i+=200)ok(await sb.from(c).insert(rows.slice(i,i+200)))}
     ok(await sb.from('meta').upsert({owner:me.id,data:o.meta},{onConflict:'owner'}));await loadAll();refresh();loadSich();$('bk_msg').textContent='Backup eingespielt.'}
   catch(e){$('bk_msg').textContent='Einspielen abgebrochen: '+(e.message||e)}
@@ -1738,11 +1780,11 @@ let sichL=null,sichAuf=false;
 const fmtZ=s=>{const d=new Date(s);return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'};
 async function loadSich(){if(!(sb&&me))return;try{const r=ok(await sb.from('sicherungen').select('id,art,erstellt,anzahl').order('id',{ascending:false}).limit(40));sichL=r.data||[]}catch(e){sichL=null}renderSich()}
 function renderSich(){const l=sichL||[];$('si_box').hidden=!sichL;if(!sichL)return;const n=l.find(x=>x.art==='nacht');$('si_last').textContent=n?fmtZ(n.erstellt):'kommt heute Nacht';$('si_auf').hidden=!l.length;$('si_auf').textContent=sichAuf?'Stände ausblenden':'Früheren Stand zurückholen';
-  $('si_list').innerHTML=sichAuf?l.map(x=>`<button type="button" class="fr sib" data-si="${x.id}"><span>${fmtZ(x.erstellt)}${x.art==='vorher'?'<small>vor dem Zurückholen oder Einspielen</small>':''}</span><span class="mut">${x.anzahl} Einträge</span></button>`).join(''):''}
+  $('si_list').innerHTML=sichAuf?l.map(x=>`<button type="button" class="fr sib" data-si="${x.id}"><span>${fmtZ(x.erstellt)}${x.art==='vorher'?'<small>vor dem Zurückholen, Einspielen oder Löschen</small>':''}</span><span class="mut">${x.anzahl} Einträge</span></button>`).join(''):''}
 $('si_auf').onclick=()=>{sichAuf=!sichAuf;renderSich()};
 $('si_list').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;const x=sichL.find(y=>String(y.id)===b.dataset.si);frage('Stand zurückholen?',`<p>Die App springt auf den Stand von <b>${fmtZ(x.erstellt)}</b> zurück. Alles, was danach dazukam, verschwindet.</p><p class="mut">Dein jetziger Stand wird vorher gesichert, du kannst also wieder zurück.</p>`,'Zurückholen',async()=>{toast('Wird zurückgeholt …',null,null,true);try{await Promise.all(Object.values(queues));const r=ok(await sb.rpc('sicherung_einspielen',{p_id:x.id}));await loadAll();refresh();await loadSich();toast(`${r.data} Einträge zurückgeholt`)}catch(err){flash('Zurückholen fehlgeschlagen: '+(err.message||err))}},'Abbrechen',true)});
 /* Hinweis auf neue Version */
-const BAU='d491eafbf1';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
+const BAU='f903767a9d';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
 document.addEventListener('visibilitychange',bauCheck);setInterval(bauCheck,600000);setTimeout(bauCheck,3000);
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 /* Verweis aus dem Widget: #pflege öffnet die Pflege */
