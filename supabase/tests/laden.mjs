@@ -16,6 +16,6 @@ export function app(datei, heute) {
   const code = h.slice(a, b).replace(/^document\.addEventListener.*$/gm, '');
   const x = vm.createContext({ console, heute, S: {} });
   vm.runInContext(`const today=()=>heute,pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))},dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);${code}
-;globalThis.R={dueList,judge,volL,doseFor,aufg:typeof aufg==='undefined'?null:aufg}`, x);
+;globalThis.R={dueList,judge,volL,doseFor,vorschlag:typeof vorschlag==='undefined'?null:vorschlag,PARAMS,aufg:typeof aufg==='undefined'?null:aufg}`, x);
   return { ...x.R, stand: s => { for (const k of ['items', 'werte', 'pflege', 'log', 'meta']) x.S[k] = s[k] || {}; } };
 }
