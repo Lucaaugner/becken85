@@ -335,7 +335,7 @@ body:not([data-tab=ueb]) #stage{display:none}
     <p class="ft">Becken</p>
     <div class="fg"><div class="fgi">
       <label>Eingefüllt am<input type="date" id="einfahr"></label>
-      <label>Wasser im Becken <span class="u">Liter</span><input id="pf_vol" type="number" min="10" max="120" step="1" inputmode="numeric"></label>
+      <label>Wasser im Becken <span class="u">Liter</span><input id="pf_vol" type="number" min="10" max="5000" step="1" inputmode="numeric"></label>
       <div class="fr"><span style="flex:1">Farbe</span><div class="seg"><button type="button" data-farbe="schwarz">Schwarz</button><button type="button" data-farbe="weiss">Weiß</button></div></div>
       <button class="fb del" id="einfahrClr" type="button">Einfülldatum löschen</button></div></div>
     <div id="alexacard"><p class="ft">Alexa</p>
@@ -462,6 +462,7 @@ const stSet=cat=>cat==='zubehoer'?[0,1]:[0,1,2];
 const offen=i=>{const r=restOf(i);return r!=null&&r>0&&r<+i.vol};
 const zuerst=(a,b)=>((restOf(b)??1)>0)-((restOf(a)??1)>0)||(+b.status>=1)-(+a.status>=1)||offen(b)-offen(a)||(restOf(a)??0)-(restOf(b)??0);
 function stOpts(cat,v){const e=$('e_status'),x=stSet(cat);v=Math.min(x.length-1,+(v??e.value)||0);e.innerHTML=x.map(n=>`<option value="${n}">${stLabel(cat,n)}</option>`).join('');e.value=v;sinceVis()}
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},eigen=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const PARAMS={
   no2:{l:'Nitrit',u:'mg/l',ok:[0,0.05],wa:[0,0.2]},
   no3:{l:'Nitrat',u:'mg/l',ok:[0,25],wa:[0,50]},
@@ -472,7 +473,9 @@ const PARAMS={
   fe:{l:'Eisen',u:'mg/l',ok:[0.05,0.2],wa:[0,0.5]}
 };
 const neueste=(a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1;
-const judge=(k,v)=>{if(v==null||v==='')return'';const p=PARAMS[k];v=+v;if(v>=p.ok[0]&&v<=p.ok[1])return'ok';if(v>=p.wa[0]&&v<=p.wa[1])return'wa';return'ba'};
+/* Grenzwerte: eigene des Beckens, sonst die üblichen. null heißt bewusst ohne */
+const grz=k=>{const g=obj(obj(S.meta.becken).grenzen);if(!eigen(g,k))return PARAMS[k];if(g[k]===null)return null;const paar=x=>Array.isArray(x)&&x.length===2&&x.every(n=>typeof n==='number'&&isFinite(n))&&x[0]<=x[1];return paar(g[k]?.ok)&&paar(g[k]?.wa)?g[k]:PARAMS[k]};
+const judge=(k,v)=>{if(v==null||v==='')return'';const p=grz(k);if(!p)return'';v=+v;if(v>=p.ok[0]&&v<=p.ok[1])return'ok';if(v>=p.wa[0]&&v<=p.wa[1])return'wa';return'ba'};
 
 const TASKS={
   wasserwechsel:{l:'Wasserwechsel',iv:7,prod:true,rx:/aufbereit|biotopol|conditioner|safe|toxivec/i},
@@ -484,8 +487,22 @@ const TASKS={
   filter:{l:'Filter reinigen',iv:30},
   sonst:{l:'Sonstiges',iv:0,prod:true}
 };
-const ivOf=k=>{const v=(S.meta.iv||{})[k];return v===undefined||v===null||v===''?TASKS[k].iv:+v};
-const volL=()=>+S.meta.vol||65;
+/* Gleiche Regeln wie becken.ts bei Alexa, Push und Widget. Fehlt meta.becken, gilt alles wie vor dem Einrichten */
+const tageZ=v=>v===undefined||v===null||v===''||!isFinite(+v)?null:Math.max(0,Math.min(3650,Math.round(+v)));
+const tagZ=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null;
+function aufgaben(meta=S.meta){const da=obj(obj(meta.becken).aufgaben),out={},iv=obj(meta.iv),neu=Object.keys(da).length>0;
+  for(const [k,s] of Object.entries(TASKS))if(k!=='sonst')out[k]={l:s.l,iv:neu?0:s.iv};
+  for(const [k,v] of Object.entries(da)){if(!/^[a-z][a-z0-9_]{0,39}$/.test(k)||k==='sonst'||!v||typeof v!=='object')continue;const s=eigen(TASKS,k)?TASKS[k]:null;out[k]={l:String(v.l||s?.l||'Aufgabe').replace(/\s+/g,' ').trim().slice(0,60),iv:v.an===false?0:tageZ(v.iv)??s?.iv??0}}
+  for(const k of Object.keys(out)){const n=eigen(iv,k)?tageZ(iv[k]):null;if(n!==null&&!(neu&&(!eigen(da,k)||da[k]?.an===false)))out[k].iv=n}
+  return out}
+const beginn=()=>[tagZ(S.meta.einfahrStart),tagZ(obj(S.meta.becken).start)].filter(Boolean).sort().pop()||null;
+/* Name, Mittel und Art einer Aufgabe, auch für alte und eigene Einträge */
+const aufg=k=>{const a=aufgaben(),t=eigen(TASKS,k)?TASKS[k]:null;return eigen(a,k)?{...t,l:a[k].l}:t||TASKS.sonst};
+/* Aufgaben fürs Formular: beim eingerichteten Becken nur eingeschaltete */
+const aktiv=()=>{const a=aufgaben(),da=obj(obj(S.meta.becken).aufgaben),neu=Object.keys(da).length>0;return Object.entries(a).filter(([k])=>!neu||(eigen(da,k)&&da[k]?.an!==false))};
+/* Füllmenge: ohne Angabe beim eingerichteten Becken null, dann wird keine Dosis vorgeschlagen */
+const volL=()=>+S.meta.vol>0?+S.meta.vol:S.meta.becken?null:65,wwL=()=>volL()==null?'':Math.round(volL()*.3);
+const laeuft=()=>obj(S.meta.becken).stand==='laeuft';
 const isLiq=i=>i&&i.cat==='zubehoer'&&(i.form==='fluessig'||(!i.form&&!/test|koffer|set/i.test(i.name||'')));
 const restOf=i=>{if(!i||i.vol===''||i.vol==null||!(+i.vol>0))return null;return i.rest===''||i.rest==null?+i.vol:+i.rest};
 const unitOf=i=>i&&i.form==='test'?'Tests':'ml';
@@ -501,15 +518,15 @@ const isReag=i=>i&&i.cat==='zubehoer'&&i.form==='test'&&!!i.param;
 const TCOL={ph:'#1e7fd6',kh:'#f08a1c',no2:'#d6246e',no3:'#f5a21b',fe:'#8a2f2f',gh:'#2e9e5b'};
 const num=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
 const fillTxt=i=>{const r=restOf(i);return r==null?'':` · ${num(r)} von ${num(+i.vol)} ${unitOf(i)}`};
-const doseFor=(i,liters)=>i&&+i.doseMl>0&&+i.doseL>0?Math.round(+i.doseMl/+i.doseL*liters*2)/2:'';
+const doseFor=(i,liters)=>i&&liters!=null&&liters!==''&&+i.doseMl>0&&+i.doseL>0?Math.round(+i.doseMl/+i.doseL*liters*2)/2:'';
 const pfDone=k=>{let d=Object.values(S.pflege).filter(p=>p.type===k&&!p.skip).map(p=>p.date);if(k==='messen')d=d.concat(Object.values(S.werte).map(w=>w.date));return d.filter(Boolean).sort().pop()||null};
-/* Nie Erledigtes zählt ab dem Einfülldatum, nicht als überfällig */
-function dueList(){const t=today();return Object.keys(TASKS).filter(k=>ivOf(k)>0).map(k=>{const last=pfDone(k),iv=ivOf(k),sk=Object.values(S.pflege).filter(p=>p.type===k&&p.skip&&(!last||p.date>last)),ab=sk.map(p=>p.ab||p.date).concat(last||[],S.meta.einfahrStart||[]).sort().pop();let left=ab?iv-dayDiff(ab,t):-1e3;const sp=(S.meta.later||{})[k];if(sp&&sp>t)left=Math.max(left,dayDiff(t,sp));return{k,l:TASKS[k].l,last,iv,left,sk:sk.length}}).sort((a,b)=>a.left-b.left)}
-function pflRow(d,dat){const [c,t]=dueTxt(d),w=d.sk>1&&['wasserwechsel','messen'].includes(d.k);return `<div class="li du"><button type="button" class="dm" data-dm="${d.k}" aria-label="${esc(d.l)}, ${t}, Auswahl öffnen">${tic(TI[d.k])}<span class="tx"><b>${esc(d.l)}</b><small class="${c==='late'?'t-ba':c==='soon'?'t-wa':''}">${t}</small>${w?`<small class="t-wa">${d.sk}× in Folge übersprungen</small>`:''}</span>${dat&&d.last?`<span class="mut">${fmtD(d.last)}</span>`:''}</button><button type="button" class="dt" data-do="${d.k}" aria-label="${esc(d.l)} erledigt"><span class="tick">${ic('check')}</span></button></div>`}
+/* Nie Erledigtes zählt ab dem Einfülldatum, bei schon laufenden Becken ab dem Tag des Einrichtens, nicht als überfällig */
+function dueList(){const t=today();const ein=tagZ(S.meta.einfahrStart),start=beginn();return Object.entries(aufgaben()).filter(([,a])=>a.iv>0).map(([k,{l,iv}])=>{const last=pfDone(k),sk=Object.values(S.pflege).filter(p=>p.type===k&&p.skip&&(!last||p.date>last)),ab=sk.map(p=>p.ab||p.date).concat(last||[],(last?ein:start)||[]).sort().pop();let left=ab?iv-dayDiff(ab,t):-1e3;const sp=tagZ(eigen(obj(S.meta.later),k)?S.meta.later[k]:null);if(sp&&sp>t)left=Math.max(left,dayDiff(t,sp));return{k,l,last,iv,left,sk:sk.length}}).sort((a,b)=>a.left-b.left)}
+function pflRow(d,dat){const [c,t]=dueTxt(d),w=d.sk>1&&['wasserwechsel','messen'].includes(d.k);return `<div class="li du"><button type="button" class="dm" data-dm="${d.k}" aria-label="${esc(d.l)}, ${t}, Auswahl öffnen">${tic(tiOf(d.k))}<span class="tx"><b>${esc(d.l)}</b><small class="${c==='late'?'t-ba':c==='soon'?'t-wa':''}">${t}</small>${w?`<small class="t-wa">${d.sk}× in Folge übersprungen</small>`:''}</span>${dat&&d.last?`<span class="mut">${fmtD(d.last)}</span>`:''}</button><button type="button" class="dt" data-do="${d.k}" aria-label="${esc(d.l)} erledigt"><span class="tick">${ic('check')}</span></button></div>`}
 function skipTask(k){const d=dueList().find(x=>x.k===k);if(!d)return;const t=today(),id=uid(),ab=d.left>0?addDays(t,d.left):t;put('pflege',id,{date:t,type:k,created:Date.now(),skip:true,ab,note:'',liters:'',item:'',ml:0,deducted:0});
   const n=d.sk+1,tage=dayDiff(t,ab)+d.iv,h=n>1&&k==='wasserwechsel'?` Das war ${n}× in Folge, miss am besten kurz die Werte.`:n>1&&k==='messen'?` Das war ${n}× in Folge, schlechte Werte sieht man dem Wasser nicht an.`:'';
   toast(`${d.l} übersprungen, wieder in ${tage} ${tage===1?'Tag':'Tagen'}.${h}`,'Rückgängig',()=>delPfl(id,true))}
-function laterTask(k){const old=S.meta.later||{};putMeta({later:{...old,[k]:addDays(today(),1)}});toast(TASKS[k].l+': Erinnerung morgen','Rückgängig',()=>{const n={...(S.meta.later||{})};if(old[k])n[k]=old[k];else delete n[k];putMeta({later:n});toast('Rückgängig gemacht')})}
+function laterTask(k){const old=S.meta.later||{};putMeta({later:{...old,[k]:addDays(today(),1)}});toast(aufg(k).l+': Erinnerung morgen','Rückgängig',()=>{const n={...(S.meta.later||{})};if(old[k])n[k]=old[k];else delete n[k];putMeta({later:n});toast('Rückgängig gemacht')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const k=b.dataset.dm,d=dueList().find(x=>x.k===k);if(!d)return;menu(b.nextElementSibling,[{i:'ok',t:'Erledigt',f:()=>startDo(k)},{i:'skip',t:'Überspringen',f:()=>skipTask(k)},d.left<=0&&{i:'later',t:'Morgen erinnern',f:()=>laterTask(k)}])});
 const dueTxt=d=>d.left<=-1e3?['late','noch nie erledigt']:d.left<0?['late',`${-d.left} ${-d.left===1?'Tag':'Tage'} überfällig`]:d.left===0?['soon','heute fällig']:d.left===1?['soon','morgen fällig']:d.left<=2?['soon',`fällig in ${d.left} Tagen`]:['okd',`in ${d.left} Tagen`];
 
@@ -525,7 +542,8 @@ function q(key,fn){const p=(queues[key]||Promise.resolve()).then(fn).catch(e=>{c
 const ok=r=>{if(r&&r.error)throw r.error;return r};
 function put(col,id,data){S[col][id]=data;refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).upsert({owner:me.id,id,data},{onConflict:'owner,id'}).then(ok));saveLocal();return Promise.resolve()}
 function del(col,id){delete S[col][id];refresh();if(sb&&me)return q(col+'/'+id,()=>sb.from(col).delete().eq('id',id).then(ok));saveLocal();return Promise.resolve()}
-function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}).then(ok));saveLocal();return Promise.resolve()}
+/* Nur geänderte Felder speichern, sonst überschreiben sich zwei Geräte. Fehlt die Funktion auf dem Server noch, wie bisher alles speichern */
+function putMeta(patch){S.meta={...S.meta,...patch};refresh();if(sb&&me)return q('meta',()=>sb.rpc('meta_aendern',{p_patch:patch}).then(r=>r.error&&r.error.code==='PGRST202'?sb.from('meta').upsert({owner:me.id,data:S.meta},{onConflict:'owner'}):r).then(ok));saveLocal();return Promise.resolve()}
 function flash(t){toast(t,null,null,/fehlgeschlagen|konnte|konnten|nicht erreichbar|lokal/.test(t||''))}
 function setMode(m){mode=m;$('mode').textContent='';if(m==='lokal')toast('Nur in diesem Browser gespeichert')}
 
@@ -624,13 +642,13 @@ function phases(){
   const its=items(),by=c=>its.filter(i=>i.cat===c),all=(arr)=>arr.length>0&&arr.every(i=>+i.status===2);
   const ein=S.meta.einfahrStart,days=ein?dayDiff(ein,today()):null;
   const vals=Object.values(S.werte).filter(w=>w.no2!==''&&w.no2!=null).sort(neueste);
-  const cycled=ein&&days>=21&&vals.length>1&&+vals[0].no2<=0.05&&+vals[1].no2<=0.05&&dayDiff(ein,vals[0].date)>=14;
+  const cycled=laeuft()||ein&&days>=21&&vals.length>1&&+vals[0].no2<=0.05&&+vals[1].no2<=0.05&&dayDiff(ein,vals[0].date)>=14;
   const becken=by('becken');
   return [
     {t:'Becken besorgt',d:becken.length>0&&becken.every(i=>+i.status>=1),s:becken.length?'':'Leg das Becken im Inventar an'},
     {t:'Bodengrund und Hardscape drin',d:all([...by('boden'),...by('stein'),...by('wurzel')]),s:'Sand, Steine und Wurzeln auf „im Becken“ setzen'},
     {t:'Bepflanzt',d:all(by('pflanze')),s:'Alle Pflanzen eingesetzt'},
-    {t:'Wasser drin, Einfahrphase läuft',d:!!ein,s:'Wann hast du das Wasser eingefüllt?'},
+    {t:'Wasser drin, Einfahrphase läuft',d:!!ein||laeuft(),s:'Wann hast du das Wasser eingefüllt?'},
     {t:'Eingefahren',d:!!cycled,s:'Mindestens 3 Wochen und Nitrit zweimal hintereinander bei 0'},
     {t:'Tiere eingezogen',d:all([...by('fisch'),...by('garnele')]),s:'Tiere nach und nach einsetzen, nicht alle auf einmal'}
   ];
@@ -640,6 +658,7 @@ const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const CI={becken:['tank','#0a84ff'],filter:['fan','#32ade6'],licht:['bulb','#f0a000'],heizer:['therm','#ff6b2c'],technik:['gear','#6a6a70'],boden:['layers','#b08a4a'],stein:['rock','#6a6a70'],wurzel:['wood','#93633a'],pflanze:['leaf','#30a14e'],fisch:['fish','#ff5a2a'],garnele:['shrimp','#e0447c'],schnecke:['snail','#b0702a'],fluessig:['bottle','#0a84ff'],test:['tube','#8e5bd8'],zubehoer:['box','#6a6a70']};
 const iconOf=i=>i.cat==='garnele'&&i.form==='schnecke'?CI.schnecke:i.cat==='technik'?(CI[i.form]||CI.technik):i.cat==='zubehoer'?(isLiq(i)?CI.fluessig:i.form==='test'?CI.test:CI.zubehoer):(CI[i.cat]||CI.zubehoer);
 const TI={wasserwechsel:['water','#0a84ff'],duengen:['sprout','#30a14e'],messen:['flask','#8e5bd8'],scheiben:['shine','#32ade6'],schneiden:['cut','#30a14e'],mulm:['mulm','#b08a4a'],filter:['refresh','#32ade6'],sonst:['ok','#6a6a70']};
+const tiOf=k=>TI[k]||(/^filter_/.test(k)?TI.filter:/^schlauch/.test(k)?TI.filter:k==='nachfuellen'?TI.wasserwechsel:TI.sonst);
 const LI={Wasserwechsel:TI.wasserwechsel,'Düngung':TI.duengen,Pflege:TI.sonst,'Neuer Besatz':CI.fisch,Einrichtung:CI.becken,Beobachtung:['eye','#ff6b2c']};
 const tic=([n,c])=>`<span class="tic" style="--c:${c}">${ic(n)}</span>`;
 const de=v=>esc(String(v).replace('.',','));
@@ -656,8 +675,8 @@ document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('pointerdown',
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();const g=e.target.closest('[data-go]');if(g){if(g.dataset.pt)ptab=g.dataset.pt;if(g.dataset.iw){invW=g.dataset.iw;renderKauf();if(tab==='inv'){$('side').scrollTop=0;scrollTo(0,0)}}goTab(g.dataset.go);renderWer()}const o=e.target.closest('[data-open]');if(o)openEd(o.dataset.open);const m=e.target.closest('[data-messen]');if(m)openWer(m.dataset.messen==='leitung'?'leitung':'becken')});
 
 /* ---------- Übersicht ---------- */
-function waterState(){const ws=Object.values(S.werte).sort(neueste);const r={ba:[],wa:[],n:0};Object.keys(PARAMS).forEach(k=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);if(!w)return;r.n++;const j=judge(k,w[k]);if(j!=='ok')r[j].push(PARAMS[k].l)});return r}
-const running=()=>!!S.meta.einfahrStart;
+function waterState(){const ws=Object.values(S.werte).sort(neueste);const r={ba:[],wa:[],n:0};Object.keys(PARAMS).forEach(k=>{const w=ws.find(x=>x[k]!==''&&x[k]!=null);if(!w)return;r.n++;const j=judge(k,w[k]);if(j&&j!=='ok')r[j].push(PARAMS[k].l)});return r}
+const running=()=>!!beginn();
 function tile(o){return `<button type="button" class="tile${o.cls?' '+o.cls:''}" ${o.a||''}>${tic(o.ic)}<span class="tx"><b>${esc(o.t)}</b><span${o.sc?` class="${o.sc}"`:''}>${o.s}</span></span>${o.end||''}</button>`}
 function renderUeb(){
   const ph=phases(),fertig=!!S.meta.aufbauFertig||ph.every(p=>p.d),its=items(),ein=S.meta.einfahrStart;
@@ -742,7 +761,7 @@ function itRow(i){
   const cd=CATS[i.cat],r=isLiq(i)||isReag(i)?restOf(i):null,f=r==null?null:Math.max(0,Math.min(1,r/+i.vol)),st=stOf(i);
   const l=i.cat==='technik'&&i.form==='licht';
   const meta=[i.cat==='boden'&&+i.qty>1?num(+i.qty)+' kg':'',l&&i.on&&i.off?i.on+'–'+i.off:'',f==null?'':isReag(i)?`noch ${num(r)} von ${num(+i.vol)} Tests`:`${num(r)} von ${num(+i.vol)} ml`,st===2&&i.since&&f==null?'seit '+fmtD(i.since):'',costOf(i)?eur(costOf(i)):'',i.note||''].filter(Boolean).map(esc).join(' · ');
-  const pk=grp(i)?packs(i):[],pl=pk.length>1?(pk[0].id===i.id?'wird zuerst verbraucht':'Reserve'):'',ds=isLiq(i)&&f!=null?doseFor(i,TASKS.wasserwechsel.rx.test(i.name||'')?Math.round(volL()*.3):volL()):0,rw=ds&&r>0?`reicht für etwa ${Math.floor(r/ds)}×`:'',kn=grp(i)&&st>=1&&(knapp(i)||(['ab','bald'].includes(expState(i))&&!reserve(i)));
+  const pk=grp(i)?packs(i):[],pl=pk.length>1?(pk[0].id===i.id?'wird zuerst verbraucht':'Reserve'):'',ds=isLiq(i)&&f!=null?doseFor(i,TASKS.wasserwechsel.rx.test(i.name||'')?wwL():volL()):0,rw=ds&&r>0?`reicht für etwa ${Math.floor(r/ds)}×`:'',kn=grp(i)&&st>=1&&(knapp(i)||(['ab','bald'].includes(expState(i))&&!reserve(i)));
   const e=expState(i),n=i.cat!=='boden'&&(['fisch','garnele'].includes(i.cat)||+i.qty>1)?(i.qty||1)+' × ':'';
   return `<div class="li it${S.sel===i.id?' sel':''}" data-id="${esc(i.id)}" role="button" tabindex="0">${tic(iconOf(i))}<span class="tx"><b>${esc(n+i.name)}</b>${meta?`<small>${meta}</small>`:''}${pl||rw?`<small>${[rw,pl].filter(Boolean).join(' · ')}</small>`:''}${e==='ab'||e==='bald'||(pl&&e)?`<small>${expHtml(i)}</small>`:''}${(isLiq(i)||isReag(i))&&f==null?'<small>Inhalt noch nicht eingetragen</small>':''}${f==null?'':`<span class="mfill" style="display:block"><i style="width:${f*100}%;background:${fcol(f)}"></i></span>`}${kn?`<button type="button" class="lnk nk" data-neu="${esc(i.id)}">Neu gekauft</button>`:''}</span><button type="button" class="chip s${i.cat==="zubehoer"&&st?2:st}" data-st="${esc(i.id)}" aria-label="Status ändern: ${esc(stLabel(i.cat,st))}">${esc(stLabel(i.cat,st))}</button></div>`;
 }
@@ -826,14 +845,14 @@ function renderWer(){
   const ws=Object.entries(S.werte).map(([id,v])=>({id,...v})).sort(neueste);
   renderMess(ws);
   const lv=ws.find(w=>w[ptab]!==''&&w[ptab]!=null),pp=PARAMS[ptab],j=lv?judge(ptab,lv[ptab]):'';
-  $('nowv').innerHTML=lv?`<b>${de(lv[ptab])}</b><span class="mut">${pp.u}</span><span class="t-${j}" style="font-weight:600;font-size:15px">${({ok:'Gut',wa:'Beachten',ba:'Kritisch'})[j]}</span><span class="mut" style="margin-left:auto">${fmtD(lv.date)}</span>`:`<b>–</b><span class="mut">${pp.l}</span>`;
+  $('nowv').innerHTML=lv?`<b>${de(lv[ptab])}</b><span class="mut">${pp.u}</span><span class="t-${j}" style="font-weight:600;font-size:15px">${({ok:'Gut',wa:'Beachten',ba:'Kritisch'})[j]||'Ohne Grenzwert'}</span><span class="mut" style="margin-left:auto">${fmtD(lv.date)}</span>`:`<b>–</b><span class="mut">${pp.l}</span>`;
   const lw=ptab!=='temp'&&ltgBest(ptab);$('ltgv').hidden=!lw;if(lw)$('ltgv').innerHTML=`Leitungswasser: ${ltgZ(lw,ptab)}${pp.u?' '+pp.u:''} (${lw.quelle==='evf'?'EVF':'selbst gemessen'})`;
   drawChart();
 }
 let mOpen=null,mAlle=false,CH=null,tipT=0;
 const fmtW=s=>pd(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}),fmtM2=s=>pd(s).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const hat=(w,k)=>w[k]!==''&&w[k]!=null;
-function messRow(w){const ks=Object.keys(PARAMS).filter(k=>hat(w,k)),au=ks.filter(k=>judge(k,w[k])!=='ok'),ba=au.some(k=>judge(k,w[k])==='ba'),on=mOpen===w.id;
+function messRow(w){const ks=Object.keys(PARAMS).filter(k=>hat(w,k)),au=ks.filter(k=>['wa','ba'].includes(judge(k,w[k]))),ba=au.some(k=>judge(k,w[k])==='ba'),on=mOpen===w.id;
   return `<div class="ms${on?' on':''}"><button type="button" class="li" data-mo="${esc(w.id)}" aria-expanded="${on}">${tic(!au.length?['ok','#30a14e']:['warn',ba?'#ff3b30':'#f0a000'])}<span class="tx"><b>${fmtW(w.date)}</b><small class="${!au.length?'':ba?'t-ba':'t-wa'}">${au.length?au.map(k=>PARAMS[k].l+' '+de(w[k])).join(' · '):'Alles gut'}</small></span><span class="end">${ic('down')}</span></button>${on?`<div class="mg">${ks.map(k=>`<div><small>${PARAMS[k].l}</small><b class="t-${judge(k,w[k])}">${de(w[k])}</b><small>${PARAMS[k].u||'&nbsp;'}</small></div>`).join('')}</div><button type="button" class="fb del" data-wdel="${esc(w.id)}">Messung löschen</button>`:''}</div>`}
 function renderMess(ws){const n=mAlle?ws.length:5;let m='',h='';
   ws.slice(0,n).forEach(w=>{const x=fmtM2(w.date);if(x!==m){h+=(m?'</div>':'')+`<p class="day">${x}</p><div class="list">`;m=x}h+=messRow(w)});
@@ -852,60 +871,61 @@ const aus=()=>{zieh=false;clearTimeout(tipT);tipT=setTimeout(tipOff,2500)};c.add
 function ticks(lo,hi){const g=Math.pow(10,Math.floor(Math.log10((hi-lo)/3))),st=[1,2,2.5,5,10].map(f=>f*g).find(x=>(hi-lo)/x<=4)||10*g,o=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
 function drawChart(){
   tipOff();CH=null;
-  const svg=$('chart'),W=svg.clientWidth||380,H=232,p=PARAMS[ptab];
+  const svg=$('chart'),W=svg.clientWidth||380,H=232,p=PARAMS[ptab],g=grz(ptab);
   const pts=Object.values(S.werte).filter(w=>w[ptab]!==''&&w[ptab]!=null).sort(neueste).reverse().map(w=>({d:w.date,v:+w[ptab]}));
   if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Noch keine Werte für ${p.l}</text>`;return}
   const L=36,R=8,T=38,B=26;
   const lw=ptab!=='temp'&&ltgBest(ptab),lv=lw?[+lw[ptab]]:[];
-  let lo=Math.min(p.ok[0],...lv,...pts.map(x=>x.v)),hi=Math.max(p.ok[1],...lv,...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
+  let lo=Math.min(...(g?[g.ok[0]]:[]),...lv,...pts.map(x=>x.v)),hi=Math.max(...(g?[g.ok[1]]:[]),...lv,...pts.map(x=>x.v));const pad=(hi-lo)*.12||1;lo=Math.max(0,lo-pad);hi+=pad;
   const t0=pd(pts[0].d).getTime(),t1=Math.max(pd(pts[pts.length-1].d).getTime(),t0+864e5);
   const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
   const fmt=v=>String(+v.toFixed(3)).replace('.',',');CH={pts,X,Y,W,H};
-  let s=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(p.ok[0])-Y(p.ok[1]))}" rx="6" fill="#34c759" opacity=".12"/>`;
+  let s=g?`<rect x="${L}" y="${Y(g.ok[1])}" width="${W-L-R}" height="${Math.max(0,Y(g.ok[0])-Y(g.ok[1]))}" rx="6" fill="#34c759" opacity=".12"/>`:'';
   ticks(lo,hi).forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`});
   if(lw)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(lv[0])}" y2="${Y(lv[0])}" stroke="#0a84ff" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-R-2}" y="${Y(lv[0])-6}" text-anchor="end" font-size="11" font-weight="600" fill="#0a6fd6">Leitung</text>`;
   if(pts.length>1)s+=`<polyline fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" points="${pts.map(x=>X(x.d)+','+Y(x.v)).join(' ')}"/>`;
-  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]}" stroke="#fff" stroke-width="1.5"/>`).join('');
+  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.v)}" r="4.5" fill="${({ok:'#34c759',wa:'#ff9f0a',ba:'#ff3b30'})[judge(ptab,x.v)]||'#8e8e93'}" stroke="#fff" stroke-width="1.5"/>`).join('');
   s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[0].d)}</text>`;
   if(pts.length>1)s+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmtD(pts[pts.length-1].d)}</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
-function pflText(p){const it=S.items[p.item];let t=[];if(p.type==='wasserwechsel'&&+p.liters>0)t.push(`${num(+p.liters)} L gewechselt (${Math.round(+p.liters/volL()*100)} %)`);if(+p.ml>0)t.push(`${num(+p.ml)} ml ${it?it.name:'Mittel'}`);if(p.note)t.push(p.note);return t.join(' · ')}
+function pflText(p){const it=S.items[p.item];let t=[];if(p.type==='wasserwechsel'&&+p.liters>0)t.push(`${num(+p.liters)} L gewechselt${volL()?` (${Math.round(+p.liters/volL()*100)} %)`:''}`);if(+p.ml>0)t.push(`${num(+p.ml)} ml ${it?it.name:'Mittel'}`);if(p.note)t.push(p.note);return t.join(' · ')}
 let pflType='wasserwechsel';
 function renderPfl(){
   const dl=dueList();
   $('due').innerHTML=!running()?'<div class="list"><div class="empty">Die Erinnerungen starten, sobald Wasser im Becken ist. Trag dazu das Einfülldatum ein.<br><button type="button" class="lnk" data-set="1">Datum eintragen</button></div></div>':
     '<div class="list">'+dl.map(d=>pflRow(d,1)).join('')+'</div><div class="row" style="justify-content:space-between"><span class="mut" style="margin-left:4px">Zeile antippen für mehr</span><button type="button" class="lnk" style="flex:none" data-set="1">Rhythmus ändern</button></div>';
-  if(document.activeElement!==$('pf_type')&&!$('pf_type').options.length)$('pf_type').innerHTML=Object.entries(TASKS).map(([k,t])=>`<option value="${k}">${t.l}</option>`).join('');
+  const tl=aktiv().map(([k,a])=>[k,a.l]).concat([['sonst',TASKS.sonst.l]]),ts=JSON.stringify(tl);if(!tl.some(([k])=>k===pflType))pflType=tl[0][0];
+  if($('pf_type').dataset.s!==ts&&document.activeElement!==$('pf_type')){$('pf_type').innerHTML=tl.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');$('pf_type').dataset.s=ts}
   $('pf_type').value=pflType;
   const liq=items().filter(i=>isLiq(i)&&+i.status>=1);
   const cur=$('pf_item').value;$('pf_item').innerHTML='<option value="">– keins –</option>'+liq.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${restOf(i)!=null?' ('+num(restOf(i))+' ml)':''}</option>`).join('');
   if(cur&&S.items[cur])$('pf_item').value=cur;
   pflForm(false);
-  if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=Object.entries(TASKS).filter(([k])=>k!=='sonst').map(([k,t])=>`<label><span>${t.l}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${ivOf(k)}" aria-label="${t.l} alle wie viele Tage"></label>`).join('');
-  if(document.activeElement!==$('pf_vol'))$('pf_vol').value=volL();
+  if(!$('ivals').children.length||!$('ivals').contains(document.activeElement))$('ivals').innerHTML=aktiv().map(([k,t])=>`<label><span>${esc(t.l)}</span><input type="number" min="0" max="365" step="1" data-iv="${k}" value="${t.iv}" aria-label="${esc(t.l)} alle wie viele Tage"></label>`).join('');
+  if(document.activeElement!==$('pf_vol'))$('pf_vol').value=volL()??'';
 }
 function pflForm(pick){
-  const t=TASKS[$('pf_type').value]||TASKS.sonst,k=$('pf_type').value;
+  const k=$('pf_type').value,t=aufg(k);
   $('pf_ww').style.display=k==='wasserwechsel'?'':'none';$('pf_prod').style.display=t.prod?'':'none';
   if(pick){const m=items().filter(i=>isLiq(i)&&+i.status>=1&&t.rx&&t.rx.test(i.name||'')).sort(zuerst)[0];$('pf_item').value=m?m.id:''}
   const it=S.items[$('pf_item').value],L=k==='wasserwechsel'?+$('pf_l').value||0:volL();
-  $('pf_pct').textContent=k==='wasserwechsel'&&L?`= ${Math.round(L/volL()*100)} % von ${volL()} L`:'';
+  $('pf_pct').textContent=k==='wasserwechsel'&&L&&volL()?`= ${Math.round(L/volL()*100)} % von ${volL()} L`:'';
   const sug=doseFor(it,L);
   if(pick&&t.prod)$('pf_ml').value=sug;
   const r=restOf(it);
-  const pw=it&&k?packs({id:$('pf_item').value,...it}).length:0;$('pf_hint').textContent=!t.prod||!it?'':(sug?`Empfohlen für ${num(L)} L: ${num(sug)} ml. `:'')+(r!=null?`Wird von ${num(r)} ml abgezogen${pw>1?', reicht das nicht, kommt der Rest aus der nächsten Flasche':''}.`:'Für diese Flasche ist kein Inhalt eingetragen, es wird nichts abgezogen.');
+  const pw=it&&k?packs({id:$('pf_item').value,...it}).length:0;$('pf_hint').textContent=!t.prod||!it?'':(L==null&&+it.doseMl>0?'Für einen Vorschlag fehlt die Füllmenge. Trag sie in den Einstellungen unter „Becken“ ein. ':'')+(sug?`Empfohlen für ${num(L)} L: ${num(sug)} ml. `:'')+(r!=null?`Wird von ${num(r)} ml abgezogen${pw>1?', reicht das nicht, kommt der Rest aus der nächsten Flasche':''}.`:'Für diese Flasche ist kein Inhalt eingetragen, es wird nichts abgezogen.');
 }
 let tagF='alle';
 let mAuf={};
 function renderTag(){
-  let ls=Object.entries(S.log).map(([id,v])=>({id,...v})).concat(Object.entries(S.pflege).map(([id,v])=>({id,pf:v.type,date:v.date,created:v.created,kind:(TASKS[v.type]||TASKS.sonst).l+(v.skip?' übersprungen':''),skip:v.skip,text:pflText(v)})),alleItems().filter(i=>i.weg).map(i=>({id:i.id,wg:i,pf:'x',skip:true,date:i.weg,created:0,kind:i.name+' aufgebraucht',text:''}))).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
+  let ls=Object.entries(S.log).map(([id,v])=>({id,...v})).concat(Object.entries(S.pflege).map(([id,v])=>({id,pf:v.type,date:v.date,created:v.created,kind:aufg(v.type).l+(v.skip?' übersprungen':''),skip:v.skip,text:pflText(v)})),alleItems().filter(i=>i.weg).map(i=>({id:i.id,wg:i,pf:'x',skip:true,date:i.weg,created:0,kind:i.name+' aufgebraucht',text:''}))).sort((a,b)=>a.date===b.date?(b.created||0)-(a.created||0):a.date<b.date?1:-1);
   if(tagF!=='alle')ls=ls.filter(l=>tagF==='pf'?l.pf:!l.pf);
   const ein=S.meta.einfahrStart,yd=addDays(today(),-1);let h='',last=null;
   const mz=x=>x.slice(0,7),anz={};ls.forEach(l=>{const k=mz(l.date||'');anz[k]=(anz[k]||0)+1});const erst=ls.length?mz(ls[0].date||''):'';let mon=null,zu_=false;
   ls.forEach(l=>{const k=mz(l.date||'');if(k!==mon){if(last){h+='</div>';last=null}mon=k;const auf=mAuf[k]??(k===erst);zu_=!auf;h+=`<button type="button" class="mz" data-mz="${esc(k)}" aria-expanded="${auf}">${esc(fmtM2(l.date))}<span class="mut">${anz[k]} ${anz[k]===1?'Eintrag':'Einträge'}</span>${ic('down')}</button>`}if(zu_)return;
     if(l.date!==last){if(last)h+='</div>';const d=ein?dayDiff(ein,l.date):null;h+=`<p class="day">${l.date===today()?'Heute':l.date===yd?'Gestern':fmtL(l.date)}${d!=null&&d>=0?' · Tag '+d:''}</p><div class="list">`;last=l.date}
-    h+=`<div class="li${l.skip?' sk':''}">${tic(l.wg?[iconOf(l.wg)[0],'#8e8e93']:l.skip?['skip','#8e8e93']:l.pf?TI[l.pf]||TI.sonst:LI[l.kind]||TI.sonst)}<div class="tx"><b>${esc(l.kind)}</b>${l.text?`<p>${esc(l.text)}</p>`:''}${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div>${l.wg?`<button type="button" class="x" data-zur="${esc(l.id)}" aria-label="Zurück ins Inventar">${ic('refresh')}</button>`:`<button type="button" class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">${ic('trash')}</button>`}</div>`});
+    h+=`<div class="li${l.skip?' sk':''}">${tic(l.wg?[iconOf(l.wg)[0],'#8e8e93']:l.skip?['skip','#8e8e93']:l.pf?tiOf(l.pf):LI[l.kind]||TI.sonst)}<div class="tx"><b>${esc(l.kind)}</b>${l.text?`<p>${esc(l.text)}</p>`:''}${l.photo&&/^sb:[\w.\/-]+$/.test(l.photo)?`<img data-sbp="${esc(l.photo.slice(3))}" alt="Foto vom ${fmtD(l.date)}" loading="lazy">`:''}</div>${l.wg?`<button type="button" class="x" data-zur="${esc(l.id)}" aria-label="Zurück ins Inventar">${ic('refresh')}</button>`:`<button type="button" class="x" data-${l.pf?'pdel':'ldel'}="${esc(l.id)}" aria-label="Eintrag löschen">${ic('trash')}</button>`}</div>`});
   $('loglist').innerHTML=ls.length?h+(last?'</div>':''):'<div class="list"><div class="empty">Noch keine Einträge. Pflege und Notizen landen hier.</div></div>';
 }
 $('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(b){mAuf[b.dataset.mz]=b.getAttribute('aria-expanded')!=='true';renderTag();photoUrls().catch(()=>{})}});
@@ -936,13 +956,13 @@ $('wtab').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');i
 $('loglist').addEventListener('click',e=>{const b=e.target.closest('[data-ldel]');if(b){const u=snap([['log',b.dataset.ldel]]);del('log',b.dataset.ldel);toast('Notiz gelöscht','Rückgängig',u)}});
 $('w_date').value=today();$('l_date').value=today();$('pf_date').value=today();
 function startDo(k){if(k==='messen')return openWer('becken');
-  if(['scheiben','schneiden','mulm','filter'].includes(k)&&!$('sh_pfl').classList.contains('on')){const id=uid();put('pflege',id,{date:today(),type:k,created:Date.now(),note:'',liters:'',item:'',ml:0,deducted:0});toast(TASKS[k].l+' erledigt','Rückgängig',()=>delPfl(id,true));return}
-  pflType=k;$('pf_date').value=today();$('pf_note').value='';$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?Math.round(volL()*.3):'';pflForm(true);openSheet('sh_pfl')}
+  if(!['wasserwechsel','duengen','sonst'].includes(k)&&!$('sh_pfl').classList.contains('on')){const id=uid();put('pflege',id,{date:today(),type:k,created:Date.now(),note:'',liters:'',item:'',ml:0,deducted:0});toast(aufg(k).l+' erledigt','Rückgängig',()=>delPfl(id,true));return}
+  pflType=k;$('pf_date').value=today();$('pf_note').value='';$('pf_type').value=k;$('pf_l').value=k==='wasserwechsel'?wwL():'';pflForm(true);openSheet('sh_pfl')}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-do]');if(d)startDo(d.dataset.do)});
-$('pf_type').addEventListener('change',()=>{pflType=$('pf_type').value;if(pflType==='wasserwechsel'&&!$('pf_l').value)$('pf_l').value=Math.round(volL()*.3);pflForm(true)});
+$('pf_type').addEventListener('change',()=>{pflType=$('pf_type').value;if(pflType==='wasserwechsel'&&!$('pf_l').value)$('pf_l').value=wwL();pflForm(true)});
 $('pf_item').addEventListener('change',()=>{const it=S.items[$('pf_item').value];const L=$('pf_type').value==='wasserwechsel'?+$('pf_l').value||0:volL();$('pf_ml').value=doseFor(it,L);pflForm(false)});
 $('pf_l').addEventListener('input',()=>{const it=S.items[$('pf_item').value];$('pf_ml').value=doseFor(it,+$('pf_l').value||0);pflForm(false)});
-$('pform').addEventListener('submit',e=>{e.preventDefault();const k=$('pf_type').value,t=TASKS[k];
+$('pform').addEventListener('submit',e=>{e.preventDefault();const k=$('pf_type').value,t=aufg(k);
   const o={date:$('pf_date').value||today(),type:k,created:Date.now(),note:$('pf_note').value.trim(),liters:k==='wasserwechsel'?(+$('pf_l').value||0):'',item:t.prod?$('pf_item').value:'',ml:t.prod?(+$('pf_ml').value||0):0,deducted:0};
   if(S.items[o.item]&&o.ml>0){o.used=verbrauch(o.item,o.ml);o.deducted=r10(Object.values(o.used).reduce((a,v)=>a+v,0))}
   const lastP=uid();put('pflege',lastP,o);$('pf_note').value='';$('pf_date').value=today();closeSheet();const nid=lastP;toast(t.l+' gespeichert','Rückgängig',()=>delPfl(nid,true))});
@@ -1337,7 +1357,7 @@ function sync3D(){
   ledMats.forEach(m=>m.emissiveIntensity=licht?1.4:0);sunL.intensity=licht?.72:.2;if(hemi){hemi.intensity=licht?.56:.74;hemi.userData.room.intensity=licht?.5:.36}$('legend').hidden=!plan||!list.some(i=>+i.status!==2&&(['stein','wurzel','pflanze','fisch','garnele','boden'].includes(i.cat)||i.form==='filter'));sunL.color.set(licht?0xfff6e8:0x9fb8d8);if(waterM)waterM.material.opacity=licht?.04:.1;$('stage').dataset.licht=licht?'an':'aus';
   if(tankG.userData.filter)tankG.userData.filter.visible=filt||(plan&&tech.some(i=>i.form==='filter'));
   if(tankG.userData.filter){const gh=!filt;tankG.userData.filter.traverse(o=>{if(o.material){o.material.transparent=gh;o.material.opacity=gh?.28:1;o.material.depthWrite=!gh;o.material.needsUpdate=true}})}
-  const wet=!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
+  const wet=laeuft()&&!S.meta.einfahrStart||!!S.meta.einfahrStart&&(!tt||S.meta.einfahrStart<=tt);waterM.visible=wet;
   bubbles.forEach(b=>b.visible=filt&&wet);
   // Objekte
   const seen=new Set();pick=[];
@@ -1461,7 +1481,7 @@ const csvCell=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/
 const dec=v=>v===''||v==null?'':String(v).replace('.',',');
 $('bk_dl').onclick=()=>offer('aquaplug-backup-'+stamp()+'.json',JSON.stringify({app:'aquaplug',version:1,exportiert:new Date().toISOString(),items:S.items,werte:S.werte,log:S.log,pflege:S.pflege,meta:S.meta},null,1));
 $('bk_csv').onclick=()=>{const ws=Object.values(S.werte).concat(leitung()).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-wasserwerte-'+stamp()+'.csv','\ufeff'+['Datum;Nitrit mg/l;Nitrat mg/l;pH;KH °dH;GH °dH;Temperatur °C;Eisen mg/l;Wasser'].concat(ws.map(w=>[w.date,...Object.keys(PARAMS).map(k=>((w.kl||[]).includes(k)?'<':'')+dec(w[k])),w.quelle?`Leitung (${QL[w.quelle]})`:'Becken'].map(csvCell).join(';'))).join('\r\n'))};
-$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,(TASKS[p.type]||TASKS.sonst).l+(p.skip?' (übersprungen)':''),dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
+$('bk_pcsv').onclick=()=>{const ps=Object.values(S.pflege).sort((a,b)=>a.date<b.date?-1:1);offer('aquaplug-pflege-'+stamp()+'.csv','\ufeff'+['Datum;Aufgabe;Liter;Mittel;Menge ml;Notiz'].concat(ps.map(p=>[p.date,aufg(p.type).l+(p.skip?' (übersprungen)':''),dec(p.liters),S.items[p.item]?S.items[p.item].name:'',dec(p.ml||''),p.note||''].map(csvCell).join(';'))).join('\r\n'))};
 let pendingImport=null;
 const COLS=['items','werte','log','pflege'],okId=id=>/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id)&&id!=='.'&&id!=='..';
 $('bk_in').onclick=()=>$('bk_file').click();
@@ -1510,7 +1530,7 @@ function frage(titel,html,ja,fn,nein='Abbrechen',vorn=false){clearTimeout(toastT
 $('fr_ja').onclick=()=>{const f=frJa;frJa=null;closeSheet();if(f)f()};
 /* Besatz: bremst, solange das Becken nicht eingefahren ist */
 function zuFrueh(){const g=[],ein=S.meta.einfahrStart,t=today(),v=Object.values(S.werte).filter(w=>w.no2!==''&&w.no2!=null).sort((a,b)=>a.date===b.date?(a.created||0)-(b.created||0):a.date<b.date?-1:1),l=v[v.length-1],p=v[v.length-2];
-  if(!ein)g.push('Es ist noch kein Einfülldatum eingetragen.');else{const d=dayDiff(ein,t);if(d<21)g.push(`Das Becken läuft erst ${d} ${d===1?'Tag':'Tage'}. Üblich sind mindestens 3 Wochen.`)}
+  if(laeuft());else if(!ein)g.push('Es ist noch kein Einfülldatum eingetragen.');else{const d=dayDiff(ein,t);if(d<21)g.push(`Das Becken läuft erst ${d} ${d===1?'Tag':'Tage'}. Üblich sind mindestens 3 Wochen.`)}
   if(!l)g.push('Nitrit wurde noch nie gemessen.');else{const n=dayDiff(l.date,t);if(+l.no2>.05)g.push(`Nitrit lag zuletzt bei ${de(l.no2)} mg/l (${fmtD(l.date)}).`);else{if(n>7)g.push(`Die letzte Nitrit-Messung ist ${n} Tage her.`);if(!p||+p.no2>.05)g.push('Nitrit war erst einmal bei 0. Miss in ein paar Tagen noch einmal nach.')}}
   return g}
 function besatz(it,alt,weiter){const neu=['fisch','garnele'].includes(it.cat)&&+it.status===2&&(!alt||+alt.status!==2||(+it.qty||1)>(+alt.qty||1))&&(!it.since||it.since>=addDays(today(),-3)||(alt&&+alt.status===2)),g=neu?zuFrueh():[];if(!g.length)return weiter();
@@ -1524,7 +1544,7 @@ function renderSich(){const l=sichL||[];$('si_box').hidden=!sichL;if(!sichL)retu
 $('si_auf').onclick=()=>{sichAuf=!sichAuf;renderSich()};
 $('si_list').addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;const x=sichL.find(y=>String(y.id)===b.dataset.si);frage('Stand zurückholen?',`<p>Die App springt auf den Stand von <b>${fmtZ(x.erstellt)}</b> zurück. Alles, was danach dazukam, verschwindet.</p><p class="mut">Dein jetziger Stand wird vorher gesichert, du kannst also wieder zurück.</p>`,'Zurückholen',async()=>{toast('Wird zurückgeholt …',null,null,true);try{await Promise.all(Object.values(queues));const r=ok(await sb.rpc('sicherung_einspielen',{p_id:x.id}));await loadAll();refresh();await loadSich();toast(`${r.data} Einträge zurückgeholt`)}catch(err){flash('Zurückholen fehlgeschlagen: '+(err.message||err))}},'Abbrechen',true)});
 /* Hinweis auf neue Version */
-const BAU='b52e90c4d1';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
+const BAU='811bdd9119';let bauZ=0;async function bauCheck(){if(document.hidden||Date.now()-bauZ<60000)return;bauZ=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(v&&v!==BAU&&!location.search.includes(v)){$('neuv').hidden=false;$('neuv').onclick=()=>location.replace(location.pathname+'?v='+v)}}catch(e){}}
 document.addEventListener('visibilitychange',bauCheck);setInterval(bauCheck,600000);setTimeout(bauCheck,3000);
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 /* Verweis aus dem Widget: #pflege öffnet die Pflege */
